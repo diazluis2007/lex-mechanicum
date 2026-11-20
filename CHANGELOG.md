@@ -1,0 +1,43 @@
+# Changelog de la especificación de diseño (`app/especificacion/`)
+
+Política (se aplica a cada edición de este archivo; es la misma de `c-aprende/CHANGELOG.md`):
+- Una sección por **elemento**. Acá un elemento es un documento técnico de este directorio, que rige a más de un proyecto. Cada sección tiene el **estado actual** y los **3 cambios anteriores más recientes** (un renglón concreto cada uno, el más nuevo primero). Al registrar un cambio nuevo, se agrega arriba y se borra el cuarto: no se acumulan más de 3.
+- Un elemento nuevo se agrega con la misma política.
+- Un elemento **eliminado** se marca `ELIMINADO`, pierde sus 3 históricos y conserva solo el último cambio previo a su eliminación. Los eliminados van al final.
+- El estado actual se escribe leyendo el documento (no copiando de entradas viejas): conteos recalculados, referencias `archivo:línea` que existan.
+- Este archivo no guarda releases ni historia completa: lo que cae fuera de los 3 últimos cambios se descarta (la historia completa está en git). Los proyectos hijos llevan su propio changelog (`../c-aprende/CHANGELOG.md`, `../omp/orquestador/CHANGELOG.md`).
+- Todo cambio a uno de estos documentos se registra acá en el mismo cambio que lo hace (M11 de la especificación); no se deja para después.
+- Lo hace cumplir `../c-aprende/tests/test-changelog-politica.py`, que valida también este archivo (se omite si el árbol no lo tiene, p. ej. en la imagen del build).
+
+Estado verificado el 2026-11-20 contra los documentos (lectura directa, sin ejecutar nada).
+
+## Elementos vigentes
+
+### E01 · Especificación técnica base (`ESPECIFICACION-TECNICA-BASE.md`)
+
+**Estado actual:** Versión 2.5 (2026-11-20, línea 3), 342 líneas. Núcleo: 16 mandamientos M1–M16 (§2, líneas 35–50); 6 módulos opcionales S, I, A, O, D, T (§3, líneas 56–92); trazabilidad por IDs con las reglas 1–11 de §4 (reglas 7–11 en las líneas 121–125) y el principio «Quién lo comprueba» (línea 127): la comprobación de trazabilidad la hace la herramienta del proyecto, no el usuario; documentación e higiene (§10), con la fila de historial de los documentos técnicos compartidos (línea 192, que este archivo cumple); plantillas de brief, historial, ADR y registro de auditoría (§11); checklists (§12); perfiles (§13); versionado y tabla de versiones (§16, líneas 299–314) y Apéndice A de comprobaciones automatizables. Vive en `/home/ldiaz/proyecto/app/especificacion/`, que es un repositorio git propio (README.md del directorio). Adopción declarada: `c-aprende` en v2.5 (`../c-aprende/AGENTS.md:7`, `../c-aprende/docs/CONFORMIDAD-BASE.md:3`, `../c-aprende/docs/REQUISITOS.md:3`); `omp/orquestador` sigue en v2.4 (`../omp/orquestador/README.md:3`) hasta declarar la 2.5: los proyectos no heredan cambios por arrastre (§0).
+
+**Últimos cambios:**
+- **Sin versionar 2026-11-20 mudanza a `especificacion/`** (2026-11-20) · cambiado: el documento pasa de `app/` a `app/especificacion/` (directorio con repositorio git propio, para seguirlo y respaldarlo); todos los dependientes que citaban la ruta se migraron en el mismo cambio (`c-aprende`: AGENTS, README, ARQUITECTURA, CONFORMIDAD-BASE, REQUISITOS y el test de changelog; `omp/orquestador`: README, CONFORMIDAD-BASE, REQUISITOS, AGENTS-block y test-coherencia; `~/.omp/agent/AGENTS.md`).
+- **v2.5** (2026-11-20) · agregado: la trazabilidad se hace cumplir por herramienta y no por revisión humana: campo requisito en la marca, reglas 7–11 de §4 (verificación obligatoria en capacidades de importancia alta o media, requisito en toda marca, requisito de método T con capacidad y prueba, tabla requisito → capacidad generada, lista de deuda que solo se achica), «Quién lo comprueba»; M1 y M2 llevan la regla en su enunciado, A3 y A4 exigen el requisito y la comprobación en el brief y en la re-ejecución; plantilla del brief y checklists de §12 actualizados; §10 suma el historial de los documentos técnicos compartidos (este `CHANGELOG.md`). Cambio menor (concreción): quien adopta 2.4 no lo hereda hasta declarar 2.5.
+- **v2.4** (2026-11-19) · agregado: todo cambio o retiro va precedido de un análisis de impacto con dependencias inversas, incluidos los consumidores fuera del repositorio; los proyectos declaran sus dependencias externas y fijan los contratos críticos con pruebas de contrato (M13, §10, §12, Apéndice A).
+
+### E02 · Plan de evaluación del propósito (`PLAN-EVALUACION-PROPOSITO.md`)
+
+**Estado actual:** Handoff de 58 líneas de la evaluación «¿c-aprende cumple su propósito?» (pedido del 2026-11-18). Estado de cierre (línea 57): EJECUTADO, con informe en `../c-aprende/docs/auditoria/evaluacion-proposito.md` (existe) y la corrección de que `bench/` no existe en el repo. Trae la «Regla de trazabilidad» (líneas 12–17), derivada de la especificación v2.5, y el paso de integración que exige `generar`, `check` en verde y la suite antes de presentar un cambio (línea 47). **Desactualizado, sin corregir:** «Cómo arrancar» (líneas 19–23) sigue citando `/trabajo`, el vigía `vigilar_workers.py` y los roles `explorador`/`operario`, retirados del repo de c-aprende y pasados al paquete orquestador; el documento es un registro histórico de una tarea ya cerrada.
+
+**Últimos cambios:**
+- **Sin versionar 2026-11-20 mudanza a `especificacion/`** (2026-11-20) · cambiado: el documento pasa de `app/` a `app/especificacion/` (sin cambios de contenido; solo lo cita por su ruta vieja un informe histórico, `../c-aprende/docs/auditoria/evaluacion-proposito.md`, que no se reescribe).
+- **Sin versionar 2026-11-20 regla de trazabilidad** (2026-11-20) · agregado: sección «Regla de trazabilidad» (obligatoria en este plan y en los derivados: ID, marca con `test:` y `req:`, requisito previo, `generar` y `check` en verde, el usuario no valida esto) y ajuste del paso de integración 2.
+- **Sin versionar 2026-11-18 cierre de la evaluación** (2026-11-18) · agregado: sección «Estado (2026-11-18, cierre)»: EJECUTADO, informe en `docs/auditoria/evaluacion-proposito.md` y corrección de `bench/`.
+
+### E03 · Índice y respaldo del directorio (`README.md`)
+
+**Estado actual:** README.md (35 líneas) con la tabla de archivos, cómo se adopta la especificación, cómo se cambia (análisis de impacto, rama propia, registro en `CHANGELOG.md`, versión) y cómo se respalda (git, remoto pendiente del dueño de la credencial, paquete en `~/respaldos/`). El directorio es un repositorio git con rama `main`.
+
+**Últimos cambios:**
+- **Sin versionar 2026-11-20 directorio de la especificación** (2026-11-20) · agregado: README.md, `.gitignore` y el repositorio git; respaldo inicial `~/respaldos/especificacion-20261120.bundle`.
+
+## Elementos eliminados
+
+Ninguno todavía.
