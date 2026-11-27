@@ -21,18 +21,23 @@ Estado verificado el 2026-11-27 contra los documentos (lectura directa, sin ejec
 - **v2.6** (2026-11-27) · agregado: trazabilidad y auditoría de flujos de proceso (trazabilidad horizontal entre capacidades `[fn:ID]`): término Flujo (§1), subsección «Flujos y conectividad» en §4 con la declaración `[fl:ID]` (disparador, pasos, salida, verificación, requisito), el mapa de flujos generado y las reglas 12–15 (integridad de pasos, alcanzabilidad sin capacidades sueltas, prueba de flujo sin huecos, auditoría por traza real); la lista de deuda (regla 11) cubre también los flujos; las referencias «reglas 1–11» pasan a «1–15» (M2, §4, §12, Apéndice A); §10 suma el mapa de flujos como documento generado; el brief (§11) y el checklist «Antes de integrar» (§12) exigen los flujos en verde. Cambio menor (concreción de M2, M5, M12 y M13): quien adopta 2.5 no lo hereda hasta declarar 2.6.
 - **Sin versionar 2026-11-20 mudanza a `especificacion/`** (2026-11-20) · cambiado: el documento pasa de `app/` a `app/especificacion/` (directorio con repositorio git propio, para seguirlo y respaldarlo); todos los dependientes que citaban la ruta (proyectos adoptantes y archivos de instrucciones del entorno) se migraron en el mismo cambio.
 
-### E03 · Índice y respaldo del directorio (`README.md`)
+### E02 · Plan general de evaluación del propósito (`PLAN-EVALUACION-PROPOSITO.md`)
 
-**Estado actual:** README.md (34 líneas) con la tabla de archivos, cómo se adopta la especificación, cómo se cambia (análisis de impacto, rama propia, registro en `CHANGELOG.md`, versión) y cómo se respalda (git, remoto pendiente del dueño de la credencial, paquete en `~/respaldos/`). No nombra proyectos concretos. El directorio es un repositorio git con rama `main`.
+**Estado actual:** Plan general de 56 líneas (versión 1.0, 2026-11-27, línea 3) para evaluar si cualquier proyecto cumple su propósito: 12 reglas PE1–PE12 (§1, líneas 11–22: dimensiones verificables, afirmaciones del plan como hipótesis, base declarada, slices de lectura con tabla de evidencia, pruebas en entorno desechable, cifras con método, reproducción por el orquestador, veredicto escalonado, trazabilidad por herramienta, autonomía acotada, brechas accionables, cierre limpio); dimensiones genéricas candidatas (§2, línea 24); plantilla del plan de un proyecto (§3, línea 38) y estructura del informe (§4, línea 49). Agnóstico de tecnología y de proyecto; se subordina a la especificación base (M6, M12, M13, M14 y §4) y es una tarea eventual (§10 de la especificación): cada proyecto lo instancia en un plan propio.
 
 **Últimos cambios:**
-- **Sin versionar 2026-11-27 sin referencias a proyectos concretos** (2026-11-27) · cambiado: se quita la fila del plan retirado, la prueba de política de historial se nombra sin ruta de un proyecto y «quién está en qué versión» pasa a la línea de adopción de cada proyecto; el directorio queda general, aplicable a cualquier proyecto generado con IA.
+- **Sin versionar 2026-11-27 generalización** (2026-11-27) · cambiado: el handoff de una evaluación concreta pasa a plan general con reglas PE1–PE12, dimensiones genéricas, plantilla del plan y estructura del informe; la regla de trazabilidad se generaliza (la herramienta del proyecto, sin nombres de herramientas) y se agregan base declarada, reproducción de hallazgos, veredicto escalonado y cierre limpio.
+- **Sin versionar 2026-11-20 mudanza a `especificacion/`** (2026-11-20) · cambiado: el documento pasa de `app/` a `app/especificacion/` sin cambios de contenido.
+- **Sin versionar 2026-11-20 regla de trazabilidad** (2026-11-20) · agregado: sección «Regla de trazabilidad» (obligatoria en el plan y en los derivados: ID, marca con verificación y requisito, requisito previo, comprobación en verde, el usuario no valida esto) y ajuste del paso de integración.
+
+### E03 · Índice y respaldo del directorio (`README.md`)
+
+**Estado actual:** README.md (35 líneas) con la tabla de archivos, cómo se adopta la especificación, cómo se cambia (análisis de impacto, rama propia, registro en `CHANGELOG.md`, versión) y cómo se respalda (git, remoto pendiente del dueño de la credencial, paquete en `~/respaldos/`). No nombra proyectos concretos. El directorio es un repositorio git con rama `main`.
+
+**Últimos cambios:**
+- **Sin versionar 2026-11-27 sin referencias a proyectos concretos** (2026-11-27) · cambiado: la fila del plan lo describe como plan general, la prueba de política de historial se nombra sin ruta de un proyecto y «quién está en qué versión» pasa a la línea de adopción de cada proyecto; el directorio queda general, aplicable a cualquier proyecto generado con IA.
 - **Sin versionar 2026-11-20 directorio de la especificación** (2026-11-20) · agregado: README.md, `.gitignore` y el repositorio git; respaldo inicial `~/respaldos/especificacion-20261120.bundle`.
 
 ## Elementos eliminados
 
-### E02 · Plan de evaluación del propósito (`PLAN-EVALUACION-PROPOSITO.md`) — ELIMINADO
-
-**Eliminado:** 2026-11-27. Motivo: handoff de una evaluación ya cerrada, propia de un proyecto concreto; no es una especificación general. El informe vive en el repositorio de ese proyecto; el documento queda en el historial de git y en el respaldo.
-**Último cambio previo:** mudanza a `especificacion/` (2026-11-20) · cambiado: el documento pasa de `app/` a `app/especificacion/` sin cambios de contenido.
-
+Ninguno todavía.

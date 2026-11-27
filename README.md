@@ -5,6 +5,7 @@ Documentos técnicos que rigen a más de un proyecto de `/home/ldiaz/proyecto/ap
 | Archivo | Función |
 |---|---|
 | `ESPECIFICACION-TECNICA-BASE.md` | La especificación técnica base (mandamientos M1–M16, módulos, trazabilidad por IDs, ciclo de vida, plantillas). Cada proyecto la adopta declarando su versión. |
+| `PLAN-EVALUACION-PROPOSITO.md` | Plan general de evaluación del propósito de un proyecto (reglas PE1–PE12, dimensiones, plantilla del plan e informe); cada proyecto lo instancia en un plan propio. |
 | `CHANGELOG.md` | Historial por elemento de estos documentos (política y estado actual; la historia completa está en git). |
 
 ## Cómo se adopta
