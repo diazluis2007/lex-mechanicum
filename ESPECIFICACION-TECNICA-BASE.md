@@ -1,6 +1,6 @@
 # Especificación técnica base — cómo llevar cualquier proyecto (plantilla general)
 
-> **Versión 2.5 · 2026-11-20.** Documento de ingeniería de referencia, agnóstico de tecnología y de dominio: sirve para un servicio, una biblioteca, un pipeline de datos, infraestructura, un sistema con modelos de IA, un trabajo con agentes o un proyecto sin código (documentos, investigación). El núcleo (§2) aplica a todos; lo propio de cada naturaleza vive en módulos opcionales (§3) y en perfiles de adaptación (§13). No nombra herramientas ni productos: cada proyecto fija los suyos en su documento de conformidad (§16). Lo marcado **(propuesta)** es práctica recomendada aún sin validar en un proyecto real.
+> **Versión 2.6 · 2026-11-27.** Documento de ingeniería de referencia, agnóstico de tecnología y de dominio: sirve para un servicio, una biblioteca, un pipeline de datos, infraestructura, un sistema con modelos de IA, un trabajo con agentes o un proyecto sin código (documentos, investigación). El núcleo (§2) aplica a todos; lo propio de cada naturaleza vive en módulos opcionales (§3) y en perfiles de adaptación (§13). No nombra herramientas ni productos: cada proyecto fija los suyos en su documento de conformidad (§16). Lo marcado **(propuesta)** es práctica recomendada aún sin validar en un proyecto real.
 
 ## 0. Cómo se usa
 
@@ -18,6 +18,7 @@ Un **sistema** es todo lo que entrega valor: software, datos, modelos, personas 
 |---|---|
 | **Capacidad** | lo que el sistema hace por una razón verificable: una función, un proceso, un servicio, un entregable. Lleva un **ID**. |
 | **Superficie pública** | todo punto por el que el sistema se usa u observa desde fuera: endpoint, comando, evento, tarea programada, clave de configuración, módulo exportado, entregable. |
+| **Flujo** | secuencia o grafo dirigido de capacidades (`[fn:ID]`) que conecta un disparador de la superficie pública con un resultado o efecto observable. Lleva un **ID** (`[fl:ID]`, §4). |
 | **Requisito** | enunciado «debe…» con criterio de aceptación y método de verificación. |
 | **Oráculo** | procedimiento ejecutable (o inspección definida) que decide si algo está bien, independiente de quien lo produjo. |
 | **Slice** | porción de trabajo con dueño, archivos/artefactos propios y un criterio de aceptación. |
@@ -33,7 +34,7 @@ Imperativos, verificables y agnósticos. La columna «Se verifica con» da el m�
 | # | Mandamiento | Se verifica con |
 |---|---|---|
 | M1 | **Nada se construye sin un requisito con ID y un criterio de aceptación verificable, definido antes de producir; y todo lo que se construye queda enlazado a su requisito y a su verificación por una herramienta, no por una revisión humana (§4).** | el criterio existe y falla (o no se cumple) antes de producir y se cumple después; la comprobación de trazabilidad del proyecto falla si falta un enlace |
-| M2 | **Una capacidad, un dueño, un ID, una marca.** Antes de crear algo, buscar si ya existe algo equivalente; duplicar es una falla. Cada capacidad se entrega con su marca, su verificación y su requisito, en el mismo cambio que la crea; que falten lo detecta la herramienta (§4, reglas 1–11), nunca el usuario al preguntar. | consulta del catálogo y comparación de descripciones antes de crear; comprobación de trazabilidad en verde antes de presentar el cambio |
+| M2 | **Una capacidad, un dueño, un ID, una marca.** Antes de crear algo, buscar si ya existe algo equivalente; duplicar es una falla. Cada capacidad se entrega con su marca, su verificación y su requisito, en el mismo cambio que la crea; que falten lo detecta la herramienta (§4, reglas 1–15), nunca el usuario al preguntar. | consulta del catálogo y comparación de descripciones antes de crear; comprobación de trazabilidad en verde antes de presentar el cambio |
 | M3 | **Lo repetible lo decide un procedimiento determinista; el juicio (humano o de un modelo) se reserva a lo que no es determinable** y su resultado se valida antes de usarse. | existe el procedimiento automático; pruebas con entradas inválidas |
 | M4 | **Degradar con ruido, no fallar en silencio.** Toda dependencia externa tiene detección de falla, un modo degradado explícito y un estado visible. | prueba con la dependencia caída; estado consultable |
 | M5 | **Verificar por clase, no por instancia.** La verificación cubre la clase de falla (toda la superficie, mutaciones, casos límite), no el caso que se vio. | cobertura de superficie; una alteración deliberada pone el chequeo en rojo |
@@ -124,7 +125,27 @@ Cada módulo extiende el núcleo; no lo reemplaza. Se declaran en la línea de a
   10. la tabla requisito → capacidad → verificación del documento de requisitos se genera de las marcas y coincide con lo que se generaría;
   11. si el proyecto ya tenía código cuando adoptó estas reglas, su deuda anterior vive en una **lista de deuda** que solo puede achicarse: lo nuevo cumple sin excepciones, y una entrada de la lista que ya cumple o que ya no existe es falla.
 - **Antes de crear:** consultar «similares» con la descripción de lo que se va a hacer; reutilizar, extender o declarar «distinto de» con razón. **Límite honesto:** una descripción mala pasa los chequeos; la revisión de «¿esto ya existe?» sigue siendo humana, la herramienta la facilita.
-- **Quién lo comprueba:** la herramienta, no la persona. Un cambio se presenta a revisión con la comprobación de trazabilidad en verde (reglas 1–11); que el usuario tenga que preguntar por IDs, marcas, comentarios, vínculos o pruebas es una falla del proceso, no un paso de revisión. Ninguna de estas reglas depende de la memoria de quien produce: si una no tiene verificación automática en el proyecto, el proyecto la declara como hueco en su documento de conformidad (§16). Quien produce (persona o agente) crea los IDs con el generador, consulta «similares» antes de crear y deja cada capacidad con su marca, su verificación y su requisito en el mismo cambio.
+- **Quién lo comprueba:** la herramienta, no la persona. Un cambio se presenta a revisión con la comprobación de trazabilidad en verde (reglas 1–15); que el usuario tenga que preguntar por IDs, marcas, comentarios, vínculos, pruebas o flujos es una falla del proceso, no un paso de revisión. Ninguna de estas reglas depende de la memoria de quien produce: si una no tiene verificación automática en el proyecto, el proyecto la declara como hueco en su documento de conformidad (§16). Quien produce (persona o agente) crea los IDs con el generador, consulta «similares» antes de crear y deja cada capacidad con su marca, su verificación y su requisito en el mismo cambio, y cada flujo con su declaración y su prueba.
+
+### Flujos y conectividad
+
+Las reglas 1–11 garantizan que cada capacidad existe, está verificada y enlazada a un requisito; no dicen si está **conectada**: una capacidad puede cumplirlo todo y no ser usada por nadie, o el flujo que se ejecuta de verdad puede haberse desviado del declarado. La trazabilidad horizontal (capacidad → capacidad) cierra ese hueco y la hace cumplir la herramienta, no una revisión humana.
+
+- **Declaración de flujo (`[fl:ID]`):** ID de 6 caracteres hexadecimales minúsculos, **aleatorio**, con la misma regla que `[fn:ID]` (asignado una vez, nunca reutilizado ni derivado del texto, y distinto de todo `[fn:ID]` y `[fl:ID]` existente). Se declara en un único lugar (M9), pegada a la prueba del flujo o en el documento de flujos del proyecto, en dos líneas con la sintaxis de comentario del medio:
+
+  ```
+  [fl:7b2e10] <nombre del flujo: disparador → resultado observable>
+    disparador: <superficie pública> · pasos: <ID → ID → ID> · salida: <efecto o retorno> · verificación: <referencia> · requisito: <ID,ID>
+  ```
+
+  `pasos` lista los `[fn:ID]` en orden de ejecución; un grafo con ramas se declara con un `[fl:ID]` por camino.
+- **Mapa de flujos generado (M12):** una herramienta lee las declaraciones `[fl:ID]` y las marcas `[fn:ID]` y genera la vista de flujos (tabla de adyacencia y/o diagrama). No se edita a mano; coincidir con lo que se generaría es parte de la comprobación.
+- **Reglas que se hacen cumplir** (continúan la numeración de las anteriores; la herramienta del proyecto las verifica):
+  12. **Integridad de pasos:** todo `[fn:ID]` citado en un `[fl:ID]` existe en el catálogo de capacidades vigente;
+  13. **Alcanzabilidad (cero capacidades aisladas):** toda capacidad marcada que no sea superficie pública ni utilidad de soporte declarada como tal pertenece al menos a un flujo `[fl:ID]` y, donde el medio permita análisis estático, es alcanzada desde una superficie pública; quedar fuera es un **suelto** = falla;
+  14. **Prueba de flujo sin huecos:** todo `[fl:ID]` referencia una prueba de integración existente que ejercita el flujo completo, desde el disparador hasta la salida, sin reemplazar pasos internos por simulaciones (*mocks*) salvo en las fronteras externas (M4);
+  15. **Auditoría por traza real:** al ejecutar la prueba de flujo en modo auditoría se registran los `[fn:ID]` efectivamente atravesados, y la herramienta valida que la traza coincide con la secuencia declarada en el `[fl:ID]`; un paso faltante o un desvío no declarado es falla.
+- **Deuda:** la lista de deuda (regla 11) aplica también a los flujos: si el proyecto ya tenía código al adoptar 2.6, sus capacidades sueltas y flujos sin declarar o sin prueba viven en esa lista, que solo puede achicarse.
 
 ## 5. Ciclo de vida (forma de V)
 
@@ -191,6 +212,7 @@ Basado en ISO/IEC/IEEE 15288, a la escala del proyecto. **Verificación** = ¿lo
 | Historial de cambios | una sección por elemento: estado actual + 3 últimos cambios; elementos retirados con lápida | política ejecutable; línea con los IDs |
 | Historial de los documentos técnicos compartidos | los documentos que rigen a más de un proyecto (esta especificación, planes y métodos comunes) llevan su propio historial en el directorio que los contiene, con la misma política que el historial de un proyecto | todo cambio a un documento compartido se registra en el mismo cambio que lo hace; la política la hace cumplir una prueba |
 | Catálogo de capacidades | tabla de IDs | **generado** |
+| Mapa de flujos | vista de adyacencia y/o diagrama de los flujos `[fl:ID]` sobre las capacidades `[fn:ID]` (§4) | **generado** |
 | Método de trabajo | cómo se lleva el proyecto, derivado de la experiencia | citas verificadas |
 | Auditorías | informes fechados e inmutables | no se reescriben; se agrega un registro |
 
@@ -216,9 +238,9 @@ Basado en ISO/IEC/IEEE 15288, a la escala del proyecto. **Verificación** = ¿lo
 # Target (dueño exclusivo)
 <artefactos de este slice y sólo esos; «ninguno» si es sólo lectura>
 # Change
-<qué hacer, con decisiones ya fijadas, pasos concretos y qué NO tocar; requisito(s) con ID que implementa; marcas de capacidad nuevas con su verificación y su requisito (§4)>
+<qué hacer, con decisiones ya fijadas, pasos concretos y qué NO tocar; requisito(s) con ID que implementa; marcas de capacidad nuevas con su verificación y su requisito (§4); flujos `[fl:ID]` que se crean o se tocan, con su declaración y su prueba de flujo>
 # Acceptance (lo corre quien verifica)
-<procedimiento ejecutable y resultado esperado; incluye la comprobación de trazabilidad del proyecto en verde>
+<procedimiento ejecutable y resultado esperado; incluye la comprobación de trazabilidad del proyecto en verde y la comprobación de flujos (reglas 12–15) en verde>
 ```
 
 **Entrada de historial (por elemento)**
@@ -249,7 +271,7 @@ Contexto · Opciones consideradas · Decisión · Consecuencias · Cómo se veri
 
 **Inicio:** alcance y fuera-de-alcance · requisitos con ID y criterio · topología y fronteras de confianza · línea de adopción (§0) con perfil y módulos · estructura mínima (§13) · herramienta de catálogo y su verificación · compuerta de construcción si hay código.
 **Antes de cada cambio:** buscar similares · requisito con ID y criterio (nuevo o el que ya cubre el cambio) · criterio en rojo · slices con dueños disjuntos · riesgo y quién verifica · respaldo si toca datos · análisis de impacto: dependientes enumerados, también fuera del repositorio (M13).
-**Antes de integrar:** rama desde la principal local · base al día · diff sólo propio · verificación completa en entorno limpio · comprobación de trazabilidad en verde (§4, reglas 1–11: marcas, verificación y requisito de cada capacidad, tabla generada) · historial por elemento · cifras y referencias recalculadas · escaneo de secretos · registro de auditoría.
+**Antes de integrar:** rama desde la principal local · base al día · diff sólo propio · verificación completa en entorno limpio · comprobación de trazabilidad en verde (§4, reglas 1–15: marcas, verificación y requisito de cada capacidad, tabla generada) · flujos en verde (reglas 12–15: sin capacidades sueltas, mapa de flujos generado sin diff y trazas coincidentes) · historial por elemento · cifras y referencias recalculadas · escaneo de secretos · registro de auditoría.
 **Cierre de sesión:** estado en el registro (no sólo en la conversación) · pendientes del usuario listados · pregunta de aprendizaje si el proyecto la usa.
 **Cierre de una tarea eventual (auditoría, medición, piloto, migración):** informe fechado entregado · andamiaje retirado (scripts, arneses, contenedores, procesos, datos intermedios, temporales, accesos temporales) y comprobado con una búsqueda sin restos · evidencia mínima inlinada en el informe o archivada con ruta registrada (M14) · nada pasa a recurrente sin decisión registrada (M16).
 
@@ -294,7 +316,7 @@ Un proyecto mixto activa la unión de módulos y elige el perfil dominante.
 - **Dependencia de terceros** (proveedores, cuotas, modelos) cambia sin aviso: el diseño asume que cualquiera puede caerse.
 - **Perfiles sin validar:** los perfiles de datos/ML, infraestructura, hardware y documentación son extrapolación **(propuesta)** hasta que un proyecto real los use.
 - **Los umbrales y números** (tamaño del alcance, similitud, tamaño de slice) son puntos de partida a calibrar.
-- **La lista de deuda de trazabilidad (§4, regla 11) es deuda, no cumplimiento:** un proyecto con código anterior a estas reglas convive con ella hasta achicarla a cero; el estado de la lista se informa en el documento de conformidad.
+- **La lista de deuda de trazabilidad (§4, regla 11) es deuda, no cumplimiento:** un proyecto con código anterior a estas reglas convive con ella hasta achicarla a cero (también para flujos y capacidades sueltas, reglas 12–15); el estado de la lista se informa en el documento de conformidad.
 
 ## 16. Conformidad y versionado
 
@@ -312,6 +334,7 @@ Un proyecto mixto activa la unión de módulos y elige el perfil dominante.
 | 2.3 | 2026-11-19 | M13 y §10, §12, Apéndice A: lo creado para una tarea eventual (auditoría, medición, piloto, migración) —scripts, arneses, procesos, contenedores, datos intermedios— se elimina al entregar el informe; la auditoría no es un proceso recurrente salvo decisión registrada. Concreción del sentido de M13 (menor): los proyectos que adoptan 2.2 no heredan el cambio hasta declarar 2.3. |
 | 2.4 | 2026-11-19 | M13, §10, §12, Apéndice A: todo cambio o retiro va precedido de un análisis de impacto (dependencias inversas, incluidos los consumidores fuera del repositorio); cada dependiente se verifica o migra en el mismo cambio; los proyectos declaran sus dependencias externas, auditan sus puntos de acoplamiento ante cada cambio aguas arriba y fijan los contratos críticos con pruebas de contrato. Concreción del sentido de M13 (menor): los proyectos que adoptan 2.3 no heredan el cambio hasta declarar 2.4. |
 | 2.5 | 2026-11-20 | §2 (M1, M2), §3 (A3, A4), §4, §10, §11, §12, Apéndice A: la trazabilidad se hace cumplir por herramienta y no por revisión humana: la marca suma el campo requisito; reglas 7–11 (verificación obligatoria en capacidades de importancia alta o media, requisito en toda marca, requisito de método T con capacidad y prueba, tabla requisito → capacidad generada, lista de deuda que solo se achica); el brief incluye el requisito y la comprobación de trazabilidad en verde; M1 y M2 quedan con la regla en su enunciado; los documentos técnicos compartidos llevan su propio historial (§10). Concreción del sentido de M1/M2/M12 (menor): los proyectos que adoptan 2.4 no heredan el cambio hasta declarar 2.5. |
+| 2.6 | 2026-11-27 | §1, §4, §10, §11, §12, §15, Apéndice A: trazabilidad y auditoría de flujos de proceso (trazabilidad horizontal entre capacidades `[fn:ID]`): término Flujo y declaración `[fl:ID]` (disparador, pasos, salida, verificación, requisito); mapa de flujos generado; reglas 12–15 (integridad de pasos, alcanzabilidad sin capacidades sueltas, prueba de flujo sin huecos, auditoría por traza real); la lista de deuda (regla 11) cubre también los flujos; brief y checklist de integración exigen los flujos en verde. Concreción del sentido de M2, M5, M12 y M13 (menor): los proyectos que adoptan 2.5 no heredan el cambio hasta declarar 2.6. |
 
 ---
 
@@ -321,7 +344,8 @@ Lista de comprobaciones que un proyecto puede automatizar para hacer cumplir los
 
 | Para hacer cumplir | Comprobación |
 |---|---|
-| M1, M2, §4 | catálogo generado desde las marcas; comparador de similitud; reglas 1–11 de §4 (verificación y requisito por capacidad, requisito de método T con capacidad y prueba, tabla requisito → capacidad generada, lista de deuda que solo se achica) |
+| M1, M2, §4 | catálogo generado desde las marcas; comparador de similitud; reglas 1–15 de §4 (verificación y requisito por capacidad, requisito de método T con capacidad y prueba, tabla requisito → capacidad generada, lista de deuda que solo se achica, flujos) |
+| M2, M5, M13, §4 (flujos) | reglas 12–15: todo `[fn:ID]` citado en un `[fl:ID]` existe en el catálogo; ninguna capacidad marcada queda fuera de un flujo (ni sin ser alcanzada desde una superficie pública donde el medio permita análisis estático) salvo superficie pública o soporte declarado; cada `[fl:ID]` tiene una prueba de integración existente que ejercita el flujo completo sin simulaciones internas; la traza real (`[fn:ID]` atravesados) de la prueba en modo auditoría coincide con los `pasos` declarados; el mapa de flujos generado coincide con lo que se generaría |
 | M3, M7 | pruebas con entradas inválidas, hostiles y salidas de terceros malformadas |
 | M4 | pruebas con cada dependencia externa caída; estado de salud consultable |
 | M5 | cobertura de superficie obtenida del propio sistema; alteración deliberada que pone una prueba en rojo |
@@ -330,7 +354,7 @@ Lista de comprobaciones que un proyecto puede automatizar para hacer cumplir los
 | M9 | ejecución doble de instalación sin diferencias; tabla de dueños |
 | M10 | comparación con la rama destino (adelante/atrás); diff sin borrados ajenos |
 | M11 | verificación de la política del historial; registro fechado por sesión |
-| M12 | comparación del catálogo con lo generado; comprobación de referencias y cifras |
+| M12 | comparación del catálogo y del mapa de flujos con lo generado; comprobación de referencias y cifras |
 | M13 | búsqueda del nombre retirado sin coincidencias fuera de la historia; inventario periódico |
 | M13 (tareas eventuales) | al cerrar una auditoría, medición, piloto o migración: búsqueda de sus scripts, arneses, datos intermedios y temporales sin coincidencias; sin procesos, contenedores ni trabajadores vivos creados para ella; sólo perdura el informe |
 | M13 (dependencias) | proveedor: consulta de dependencias inversas del nombre y las rutas de lo cambiado en todos los consumidores conocidos, con lista y estado en el registro; consumidor: dependencias externas declaradas en el documento de arquitectura y prueba de contrato contra el estado real del proveedor |
