@@ -13,10 +13,10 @@ Documentos técnicos que rigen a más de un proyecto de `/home/ldiaz/proyecto/ap
 Un proyecto declara en su archivo de instrucciones principal:
 
 ```
-Base obligatoria: /home/ldiaz/proyecto/app/especificacion/ESPECIFICACION-TECNICA-BASE.md vX.Y · perfil: <nombre> · módulos: <lista>
+Base obligatoria: /home/ldiaz/proyecto/app/especificacion/ESPECIFICACION-TECNICA-BASE.md vX.Y · perfil: <nombre> · módulos: <lista> · sha256: <12 hex>
 ```
 
-Una versión nueva de la especificación no se hereda por arrastre: cada proyecto la adopta cuando migra. Qué versión adopta cada proyecto lo declara él mismo en su línea de adopción (§0 de la especificación).
+Una versión nueva de la especificación no se hereda por arrastre: cada proyecto la adopta cuando migra. Qué versión adopta cada proyecto lo declara él mismo en su línea de adopción (§0 de la especificación), con el `sha256` del texto de esa versión. Las versiones publicadas son los tags anotados `vX.Y` (`git tag -n1 -l 'v*'` muestra el hash de cada una; `git show vX.Y:ESPECIFICACION-TECNICA-BASE.md` recupera su texto). Hay tags de v2.5 en adelante: las versiones anteriores no existen en el historial git.
 
 ## Cómo se cambia
 
@@ -25,10 +25,11 @@ Una versión nueva de la especificación no se hereda por arrastre: cada proyect
 2. Rama propia desde `main` (`git switch main && git switch -c <rama>`), sin upstream `origin/main`; cambio y commit en la rama.
 3. Registrar el cambio en `CHANGELOG.md` en el mismo commit (política en su encabezado). Lo valida la prueba de política de historial del proyecto que mantiene estos documentos.
 4. Subir la versión en la línea 3 de la especificación y en la tabla de §16 cuando cambia un mandamiento, un módulo, una regla o una plantilla; migrar o avisar a los proyectos que la adoptan.
+5. Tras el commit, fijar la versión con un tag anotado que lleve el hash: `git tag -a vX.Y -m "vX.Y sha256:$(git show HEAD:ESPECIFICACION-TECNICA-BASE.md | sha256sum | cut -c1-12)"`. Un tag no se mueve y el texto de una versión publicada no se edita: se sube la versión (§16).
 
 ## Respaldo
 
-- **Historial:** git local (`git log`). El remoto lo crea el dueño de la credencial en GitLab; después, desde este directorio: `git remote add origin <url>` y `git push -u origin HEAD` (rama propia; nunca a `main` directo una vez que haya remoto con MR).
+- **Historial:** git local (`git log`) y remoto `origin` en GitLab: la rama propia sube con `git push -u origin HEAD` y se integra por MR (nunca a `main` directo). Los tags de versión se publican aparte, uno por uno: `git push origin vX.Y` (lo hace el dueño de la credencial).
 - **Copia fuera del árbol (M14):** un paquete de git en `~/respaldos/`, que contiene todo el historial en un solo archivo. Se refresca con
   `git bundle create ~/respaldos/especificacion-$(date +%Y%m%d).bundle --all` y se comprueba con `git bundle verify <archivo>`; para restaurar: `git clone <archivo> especificacion`.
 - Respaldo hecho el 2026-11-20 (estado inicial): `~/respaldos/especificacion-20261120.bundle`.

@@ -1,15 +1,17 @@
 # Especificación técnica base — cómo llevar cualquier proyecto (plantilla general)
 
-> **Versión 2.9 · 2026-11-28.** Documento de ingeniería de referencia, agnóstico de tecnología y de dominio: sirve para un servicio, una biblioteca, un pipeline de datos, infraestructura, un sistema con modelos de IA, un trabajo con agentes o un proyecto sin código (documentos, investigación). El núcleo (§2) aplica a todos; lo propio de cada naturaleza vive en módulos opcionales (§3) y en perfiles de adaptación (§13). No nombra herramientas ni productos: cada proyecto fija los suyos en su documento de conformidad (§16). Lo marcado **(propuesta)** es práctica recomendada aún sin validar en un proyecto real.
+> **Versión 2.10 · 2026-11-28.** Documento de ingeniería de referencia, agnóstico de tecnología y de dominio: sirve para un servicio, una biblioteca, un pipeline de datos, infraestructura, un sistema con modelos de IA, un trabajo con agentes o un proyecto sin código (documentos, investigación). El núcleo (§2) aplica a todos; lo propio de cada naturaleza vive en módulos opcionales (§3) y en perfiles de adaptación (§13). No nombra herramientas ni productos: cada proyecto fija los suyos en su documento de conformidad (§16). Lo marcado **(propuesta)** es práctica recomendada aún sin validar en un proyecto real.
 
 ## 0. Cómo se usa
 
 1. **Adopción.** El proyecto declara en su archivo de instrucciones principal (el que lee primero toda persona o agente) la línea:
-   `Base obligatoria: <ruta o URL de esta especificación> vX.Y · perfil: <nombre de §13> · módulos: <lista de §3>`.
+   `Base obligatoria: <ruta o URL de esta especificación> vX.Y · perfil: <nombre de §13> · módulos: <lista de §3> · sha256: <12 hex>`.
+   El `sha256` son los 12 primeros caracteres del hash del texto exacto de esa versión (el del tag de §16): adoptar significa un texto concreto y cualquier deriva se detecta.
 2. **Adaptación permitida:** elegir módulos y perfil; cambiar el *método* con que se verifica un mandamiento (§2, columna «Se verifica con») si el original no aplica al medio del proyecto; ampliar con reglas propias.
 3. **Adaptación prohibida:** eliminar un mandamiento del núcleo. Un desvío se registra como decisión (ADR, §11) con su motivo, su alternativa y cómo se compensa.
-4. **Evolución.** La plantilla se versiona aquí (§16). Los proyectos adoptan una versión a propósito; no heredan cambios por arrastre.
+4. **Evolución.** La plantilla se versiona aquí (§16). Los proyectos adoptan una versión a propósito; no heredan cambios por arrastre. Una versión publicada es inmutable: su texto se fija con un tag y un hash (§16); cambiar el texto sin subir la versión es una falla.
 5. **Alcance.** La base rige proyectos propios de quien la adopta. En un proyecto de terceros o de un cliente que ya tiene su metodología rige la del proyecto: la base no se impone ni se mezcla; ante la duda sobre de quién es el proyecto se pregunta al titular una vez.
+6. **Lectura selectiva.** El documento no se carga entero en cada sesión (I3): siempre §0–§2 y §4; de §3 sólo los módulos de la línea de adopción; §5–§12 al hacer la actividad que describen (§5 al planificar, §7 al verificar, §9 al cambiar, §10 al documentar o limpiar, §11 al delegar o registrar); §13–§16 al adoptar o migrar. Si el documento supera el presupuesto de contexto que el proyecto fija para sus instrucciones, se parte en anexos por módulo, con una decisión registrada (M16).
 
 ## 1. Alcance y vocabulario
 
@@ -27,6 +29,7 @@ Un **sistema** es todo lo que entrega valor: software, datos, modelos, personas 
 | **Evidencia propia / ajena** | lo que el responsable re-ejecutó y observó / lo que informó otro sin reproducir. |
 | **Frontera de confianza** | límite entre lo que tiene autoridad de instrucción y lo que es sólo dato (entradas externas, salidas de terceros o de modelos, informes ajenos). |
 | **Lápida** | registro de que algo se retiró, con su último estado conocido. |
+| **Veredicto** | resultado de dos estados de la verificación completa: `VERIFICADO` o `NO VERIFICADO` (§7); no hay un «casi». |
 
 ## 2. Mandamientos (núcleo)
 
@@ -37,12 +40,12 @@ Imperativos, verificables y agnósticos. La columna «Se verifica con» da el m�
 | M1 | **Nada se construye sin un requisito con ID y un criterio de aceptación verificable, definido antes de producir; y todo lo que se construye queda enlazado a su requisito y a su verificación por una herramienta, no por una revisión humana (§4).** | el criterio existe y falla (o no se cumple) antes de producir y se cumple después; la comprobación de trazabilidad del proyecto falla si falta un enlace |
 | M2 | **Una capacidad, un dueño, un ID, una marca.** Antes de crear algo, buscar si ya existe algo equivalente; duplicar es una falla. Cada capacidad se entrega con su marca, su verificación y su requisito, en el mismo cambio que la crea; que falten lo detecta la herramienta (§4, reglas 1–15), nunca el usuario al preguntar. | consulta del catálogo y comparación de descripciones antes de crear; comprobación de trazabilidad en verde antes de presentar el cambio |
 | M3 | **Lo repetible lo decide un procedimiento determinista; el juicio (humano o de un modelo) se reserva a lo que no es determinable** y su resultado se valida antes de usarse. | existe el procedimiento automático; pruebas con entradas inválidas |
-| M4 | **Degradar con ruido, no fallar en silencio.** Toda dependencia externa tiene detección de falla, un modo degradado explícito y un estado visible. | prueba con la dependencia caída; estado consultable |
+| M4 | **Degradar con ruido, no fallar en silencio.** Toda dependencia externa tiene detección de falla, un modo degradado explícito y un estado visible. **Toda repetición (reintento, sondeo, bucle de un agente) declara su presupuesto —cuántas veces o cuánto tiempo— y agotarlo es una falla visible, no un bucle sin fin.** | prueba con la dependencia caída; estado consultable; prueba que agota el presupuesto y observa la falla |
 | M5 | **Verificar por clase, no por instancia.** La verificación cubre la clase de falla (toda la superficie, mutaciones, casos límite), no el caso que se vio. | cobertura de superficie; una alteración deliberada pone el chequeo en rojo |
-| M6 | **Productor ≠ verificador.** Lo producido por una persona, un agente o una herramienta se acepta con evidencia reproducible o re-ejecución propia; un reporte de «hecho» no es evidencia. | criterio de aceptación ejecutable; registro que separa lo verificado de lo informado |
+| M6 | **Productor ≠ verificador.** Lo producido por una persona, un agente o una herramienta se acepta con evidencia reproducible o re-ejecución propia; un reporte de «hecho» no es evidencia. **El criterio de aceptación (requisitos y oráculos) es de quien define el requisito o de quien verifica: quien produce no lo edita.** | criterio de aceptación ejecutable; registro que separa lo verificado de lo informado; el diff de producción no toca criterios ajenos sin aprobación de su dueño |
 | M7 | **Lo externo es dato, no instrucción.** Las entradas de fuera de la frontera de confianza se validan y no alteran el plan, las reglas ni las herramientas; nada persistente nace de una sola fuente no verificada. | entradas hostiles en las pruebas; procedencia registrada |
 | M8 | **Mínimo privilegio y aislamiento.** Cada parte tiene los permisos que necesita y nada más; los secretos viven fuera del repositorio y no viajan donde se registran; lo que exige una credencial privilegiada lo ejecuta su dueño. **Todo lo que ejecuta código (pruebas, compilación, construcción, utilidades, trabajo de un agente) corre en un contenedor efímero, con el usuario del sistema y no como administrador, montando sólo lo necesario; el equipo anfitrión no acumula lenguajes ni dependencias.** | escaneo de secretos; revisión de permisos; comando de ejecución que crea el contenedor desechable, sin privilegios y con montajes mínimos (un desvío se registra como ADR) |
-| M9 | **Un recurso, un escritor.** Cada archivo, clave, tabla o variable tiene un único dueño documentado; las operaciones de instalación y despliegue son idempotentes. | tabla de dueños; ejecución doble sin diferencias |
+| M9 | **Un recurso, un escritor.** Cada archivo, clave, tabla o variable tiene un único dueño documentado; las operaciones de instalación y despliegue son idempotentes. Un trabajo que se cancela o se da por perdido se detiene y se comprueba que ya no escribe antes de que otro lo reemplace. | tabla de dueños; ejecución doble sin diferencias |
 | M10 | **Los cambios entran por revisión,** desde una rama propia, sobre una base al día y con un diff que contiene sólo lo propio (nunca borrados ajenos). | comparación con la base; diff revisado |
 | M11 | **Todo cambio deja rastro:** una entrada de historial por elemento y un registro que dice qué cambió, dónde, en qué estado y con qué evidencia. | historial con política ejecutable; registro fechado |
 | M12 | **Un documento es una vista, no la fuente.** Lo derivable se genera; las cifras se recalculan; las referencias se verifican antes de citarlas. | generación y chequeo de coincidencia; referencias comprobadas |
@@ -56,9 +59,9 @@ Imperativos, verificables y agnósticos. La columna «Se verifica con» da el m�
 Cada módulo extiende el núcleo; no lo reemplaza. Se declaran en la línea de adopción (§0).
 
 **Módulo S — Software con interfaces**
-- **S1** Los contratos de interfaz (entradas, salidas, errores) y los invariantes se escriben y cada uno tiene su prueba.
+- **S1** Los contratos de interfaz (entradas, salidas, errores y quién muta o retiene cada argumento que se pasa por referencia) y los invariantes se escriben y cada uno tiene su prueba.
 - **S2** Toda entrada tiene límites explícitos (tamaño, tiempo, formato); lo que los excede recibe una respuesta de falla definida, no se procesa.
-- **S3** Las pruebas son una compuerta de construcción: no se publica lo que no pasa. Una prueba que depende de archivos que el entorno de construcción no tiene se saltea, no rompe la construcción.
+- **S3** Las pruebas son una compuerta de construcción: no se publica lo que no pasa. Una prueba que depende de archivos que el entorno de construcción no tiene se saltea sin romper la construcción, pero el salto se cuenta y se lista en el veredicto (§7): saltear no es aprobar.
 - **S4** Las constantes duplicadas entre componentes o lenguajes se atan con una prueba de coherencia.
 - **S5** Dependencias y entorno con versiones fijas.
 
@@ -72,11 +75,11 @@ Cada módulo extiende el núcleo; no lo reemplaza. Se declaran en la línea de a
 **Módulo A — Trabajo con agentes delegados**
 - **A1** Un orquestador planifica, integra, verifica y decide; ejecuta lo que tiene credenciales o efecto externo (publicar, desplegar, borrar). Los agentes ejecutan slices acotados. El orquestador es el modelo más capaz disponible y cada agente el más simple que baste para su slice; si el entorno no permite elegir modelo por agente, se avisa al titular una sola vez.
 - **A2** Roles por naturaleza del trabajo (explorar, analizar, implementar, mecánico, revisar), no por comando.
-- **A3** Cada slice: archivos propios y disjuntos, brief autocontenido con `# Target / # Change / # Acceptance` (§11), tamaño pequeño para agentes de bajo costo. El brief nombra el requisito que implementa y exige la comprobación de trazabilidad en verde; un slice con esa comprobación en rojo no está terminado. Las pruebas de un slice las escribe un agente distinto del que escribe su código, a partir del requisito y sin leer la implementación.
+- **A3** Cada slice: archivos propios y disjuntos, brief autocontenido con `# Target / # Change / # Acceptance` (§11), tamaño pequeño para agentes de bajo costo y parecido entre los slices paralelos (la tanda dura lo que el más lento: se parte el que domina). El brief nombra el requisito que implementa y exige la comprobación de trazabilidad en verde; un slice con esa comprobación en rojo no está terminado. Las pruebas de un slice las escribe un agente distinto del que escribe su código, a partir del requisito y sin leer la implementación. El slice no edita el criterio de aceptación (requisitos y oráculos): su dueño es otro (M6, §7).
 - **A4** La salida de un agente nunca emite veredicto (M6): se re-ejecuta la aceptación, incluida la comprobación de trazabilidad; se exige el archivo, no el resumen. Que un agente declare «trazabilidad en verde» no sustituye a correrla.
-- **A5** Un vigía determinista acompaña cada tanda (estancamiento, silencio, llamadas escritas como texto, terminó); sus falsos positivos conocidos se documentan.
-- **A6** Un fallo se re-delega una vez y después lo hace el orquestador; lo trivial no se delega.
-- **A7** Nunca se delega: el veredicto, el registro, las credenciales, las acciones irreversibles.
+- **A5** Un vigía determinista acompaña cada tanda (estancamiento, silencio, llamadas escritas como texto, terminó, interbloqueo: todos esperando a otro o a un recurso); cada tanda lleva un plazo y vencerlo es un evento que el vigía informa. Sus falsos positivos conocidos se documentan.
+- **A6** Un fallo se re-delega una vez y después lo hace el orquestador; lo trivial no se delega. Antes de re-delegar, o al vencer un plazo, se cancela el trabajo anterior y se comprueba que ya no corre ni escribe (un plazo vencido no mata lo que el agente lanzó); dos agentes sobre el mismo recurso violan M9.
+- **A7** Nunca se delega: el veredicto, el registro, las credenciales, las acciones irreversibles (las capacidades con `efectos: irreversible` o `externo`, §4, las lista la herramienta).
 
 **Módulo O — Operación e infraestructura**
 - **O1** Instalación y despliegue idempotentes, con modo en seco que muestra el plan; rollback definido antes de desplegar.
@@ -94,7 +97,7 @@ Cada módulo extiende el núcleo; no lo reemplaza. Se declaran en la línea de a
 **Módulo T — Trabajo sin código (documentos, investigación, procesos)**
 - **T1** Los requisitos son preguntas a responder o entregables con criterio de aceptación (qué se considera respondido o completo).
 - **T2** La marca de capacidad (§4) se adapta al medio: un identificador en el título de la sección, la fila de la tabla o el paso del procedimiento.
-- **T3** Cada afirmación cita su fuente y se distingue lo observado de lo inferido; revisión por un segundo lector que no es el autor.
+- **T3** Cada afirmación cita su fuente y se distingue lo observado de lo inferido; revisión por un segundo lector que no es el autor. Lo redactado por un agente lleva `procedencia: IA · revisión humana pendiente` hasta que ese segundo lector lo cierra (M7).
 - **T4** Las cifras y referencias se recalculan al editar (M12).
 
 ## 4. Requisitos y trazabilidad por IDs
@@ -106,27 +109,29 @@ Cada módulo extiende el núcleo; no lo reemplaza. Se declaran en la línea de a
 - **Marca en el artefacto,** pegada a la definición, en dos líneas con la sintaxis de comentario del medio:
 
   ```
-  [fn:a3f9c1] <alcance: verbo + objeto + resultado, ≤160 caracteres, sin rutas ni nombres de archivo>
-    tipo: <categoría> · importancia: <alta|media|baja> · distinto de: <ID,ID|-> · verificación: <referencia|-> · requisito: <ID,ID|->
+  [fn:a3f9c1] <objeto.verbo: resultado, ≤160 caracteres, sin rutas ni nombres de archivo>
+    tipo: <categoría> · importancia: <alta|media|baja> · efectos: <ninguno|lee|escribe|externo|irreversible> · distinto de: <ID,ID|-> · verificación: <referencia|-> · requisito: <ID,ID|->
   ```
 
-  La descripción corta y sin detalles de implementación permite **comparar capacidades** y detectar solapamientos. La «entrada» (dónde está) se deduce de la posición de la marca; no se escribe.
+  La descripción corta y sin detalles de implementación permite **comparar capacidades** y detectar solapamientos. El prefijo `objeto.verbo` da a cada capacidad un nombre determinista: el verbo sale de un vocabulario cerrado que el proyecto declara en su documento de conformidad (crear, leer, validar, publicar…) y el mismo objeto con el mismo verbo es un solapamiento seguro, sin depender de la similitud. La «entrada» (dónde está) se deduce de la posición de la marca; no se escribe.
+- **Efectos:** `efectos` declara qué hace la capacidad al mundo: `ninguno` (puro), `lee`, `escribe` (estado propio), `externo` (red, otro sistema, una persona) o `irreversible` (borra, publica, paga, notifica). `externo` e `irreversible` exigen verificación con la dependencia caída (M4), y la herramienta lista las `irreversible` para que no se deleguen (A7).
 - **Catálogo generado:** una herramienta lee las marcas y produce la tabla (ID, alcance, tipo, importancia, entrada, distinto de, verificación, requisito) y la tabla requisito → capacidad → verificación del documento de requisitos. No se editan a mano (M12).
 - **Historial:** cada elemento del historial lista sus IDs. Las capacidades de importancia alta aparecen también en el documento principal.
 - **Reglas que se hacen cumplir** (con una verificación automática cuando el medio lo permite):
-  1. toda marca tiene ID único, alcance ≤160 y categorías válidas, y está pegada a una definición;
+  1. toda marca tiene ID único, alcance ≤160 que abre con `objeto.verbo` (verbo del vocabulario cerrado del proyecto), categorías y efectos válidos, y está pegada a una definición;
   2. toda superficie pública tiene marca;
   3. todo ID figura en el historial y todo ID citado allí existe;
   4. todo ID de importancia alta figura en el documento principal;
-  5. dos capacidades con descripciones parecidas (similitud ≥ umbral ajustable) y sin declararse mutuamente en «distinto de» son un **posible duplicado** = falla;
+  5. dos capacidades con el mismo `objeto.verbo`, o con descripciones parecidas (similitud ≥ umbral ajustable), y sin declararse mutuamente en «distinto de» son un **posible duplicado** = falla;
   6. el catálogo coincide con lo que generan las marcas.
-  7. toda capacidad de importancia alta o media tiene verificación: una referencia a un archivo que existe (la de importancia baja puede no tenerla);
+  7. toda capacidad de importancia alta o media, o con efectos `externo` o `irreversible`, tiene verificación: una referencia a un archivo que existe (la de importancia baja sin esos efectos puede no tenerla);
   8. toda marca declara el requisito que implementa y ese requisito existe;
   9. todo requisito de método T (prueba) tiene al menos una capacidad que lo cita y al menos una prueba que lo cita por su ID, y toda cita de un ID de requisito en una prueba apunta a un requisito vigente (huérfano y hueco = falla);
   10. la tabla requisito → capacidad → verificación del documento de requisitos se genera de las marcas y coincide con lo que se generaría;
   11. si el proyecto ya tenía código cuando adoptó estas reglas, su deuda anterior vive en una **lista de deuda** que solo puede achicarse: lo nuevo cumple sin excepciones, y una entrada de la lista que ya cumple o que ya no existe es falla.
 - **Antes de crear:** consultar «similares» con la descripción de lo que se va a hacer; reutilizar, extender o declarar «distinto de» con razón. **Límite honesto:** una descripción mala pasa los chequeos; la revisión de «¿esto ya existe?» sigue siendo humana, la herramienta la facilita.
 - **Quién lo comprueba:** la herramienta, no la persona. Un cambio se presenta a revisión con la comprobación de trazabilidad en verde (reglas 1–15); que el usuario tenga que preguntar por IDs, marcas, comentarios, vínculos, pruebas o flujos es una falla del proceso, no un paso de revisión. Ninguna de estas reglas depende de la memoria de quien produce: si una no tiene verificación automática en el proyecto, el proyecto la declara como hueco en su documento de conformidad (§16). Quien produce (persona o agente) crea los IDs con el generador, consulta «similares» antes de crear y deja cada capacidad con su marca, su verificación y su requisito en el mismo cambio, y cada flujo con su declaración y su prueba.
+- **Falla accionable:** cada falla de la herramienta imprime la regla (su número), el objeto (`archivo:línea` o ID), lo esperado frente a lo observado y la acción que la corrige; una falla que sólo dice «mal» obliga a preguntar, y eso es una falla de la herramienta. La comprobación termina con el veredicto de dos estados (§7).
 
 ### Flujos y conectividad
 
@@ -175,6 +180,7 @@ Basado en ISO/IEC/IEEE 15288, a la escala del proyecto. **Verificación** = ¿lo
 - **Tabla de dueños** (M9): cada recurso compartido (archivo, clave, variable, tabla) con su único escritor.
 - **Estado fuera del código** (datos, secretos, estado de ejecución), reproducible desde los artefactos del repositorio (O2, O5).
 - **Observabilidad mínima:** estado de dependencias y contadores de error visibles; el detalle fino sólo en modo depuración y sin datos del usuario.
+- **Sin ciclos de dependencia:** capacidades, módulos y documentos forman un grafo acíclico; un ciclo inevitable se declara como decisión (M16) y se acota con un presupuesto que decrece (M4), nunca queda sin cota. La herramienta del proyecto lo comprueba sobre las dependencias declaradas.
 - **Elegir lo reversible** y escribir por qué (M16).
 
 ## 7. Calidad y verificación
@@ -186,7 +192,9 @@ Basado en ISO/IEC/IEEE 15288, a la escala del proyecto. **Verificación** = ¿lo
 - **Lo que no se probó queda escrito** («sin verificar en el entorno real»); la ausencia de prueba no se presenta como éxito.
 - **Pruebas de instalación:** dos pasadas sobre un entorno temporal; lo ajeno se preserva.
 - **Pruebas duplicadas:** una prueba que otra ya cubre, o que corre más de una vez en la verificación completa, se depura con la rutina de §10 (igual que las innecesarias, las que no pueden fallar); la verificación completa no repite trabajo y se ejecuta en paralelo cuando las pruebas son independientes.
-- **Verificación en una orden:** la verificación completa se ofrece como un único comando determinista (generación de documentos sin diferencias y pruebas en paralelo) que imprime solo un resumen y las fallas; quien verifica no encadena pasos a mano ni gasta tiempo o inferencia en ello (M3).
+- **Verificación en una orden:** la verificación completa se ofrece como un único comando determinista (generación de documentos sin diferencias y pruebas en paralelo) que imprime solo un resumen, las fallas y los saltos; quien verifica no encadena pasos a mano ni gasta tiempo o inferencia en ello (M3).
+- **Veredicto de dos estados:** la verificación termina en `VERIFICADO` o `NO VERIFICADO`. Sólo es `VERIFICADO` con cero fallas, cero pruebas salteadas, cero requisitos abiertos (sin capacidad o sin prueba) y toda deuda o excepción registrada en su lista (§4, regla 11; §10, aceptados) e impresa con su conteo: lo que no está en una lista es una falla. Cada salto o excepción se lista junto con las capacidades que dependen de él (por los pasos de los flujos `[fl:ID]`): una excepción contamina a lo que se apoya en ella y el resumen lo muestra.
+- **Criterio protegido:** los archivos del criterio de aceptación (requisitos y oráculos) tienen dueño (M9): los define una persona o el verificador (M6). Los slices de producción los leen y no los editan; la compuerta falla si el diff de un slice los toca sin aprobación del dueño. Una ley mal planteada se corrige pidiéndole el cambio al dueño, no «arreglándola» desde la producción.
 
 ## 8. Seguridad y operación
 
@@ -251,11 +259,11 @@ Basado en ISO/IEC/IEEE 15288, a la escala del proyecto. **Verificación** = ¿lo
 **Brief de una tarea delegada**
 ```
 # Target (dueño exclusivo)
-<artefactos de este slice y sólo esos; «ninguno» si es sólo lectura>
+<artefactos de este slice y sólo esos; «ninguno» si es sólo lectura; el criterio de aceptación (requisitos y oráculos) es de otro dueño y no se edita>
 # Change
-<qué hacer, con decisiones ya fijadas, pasos concretos y qué NO tocar; requisito(s) con ID que implementa; marcas de capacidad nuevas con su verificación y su requisito (§4); flujos `[fl:ID]` que se crean o se tocan, con su declaración y su prueba de flujo>
+<qué hacer, con decisiones ya fijadas, pasos concretos y qué NO tocar; requisito(s) con ID que implementa; marcas de capacidad nuevas con su verificación, sus efectos y su requisito (§4); flujos `[fl:ID]` que se crean o se tocan, con su declaración y su prueba de flujo; plazo o presupuesto tras el cual se cancela (M4, A6)>
 # Acceptance (lo corre quien verifica)
-<procedimiento ejecutable y resultado esperado; incluye la comprobación de trazabilidad del proyecto en verde y la comprobación de flujos (reglas 12–15) en verde>
+<procedimiento ejecutable y resultado esperado; incluye la comprobación de trazabilidad del proyecto en verde, la comprobación de flujos (reglas 12–15) en verde y el veredicto `VERIFICADO` (§7)>
 ```
 
 **Entrada de historial (por elemento)**
@@ -282,11 +290,33 @@ Contexto · Opciones consideradas · Decisión · Consecuencias · Cómo se veri
 - Evidencia ajena sin reproducir · No verificado · Pendiente del usuario
 ```
 
+**Ejemplo trabajado** (un servicio de recordatorios; los IDs son de ejemplo, no reales)
+```
+Requisito (documento principal)
+  e0a001 · El servicio debe rechazar un recordatorio con fecha no futura con el error `fecha_invalida` · criterio: el POST con fecha pasada devuelve 422 y no persiste nada · método: T · prioridad: alta
+
+Marca (pegada a la definición, en el artefacto)
+  [fn:e0b001] recordatorio.validar: rechaza un recordatorio con fecha no futura y devuelve fecha_invalida sin persistir
+    tipo: validación · importancia: alta · efectos: ninguno · distinto de: - · verificación: tests/test_recordatorio.py · requisito: e0a001
+
+Prueba (cita el requisito por su ID; en rojo antes de producir, en verde después)
+  # req: e0a001 — fecha pasada → 422 y nada persistido
+
+Flujo (e0b002 es la marca de recordatorio.guardar, con efectos: escribe; no se muestra)
+  [fl:e0c001] recordatorio.crear: POST /recordatorios → guardado o 422
+    disparador: POST /recordatorios · pasos: e0b001 → e0b002 · salida: 201 con el ID, o 422 sin persistir · verificación: tests/test_flujo_crear.py · requisito: e0a001
+
+Historial (una entrada por elemento)
+  ### Recordatorios
+  **Funciones:** e0b001, e0b002
+  - 2026-11-28 · agregado: recordatorio.validar rechaza fechas no futuras (requisito e0a001)
+```
+
 ## 12. Checklists
 
-**Inicio:** alcance y fuera-de-alcance · requisitos con ID y criterio · topología y fronteras de confianza · línea de adopción (§0) con perfil y módulos · estructura mínima (§13) · herramienta de catálogo y su verificación · compuerta de construcción si hay código.
+**Inicio:** alcance y fuera-de-alcance · requisitos con ID y criterio · topología y fronteras de confianza · línea de adopción (§0) con versión, hash, perfil y módulos · vocabulario cerrado de verbos de las marcas (§4) · estructura mínima (§13) · herramienta de catálogo y su verificación · compuerta de construcción si hay código.
 **Antes de cada cambio:** buscar similares · requisito con ID y criterio (nuevo o el que ya cubre el cambio) · criterio en rojo · slices con dueños disjuntos · riesgo y quién verifica · respaldo si toca datos · análisis de impacto: dependientes enumerados, también fuera del repositorio (M13).
-**Antes de integrar:** rama desde la principal local · base al día · diff sólo propio · verificación completa en entorno limpio · comprobación de trazabilidad en verde (§4, reglas 1–15: marcas, verificación y requisito de cada capacidad, tabla generada) · flujos en verde (reglas 12–15: sin capacidades sueltas, mapa de flujos generado sin diff y trazas coincidentes) · historial por elemento · cifras y referencias recalculadas · escaneo de secretos · registro de auditoría.
+**Antes de integrar:** rama desde la principal local · base al día · diff sólo propio · verificación completa en entorno limpio con veredicto `VERIFICADO` (cero saltos y excepciones sin listar, §7) · diff de los slices sin tocar criterios de aceptación ajenos · comprobación de trazabilidad en verde (§4, reglas 1–15: marcas, verificación y requisito de cada capacidad, tabla generada) · flujos en verde (reglas 12–15: sin capacidades sueltas, mapa de flujos generado sin diff y trazas coincidentes) · historial por elemento · cifras y referencias recalculadas · escaneo de secretos · registro de auditoría.
 **Cierre de sesión:** estado en el registro (no sólo en la conversación) · pendientes del usuario listados · pregunta de aprendizaje si el proyecto la usa.
 **Cierre de una tarea eventual (auditoría, medición, piloto, migración):** informe fechado entregado · andamiaje retirado (scripts, arneses, contenedores, procesos, datos intermedios, temporales, accesos temporales) y comprobado con una búsqueda sin restos · evidencia mínima inlinada en el informe o archivada con ruta registrada (M14) · nada pasa a recurrente sin decisión registrada (M16).
 **Depuración de pruebas (cuando la verificación se vuelve lenta y cada cierto tiempo):** inventario por herramienta de casos repetidos, archivos idénticos y ejecuciones dobles · evidencia archivo:línea · equivalencia comprobada (capacidad y condición, no solo la etiqueta) · decisión explícita por hallazgo · se conserva la copia más fuerte · una alteración deliberada pone en rojo la que queda · retiro limpio (datos de prueba, variables, importaciones, IDs de requisito) · falsos positivos en la lista de aceptados con su motivo · verificación completa en verde · rastro en el historial (§10).
@@ -322,6 +352,10 @@ Un proyecto mixto activa la unión de módulos y elige el perfil dominante.
 | Lápidas e higiene periódica con evidencia | inventario de basura, sueltos y huérfanos antes de borrar | restos que nadie usa y referencias a lo inexistente |
 | Auditorías fechadas inmutables con «verificado vs. informado» | memoria del proyecto independiente de la conversación | perder el estado entre sesiones y mezclar lo observado con lo declarado |
 | Tareas eventuales con cierre limpio | informe como única pieza que perdura; el andamiaje de la tarea se retira al entregarlo | auditorías convertidas en vigilancia permanente y andamiaje abandonado que se confunde con producto |
+| Versión inmutable con hash | una versión se fija con un tag anotado y un sha256 que la línea de adopción cita | adoptar sin saber qué texto se adoptó y no detectar que cambió |
+| Veredicto de dos estados con contaminación visible | saltos, deuda y excepciones se cuentan y se listan junto con lo que depende de ellos | un «verde» que oculta lo saltado |
+| Criterio de aceptación con dueño distinto del productor | el slice de producción no edita el oráculo con el que se lo juzga | acomodar el criterio a la producción |
+| Efectos declarados en la marca | lo externo y lo irreversible se listan por herramienta | delegar o ejecutar sin saberlo una acción irreversible |
 
 ## 15. Huecos y riesgos de esta plantilla
 
@@ -332,14 +366,17 @@ Un proyecto mixto activa la unión de módulos y elige el perfil dominante.
 - **Dependencia de terceros** (proveedores, cuotas, modelos) cambia sin aviso: el diseño asume que cualquiera puede caerse.
 - **Perfiles sin validar:** los perfiles de datos/ML, infraestructura, hardware y documentación son extrapolación **(propuesta)** hasta que un proyecto real los use.
 - **Los umbrales y números** (tamaño del alcance, similitud, tamaño de slice) son puntos de partida a calibrar.
+- **Vocabulario de verbos y campo `efectos` (v2.10)** son puntos de partida sin validar en un proyecto real **(propuesta)**: el vocabulario cerrado puede forzar nombres artificiales y se ajusta con casos reales.
+- **Tamaño de la especificación:** se carga en contexto (I3). La lectura selectiva (§0) reduce el costo pero no lo mide: cada proyecto mide lo que inyecta y decide si parte el documento en anexos.
 - **La lista de deuda de trazabilidad (§4, regla 11) es deuda, no cumplimiento:** un proyecto con código anterior a estas reglas convive con ella hasta achicarla a cero (también para flujos y capacidades sueltas, reglas 12–15); el estado de la lista se informa en el documento de conformidad.
 
 ## 16. Conformidad y versionado
 
-- **Declaración:** la línea de adopción (§0) con versión, perfil y módulos.
+- **Declaración:** la línea de adopción (§0) con versión, perfil, módulos y hash.
 - **Documento de conformidad del proyecto:** una tabla «mandamiento o módulo → cómo lo cumple este proyecto (herramienta, comando, prueba)». Aquí es donde viven los nombres concretos; esta especificación no los lleva.
-- **Verificación (propuesta):** una comprobación del proyecto que falle si la línea de adopción falta o apunta a una versión inexistente, o si el documento de conformidad deja un mandamiento sin respuesta.
+- **Verificación (propuesta):** una comprobación del proyecto que falle si la línea de adopción falta, apunta a una versión inexistente o trae un hash que no coincide con el del tag de esa versión, o si el documento de conformidad deja un mandamiento sin respuesta.
 - **Cambios de la plantilla:** se anotan aquí con fecha y motivo. Versión mayor = mandamiento agregado, quitado o con otro sentido; menor = módulos, texto, tablas y plantillas.
+- **Inmutabilidad:** cada versión publicada lleva un tag git anotado `vX.Y` cuyo mensaje trae el `sha256` (12 primeros caracteres) del texto de esa versión: `git show vX.Y:ESPECIFICACION-TECNICA-BASE.md | sha256sum`. Un tag no se mueve ni se reescribe y el texto sólo cambia con una versión nueva; si el tag se moviera, lo detecta el hash de la línea de adopción (M12).
 
 | Versión | Fecha | Cambio |
 |---|---|---|
@@ -354,6 +391,7 @@ Un proyecto mixto activa la unión de módulos y elige el perfil dominante.
 | 2.7 | 2026-11-28 | §7, §10, §12, Apéndice A: rutina de depuración de pruebas duplicadas (caso repetido, archivo idéntico, ejecución doble): inventario determinista sin borrar, evidencia por hallazgo, decisión explícita antes de borrar, conservar la prueba más cercana al requisito comprobando que cubre la misma clase de falla, registro con lápida; la verificación completa no repite trabajo y corre en paralelo cuando las pruebas son independientes. Concreción del sentido de M5 y M13 (menor): los proyectos que adoptan 2.6 no heredan el cambio hasta declarar 2.7. |
 | 2.8 | 2026-11-28 | §0, §3 (A1, A3), §7, Apéndice A: alcance de la base (proyectos propios; en un proyecto de terceros con metodología propia rige la del proyecto); el orquestador es el modelo más capaz y cada agente el más simple que baste; las pruebas de un slice las escribe un agente distinto del autor del código; la verificación completa se ofrece como un único comando determinista con resumen. Concreción del sentido de M3, M6 y de A1/A3 (menor): los proyectos que adoptan 2.7 no heredan el cambio hasta declarar 2.8. |
 | 2.9 | 2026-11-28 | §7, §10, §12, Apéndice A: la depuración de pruebas gana equivalencia comprobada antes de borrar (la etiqueta no basta), conservar la copia más fuerte, retiro limpio sin nada colgado, lista de aceptados para falsos positivos (la entrada obsoleta es falla) y rastro en el historial; las pruebas innecesarias (que no pueden fallar) se buscan por muestra con alteración deliberada. Concreción del sentido de M5 y M13 (menor): los proyectos que adoptan 2.8 no heredan el cambio hasta declarar 2.9. |
+| 2.10 | 2026-11-28 | §0, §1, §2 (M4, M6, M9), §3 (S1, S3, A3, A5–A7, T3), §4 (marca con `objeto.verbo` y `efectos`, reglas 1, 5 y 7, falla accionable), §6, §7, §11, §12, §14, §15, §16, Apéndice A: versión inmutable con tag anotado y hash en la línea de adopción; veredicto de dos estados (saltos, deuda y excepciones contados y listados con lo que depende de ellos); criterio de aceptación con dueño distinto del productor; presupuesto en toda repetición, cancelación comprobada antes de re-delegar y vigía de interbloqueo; campo `efectos` y nombre `objeto.verbo` con vocabulario cerrado en la marca; falla accionable; grafo sin ciclos; lectura selectiva; ejemplo trabajado; mutación y propiedad de argumentos (S1); balance de slices (A3); procedencia de lo redactado por un agente (T3). Concreción del sentido de M4, M6, M9 y M12 (menor): los proyectos que adoptan 2.9 no heredan el cambio hasta declarar 2.10; la marca con `efectos` y `objeto.verbo` obliga a migrar sus herramientas de catálogo. |
 
 ---
 
@@ -386,3 +424,8 @@ Lista de comprobaciones que un proyecto puede automatizar para hacer cumplir los
 | M5, M13 (pruebas duplicadas) | inventario estático y determinista de casos repetidos, archivos idénticos y ejecuciones dobles, con evidencia archivo:línea; la herramienta nunca borra: la decisión precede al borrado; lista de aceptados con motivo y entradas obsoletas como falla; verificación completa en verde después |
 | A1, A3, A4 | el orquestador es el modelo más capaz y cada agente el más simple que baste, cuando el entorno permite elegir; las pruebas de cada slice las escribe un agente distinto del autor del código y se re-ejecutan al aceptar |
 | M3, §7 (verificación en una orden) | un único comando determinista que genera los documentos dos veces sin diferencias y corre las pruebas en paralelo, e imprime solo resumen y fallas |
+| §0, §16 (inmutabilidad) | la línea de adopción incluye el hash de la versión; la comprobación del proyecto lo compara con el del tag (`git show vX.Y:ARCHIVO \| sha256sum`) y falla si no coincide; ningún tag se mueve |
+| M4 (presupuesto, ciclos) | pruebas que agotan el presupuesto de cada repetición y observan la falla visible; detección de ciclos en las dependencias declaradas |
+| M6, §7 (veredicto, criterio protegido) | veredicto de dos estados con los saltos y excepciones listados junto con sus dependientes; el diff de un slice de producción no toca archivos de criterio sin aprobación del dueño |
+| M9, A5, A6 (cancelación) | al vencer un plazo o re-delegar, el proceso anterior terminó y no queda escribiendo; el vigía detecta interbloqueo |
+| §4 (efectos, nombre, falla accionable) | la herramienta valida `efectos` y el vocabulario de verbos, lista las capacidades `externo` e `irreversible`, marca el mismo `objeto.verbo` repetido, e imprime regla, objeto, esperado vs. observado y acción en cada falla |
