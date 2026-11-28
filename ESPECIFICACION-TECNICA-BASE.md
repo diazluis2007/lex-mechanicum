@@ -1,6 +1,6 @@
 # Especificación técnica base — cómo llevar cualquier proyecto (plantilla general)
 
-> **Versión 2.6 · 2026-11-27.** Documento de ingeniería de referencia, agnóstico de tecnología y de dominio: sirve para un servicio, una biblioteca, un pipeline de datos, infraestructura, un sistema con modelos de IA, un trabajo con agentes o un proyecto sin código (documentos, investigación). El núcleo (§2) aplica a todos; lo propio de cada naturaleza vive en módulos opcionales (§3) y en perfiles de adaptación (§13). No nombra herramientas ni productos: cada proyecto fija los suyos en su documento de conformidad (§16). Lo marcado **(propuesta)** es práctica recomendada aún sin validar en un proyecto real.
+> **Versión 2.7 · 2026-11-28.** Documento de ingeniería de referencia, agnóstico de tecnología y de dominio: sirve para un servicio, una biblioteca, un pipeline de datos, infraestructura, un sistema con modelos de IA, un trabajo con agentes o un proyecto sin código (documentos, investigación). El núcleo (§2) aplica a todos; lo propio de cada naturaleza vive en módulos opcionales (§3) y en perfiles de adaptación (§13). No nombra herramientas ni productos: cada proyecto fija los suyos en su documento de conformidad (§16). Lo marcado **(propuesta)** es práctica recomendada aún sin validar en un proyecto real.
 
 ## 0. Cómo se usa
 
@@ -184,6 +184,7 @@ Basado en ISO/IEC/IEEE 15288, a la escala del proyecto. **Verificación** = ¿lo
 - **Compuerta de construcción** (S3) y **coherencia entre duplicados** (S4) donde haya código.
 - **Lo que no se probó queda escrito** («sin verificar en el entorno real»); la ausencia de prueba no se presenta como éxito.
 - **Pruebas de instalación:** dos pasadas sobre un entorno temporal; lo ajeno se preserva.
+- **Pruebas duplicadas:** una prueba que otra ya cubre, o que corre más de una vez en la verificación completa, se depura con la rutina de §10; la verificación completa no repite trabajo y se ejecuta en paralelo cuando las pruebas son independientes.
 
 ## 8. Seguridad y operación
 
@@ -217,6 +218,15 @@ Basado en ISO/IEC/IEEE 15288, a la escala del proyecto. **Verificación** = ¿lo
 | Auditorías | informes fechados e inmutables | no se reescriben; se agrega un registro |
 
 **Higiene periódica:** inventario de lo **basura** (sin función: copias, cachés, temporales), **suelto** (con función pero sin quien lo use) y **huérfano** (referencia a algo que ya no existe); cada hallazgo con evidencia (búsqueda de referencias) y decisión explícita antes de borrar. Una cifra o una referencia heredada sin verificar es una lectura obsoleta (M12). Verbosidad proporcional a quien lee: densidad para máquinas, decisión para humanos.
+
+**Depuración de pruebas duplicadas.** Una prueba duplicada es un caso que otra prueba ya verifica, o una prueba que se ejecuta más de una vez en la verificación completa. Cuesta tiempo en cada cambio y desalinea el mantenimiento (se corrige una copia y la otra queda vieja). Se hace cuando la verificación se vuelve lenta y cada cierto tiempo, como una tarea eventual (más abajo) que no deja andamiaje:
+1. **Inventario determinista, por herramienta y sin borrar:** casos repetidos (misma etiqueta o mismo cuerpo en dos archivos), archivos idénticos y ejecuciones dobles (un archivo que corre por dos caminos).
+2. **Evidencia por hallazgo:** archivo y línea de cada copia.
+3. **Decisión explícita por hallazgo antes de borrar** (M13): se conserva la prueba más cercana a la capacidad y a su requisito; la otra se retira entera, con lápida.
+4. **Antes de borrar,** comprobar que la prueba que queda cubre el mismo requisito y la misma clase de falla (M5): una alteración deliberada la pone en rojo; todo requisito de método T conserva al menos una prueba que lo cita (regla 9 de §4).
+5. **Después:** verificación completa en verde y registro del cambio (M11).
+
+**Límite honesto:** dos casos con distinta etiqueta pueden verificar lo mismo; la herramienta solo encuentra lo nombrado igual y la equivalencia semántica es revisión humana.
 
 **Dependencias y análisis de impacto.** Las pruebas de un módulo verifican sus propias suposiciones, no el estado actual de aquello de lo que depende: un acoplamiento que cruza la frontera del repositorio (un contrato —formato, interfaz, ruta, parámetro, entrada persistida— que otro componente provee, instala o retira) puede quedar falso sin que ninguna prueba propia falle, porque el punto de acoplamiento no se ejecuta o está cubierto por la suposición vieja. El fallo es silencioso: código inalcanzable, documentación que describe lo inexistente, adaptadores que leen datos que nadie escribe. Por eso (M13):
 - **Grafo de dependencias explícito:** cada proyecto declara en su documento de arquitectura sus dependencias externas: proveedor, contrato consumido, responsable y versión.
@@ -274,6 +284,7 @@ Contexto · Opciones consideradas · Decisión · Consecuencias · Cómo se veri
 **Antes de integrar:** rama desde la principal local · base al día · diff sólo propio · verificación completa en entorno limpio · comprobación de trazabilidad en verde (§4, reglas 1–15: marcas, verificación y requisito de cada capacidad, tabla generada) · flujos en verde (reglas 12–15: sin capacidades sueltas, mapa de flujos generado sin diff y trazas coincidentes) · historial por elemento · cifras y referencias recalculadas · escaneo de secretos · registro de auditoría.
 **Cierre de sesión:** estado en el registro (no sólo en la conversación) · pendientes del usuario listados · pregunta de aprendizaje si el proyecto la usa.
 **Cierre de una tarea eventual (auditoría, medición, piloto, migración):** informe fechado entregado · andamiaje retirado (scripts, arneses, contenedores, procesos, datos intermedios, temporales, accesos temporales) y comprobado con una búsqueda sin restos · evidencia mínima inlinada en el informe o archivada con ruta registrada (M14) · nada pasa a recurrente sin decisión registrada (M16).
+**Depuración de pruebas (cuando la verificación se vuelve lenta y cada cierto tiempo):** inventario por herramienta de casos repetidos, archivos idénticos y ejecuciones dobles · evidencia archivo:línea · decisión explícita por hallazgo antes de borrar · la prueba que queda cubre el mismo requisito y la misma clase de falla · verificación completa en verde · registro con lápida (§10).
 
 ## 13. Perfiles de adaptación
 
@@ -335,6 +346,7 @@ Un proyecto mixto activa la unión de módulos y elige el perfil dominante.
 | 2.4 | 2026-11-19 | M13, §10, §12, Apéndice A: todo cambio o retiro va precedido de un análisis de impacto (dependencias inversas, incluidos los consumidores fuera del repositorio); cada dependiente se verifica o migra en el mismo cambio; los proyectos declaran sus dependencias externas, auditan sus puntos de acoplamiento ante cada cambio aguas arriba y fijan los contratos críticos con pruebas de contrato. Concreción del sentido de M13 (menor): los proyectos que adoptan 2.3 no heredan el cambio hasta declarar 2.4. |
 | 2.5 | 2026-11-20 | §2 (M1, M2), §3 (A3, A4), §4, §10, §11, §12, Apéndice A: la trazabilidad se hace cumplir por herramienta y no por revisión humana: la marca suma el campo requisito; reglas 7–11 (verificación obligatoria en capacidades de importancia alta o media, requisito en toda marca, requisito de método T con capacidad y prueba, tabla requisito → capacidad generada, lista de deuda que solo se achica); el brief incluye el requisito y la comprobación de trazabilidad en verde; M1 y M2 quedan con la regla en su enunciado; los documentos técnicos compartidos llevan su propio historial (§10). Concreción del sentido de M1/M2/M12 (menor): los proyectos que adoptan 2.4 no heredan el cambio hasta declarar 2.5. |
 | 2.6 | 2026-11-27 | §1, §4, §10, §11, §12, §15, Apéndice A: trazabilidad y auditoría de flujos de proceso (trazabilidad horizontal entre capacidades `[fn:ID]`): término Flujo y declaración `[fl:ID]` (disparador, pasos, salida, verificación, requisito); mapa de flujos generado; reglas 12–15 (integridad de pasos, alcanzabilidad sin capacidades sueltas, prueba de flujo sin huecos, auditoría por traza real); la lista de deuda (regla 11) cubre también los flujos; brief y checklist de integración exigen los flujos en verde. Concreción del sentido de M2, M5, M12 y M13 (menor): los proyectos que adoptan 2.5 no heredan el cambio hasta declarar 2.6. |
+| 2.7 | 2026-11-28 | §7, §10, §12, Apéndice A: rutina de depuración de pruebas duplicadas (caso repetido, archivo idéntico, ejecución doble): inventario determinista sin borrar, evidencia por hallazgo, decisión explícita antes de borrar, conservar la prueba más cercana al requisito comprobando que cubre la misma clase de falla, registro con lápida; la verificación completa no repite trabajo y corre en paralelo cuando las pruebas son independientes. Concreción del sentido de M5 y M13 (menor): los proyectos que adoptan 2.6 no heredan el cambio hasta declarar 2.7. |
 
 ---
 
@@ -364,3 +376,4 @@ Lista de comprobaciones que un proyecto puede automatizar para hacer cumplir los
 | S4 | prueba de coherencia entre constantes duplicadas |
 | I2, O4 | prueba con el modelo o servicio caído; estado visible de cada dependencia |
 | D4 | un estado persistente se marca sólo tras comprobar que existen todos los resultados que implica |
+| M5, M13 (pruebas duplicadas) | inventario estático y determinista de casos repetidos, archivos idénticos y ejecuciones dobles, con evidencia archivo:línea; la herramienta nunca borra: la decisión precede al borrado; verificación completa en verde después |
