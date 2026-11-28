@@ -1,6 +1,6 @@
 # Especificación técnica base — cómo llevar cualquier proyecto (plantilla general)
 
-> **Versión 2.7 · 2026-11-28.** Documento de ingeniería de referencia, agnóstico de tecnología y de dominio: sirve para un servicio, una biblioteca, un pipeline de datos, infraestructura, un sistema con modelos de IA, un trabajo con agentes o un proyecto sin código (documentos, investigación). El núcleo (§2) aplica a todos; lo propio de cada naturaleza vive en módulos opcionales (§3) y en perfiles de adaptación (§13). No nombra herramientas ni productos: cada proyecto fija los suyos en su documento de conformidad (§16). Lo marcado **(propuesta)** es práctica recomendada aún sin validar en un proyecto real.
+> **Versión 2.8 · 2026-11-28.** Documento de ingeniería de referencia, agnóstico de tecnología y de dominio: sirve para un servicio, una biblioteca, un pipeline de datos, infraestructura, un sistema con modelos de IA, un trabajo con agentes o un proyecto sin código (documentos, investigación). El núcleo (§2) aplica a todos; lo propio de cada naturaleza vive en módulos opcionales (§3) y en perfiles de adaptación (§13). No nombra herramientas ni productos: cada proyecto fija los suyos en su documento de conformidad (§16). Lo marcado **(propuesta)** es práctica recomendada aún sin validar en un proyecto real.
 
 ## 0. Cómo se usa
 
@@ -9,6 +9,7 @@
 2. **Adaptación permitida:** elegir módulos y perfil; cambiar el *método* con que se verifica un mandamiento (§2, columna «Se verifica con») si el original no aplica al medio del proyecto; ampliar con reglas propias.
 3. **Adaptación prohibida:** eliminar un mandamiento del núcleo. Un desvío se registra como decisión (ADR, §11) con su motivo, su alternativa y cómo se compensa.
 4. **Evolución.** La plantilla se versiona aquí (§16). Los proyectos adoptan una versión a propósito; no heredan cambios por arrastre.
+5. **Alcance.** La base rige proyectos propios de quien la adopta. En un proyecto de terceros o de un cliente que ya tiene su metodología rige la del proyecto: la base no se impone ni se mezcla; ante la duda sobre de quién es el proyecto se pregunta al titular una vez.
 
 ## 1. Alcance y vocabulario
 
@@ -69,9 +70,9 @@ Cada módulo extiende el núcleo; no lo reemplaza. Se declaran en la línea de a
 - **I5** La calidad de un modelo se afirma con muestra, método y entorno registrados; las cifras de otro entorno se marcan como tales.
 
 **Módulo A — Trabajo con agentes delegados**
-- **A1** Un orquestador planifica, integra, verifica y decide; ejecuta lo que tiene credenciales o efecto externo (publicar, desplegar, borrar). Los agentes ejecutan slices acotados.
+- **A1** Un orquestador planifica, integra, verifica y decide; ejecuta lo que tiene credenciales o efecto externo (publicar, desplegar, borrar). Los agentes ejecutan slices acotados. El orquestador es el modelo más capaz disponible y cada agente el más simple que baste para su slice; si el entorno no permite elegir modelo por agente, se avisa al titular una sola vez.
 - **A2** Roles por naturaleza del trabajo (explorar, analizar, implementar, mecánico, revisar), no por comando.
-- **A3** Cada slice: archivos propios y disjuntos, brief autocontenido con `# Target / # Change / # Acceptance` (§11), tamaño pequeño para agentes de bajo costo. El brief nombra el requisito que implementa y exige la comprobación de trazabilidad en verde; un slice con esa comprobación en rojo no está terminado.
+- **A3** Cada slice: archivos propios y disjuntos, brief autocontenido con `# Target / # Change / # Acceptance` (§11), tamaño pequeño para agentes de bajo costo. El brief nombra el requisito que implementa y exige la comprobación de trazabilidad en verde; un slice con esa comprobación en rojo no está terminado. Las pruebas de un slice las escribe un agente distinto del que escribe su código, a partir del requisito y sin leer la implementación.
 - **A4** La salida de un agente nunca emite veredicto (M6): se re-ejecuta la aceptación, incluida la comprobación de trazabilidad; se exige el archivo, no el resumen. Que un agente declare «trazabilidad en verde» no sustituye a correrla.
 - **A5** Un vigía determinista acompaña cada tanda (estancamiento, silencio, llamadas escritas como texto, terminó); sus falsos positivos conocidos se documentan.
 - **A6** Un fallo se re-delega una vez y después lo hace el orquestador; lo trivial no se delega.
@@ -185,6 +186,7 @@ Basado en ISO/IEC/IEEE 15288, a la escala del proyecto. **Verificación** = ¿lo
 - **Lo que no se probó queda escrito** («sin verificar en el entorno real»); la ausencia de prueba no se presenta como éxito.
 - **Pruebas de instalación:** dos pasadas sobre un entorno temporal; lo ajeno se preserva.
 - **Pruebas duplicadas:** una prueba que otra ya cubre, o que corre más de una vez en la verificación completa, se depura con la rutina de §10; la verificación completa no repite trabajo y se ejecuta en paralelo cuando las pruebas son independientes.
+- **Verificación en una orden:** la verificación completa se ofrece como un único comando determinista (generación de documentos sin diferencias y pruebas en paralelo) que imprime solo un resumen y las fallas; quien verifica no encadena pasos a mano ni gasta tiempo o inferencia en ello (M3).
 
 ## 8. Seguridad y operación
 
@@ -347,6 +349,7 @@ Un proyecto mixto activa la unión de módulos y elige el perfil dominante.
 | 2.5 | 2026-11-20 | §2 (M1, M2), §3 (A3, A4), §4, §10, §11, §12, Apéndice A: la trazabilidad se hace cumplir por herramienta y no por revisión humana: la marca suma el campo requisito; reglas 7–11 (verificación obligatoria en capacidades de importancia alta o media, requisito en toda marca, requisito de método T con capacidad y prueba, tabla requisito → capacidad generada, lista de deuda que solo se achica); el brief incluye el requisito y la comprobación de trazabilidad en verde; M1 y M2 quedan con la regla en su enunciado; los documentos técnicos compartidos llevan su propio historial (§10). Concreción del sentido de M1/M2/M12 (menor): los proyectos que adoptan 2.4 no heredan el cambio hasta declarar 2.5. |
 | 2.6 | 2026-11-27 | §1, §4, §10, §11, §12, §15, Apéndice A: trazabilidad y auditoría de flujos de proceso (trazabilidad horizontal entre capacidades `[fn:ID]`): término Flujo y declaración `[fl:ID]` (disparador, pasos, salida, verificación, requisito); mapa de flujos generado; reglas 12–15 (integridad de pasos, alcanzabilidad sin capacidades sueltas, prueba de flujo sin huecos, auditoría por traza real); la lista de deuda (regla 11) cubre también los flujos; brief y checklist de integración exigen los flujos en verde. Concreción del sentido de M2, M5, M12 y M13 (menor): los proyectos que adoptan 2.5 no heredan el cambio hasta declarar 2.6. |
 | 2.7 | 2026-11-28 | §7, §10, §12, Apéndice A: rutina de depuración de pruebas duplicadas (caso repetido, archivo idéntico, ejecución doble): inventario determinista sin borrar, evidencia por hallazgo, decisión explícita antes de borrar, conservar la prueba más cercana al requisito comprobando que cubre la misma clase de falla, registro con lápida; la verificación completa no repite trabajo y corre en paralelo cuando las pruebas son independientes. Concreción del sentido de M5 y M13 (menor): los proyectos que adoptan 2.6 no heredan el cambio hasta declarar 2.7. |
+| 2.8 | 2026-11-28 | §0, §3 (A1, A3), §7, Apéndice A: alcance de la base (proyectos propios; en un proyecto de terceros con metodología propia rige la del proyecto); el orquestador es el modelo más capaz y cada agente el más simple que baste; las pruebas de un slice las escribe un agente distinto del autor del código; la verificación completa se ofrece como un único comando determinista con resumen. Concreción del sentido de M3, M6 y de A1/A3 (menor): los proyectos que adoptan 2.7 no heredan el cambio hasta declarar 2.8. |
 
 ---
 
@@ -377,3 +380,5 @@ Lista de comprobaciones que un proyecto puede automatizar para hacer cumplir los
 | I2, O4 | prueba con el modelo o servicio caído; estado visible de cada dependencia |
 | D4 | un estado persistente se marca sólo tras comprobar que existen todos los resultados que implica |
 | M5, M13 (pruebas duplicadas) | inventario estático y determinista de casos repetidos, archivos idénticos y ejecuciones dobles, con evidencia archivo:línea; la herramienta nunca borra: la decisión precede al borrado; verificación completa en verde después |
+| A1, A3, A4 | el orquestador es el modelo más capaz y cada agente el más simple que baste, cuando el entorno permite elegir; las pruebas de cada slice las escribe un agente distinto del autor del código y se re-ejecutan al aceptar |
+| M3, §7 (verificación en una orden) | un único comando determinista que genera los documentos dos veces sin diferencias y corre las pruebas en paralelo, e imprime solo resumen y fallas |
