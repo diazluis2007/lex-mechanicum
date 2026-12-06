@@ -1,0 +1,96 @@
+# Especificación Técnica Base (`v1.0.0`)
+
+🌐 [English](./README.md) · **Español**
+
+**Ingeniería de sistemas determinista y gobierno de calidad para el desarrollo de software asistido por IA.**
+
+Un estándar de ingeniería abierto y agnóstico de tecnología, diseñado para que los agentes de programación con IA (`Claude Code`, `Codex`, `Cursor`, `Windsurf`, orquestadores multiagente propios) y los ingenieros humanos puedan construir, evolucionar y mantener sistemas en producción **sin degradación arquitectónica**.
+
+---
+
+## ¿Por qué existe esta especificación?
+
+Con prompts por defecto, los agentes de IA optimizan la finalización local inmediata a costa de la salud global del sistema, y producen de forma recurrente **cinco modos de fallo graves**:
+
+1. **Duplicación semántica y estructural silenciosa:** escriben funciones nuevas en vez de reutilizar las existentes, disfrazando los clones con variables renombradas, otros comentarios o sintaxis alternativa.
+2. **Deriva del propósito:** satisfacen mocks unitarios estrechos mientras rompen invariantes de negocio de extremo a extremo o pierden de vista para qué existe el proyecto.
+3. **Código fantasma y artefactos muertos:** funciones de apariencia limpia, incluso con tests en verde, pero **sin ningún llamador en producción**, junto con scripts de migración o auditoría de un solo uso abandonados en el árbol.
+4. **Ceguera arquitectónica:** editan contratos compartidos sin conocer a sus llamadores transitivos, creando flujos enrevesados y regresiones silenciosas.
+5. **Inflación descontrolada de tests y manipulación de oráculos:** generan miles de tests de permutación lentos (uno por campo o elemento), meten cientos de aserciones en bucles gigantes, o editan tests que fallan para forzar el verde.
+
+### Cómo las resuelve `v1.0.0` con estándares probados de la industria
+
+- **Compuerta antiduplicación de 3 capas (Regla 5):** combina la taxonomía canónica `objeto.verbo`, **detección de clones AST Tipo 1/2/3 + MinHash de tokens** y **sondeo conductual de vectores E/S** en funciones puras.
+- **Auditoría híbrida de código muerto y de flujos (Reglas 12–15):** combina grafos de llamadas estáticos (LSP/Tree-sitter) con cobertura en ejecución para garantizar que **toda capacidad tiene llamadores reales en producción**, y audita spans `[fl:ID]` de extremo a extremo (modelo OpenTelemetry) con los mocks internos prohibidos.
+- **Oráculos protegidos y evals dorados ejecutables (`M6`, Regla 21):** separación estricta `Productor ≠ Verificador`: los slices de implementación tienen bloqueado, mediante guardas de diff de Git, editar requisitos, tests existentes o el dataset dorado `evals/` de la Fase 8.
+- **Presupuestos de test matemáticamente sobrios (§7):** impone **Particiones de Equivalencia y Property-Based Testing (PBT)** con un tope duro de **`≤ 5` casos de test por archivo**, **Complejidad Ciclomática `CCN ≤ 3`** y presupuestos de **`≤ 500ms`** por test unitario.
+- **Radar de impacto de cero tokens (Reglas 16–20):** un **Grafo de Interdependencias del Proyecto** canónico en **`.jsonl`**, sin conflictos de merge, consultado por CLI (radio de impacto `incoming`/`outgoing`) antes de tocar código.
+- **Seguimiento remoto dinámico de la especificación y razonamiento de valor (§0.4, §16.2):** los agentes consultan este repositorio para detectar nuevas versiones y ejecutan en un sandbox un **Protocolo de 4 compuertas de no regresión y razonamiento de valor** antes de proponer una actualización.
+
+---
+
+## Estructura del repositorio
+
+| Archivo | Descripción |
+|---|---|
+| [`BASE-TECHNICAL-SPECIFICATION.md`](./BASE-TECHNICAL-SPECIFICATION.md) | **Núcleo normativo (`v1.0.0`)**, en inglés: mandamientos `M1–M16`, niveles de cambio (`Clase P/C/A`), módulos (`S, I, A, O, D, T`), reglas `1–24`, ciclo en V, presupuestos de test y protocolo de sincronización dinámica. |
+| [`PURPOSE-EVALUATION-PLAN.md`](./PURPOSE-EVALUATION-PLAN.md) | **Estándar de auditoría sin residuos (`v1.0.0`)**, en inglés: reglas `PE1–PE12` para evaluar si un proyecto cumple su propósito real y limpiar después el andamiaje temporal de la auditoría. |
+| [`releases-manifest.json`](./releases-manifest.json) | Feed de versiones legible por máquina que los agentes de IA consumen dinámicamente (`Regla 23`) para inspeccionar hashes, módulos afectados y valor de la actualización sin clonar todo el historial. |
+| [`templates/AGENTS.template.md`](./templates/AGENTS.template.md) | Archivo raíz de instrucciones (`AGENTS.md`) listo para copiar: carga selectiva de contexto, guardarraíles duros y evaluación autónoma de la especificación remota. |
+| [`templates/BASE-CONFORMANCE.template.md`](./templates/BASE-CONFORMANCE.template.md) | Manifiesto de conformidad por proyecto (§16): comandos del stack, vocabularios cerrados, deuda con trinquete decreciente y registro de evaluación de la especificación upstream. |
+| [`README.md`](./README.md) | README en inglés. |
+| [`LICENSE`](./LICENSE) | Texto de la licencia MIT. |
+| [`docs/ENGINEERING-AUDIT.md`](./docs/ENGINEERING-AUDIT.md) | Justificación del diseño: fallos hallados en el borrador y estándares de la industria aplicados en `v1.0.0`. |
+| [`CHANGELOG.md`](./CHANGELOG.md) | Estado actual verificado + ventana móvil de los 3 últimos cambios por elemento del repositorio (`M11`). |
+
+> Los documentos normativos y las plantillas están en inglés; este README es una guía de adopción en español.
+
+---
+
+## Inicio rápido: adoptar `v1.0.0` en cualquier proyecto
+
+### 1. Inicializa los archivos de agente y conformidad de tu proyecto
+Copia las dos plantillas a la raíz de tu proyecto (opcionalmente puedes vendorizar o usar como submódulo `BASE-TECHNICAL-SPECIFICATION.md` en `docs/base-spec/`, o dejar que tu herramienta descargue tags fijados bajo demanda):
+
+```bash
+mkdir -p docs/base-spec
+curl -fsSL https://raw.githubusercontent.com/diazluis2007/lex-mechanicum/v1.0.0/BASE-TECHNICAL-SPECIFICATION.md -o docs/base-spec/BASE-TECHNICAL-SPECIFICATION.md
+curl -fsSL https://raw.githubusercontent.com/diazluis2007/lex-mechanicum/v1.0.0/templates/AGENTS.template.md -o AGENTS.md
+curl -fsSL https://raw.githubusercontent.com/diazluis2007/lex-mechanicum/v1.0.0/templates/BASE-CONFORMANCE.template.md -o BASE-CONFORMANCE.md
+```
+
+### 2. Calcula y fija el `SHA256` criptográfico de 12 caracteres
+```bash
+SPEC_HASH=$(sha256sum docs/base-spec/BASE-TECHNICAL-SPECIFICATION.md | cut -c1-12)
+echo "SHA256 fijado de v1.0.0: ${SPEC_HASH}"
+```
+
+Pon en la línea 1 de tu `AGENTS.md`:
+```text
+Mandatory-Base: v1.0.0 | Repo: https://github.com/diazluis2007/lex-mechanicum.git | Profile: Service / API | Modules: S, O, A | SHA256: <12_HEX>
+```
+
+### 3. Cómo tu agente de IA sigue dinámicamente las futuras versiones
+Tu agente no se limita a leer un archivo local estático para siempre:
+1. Durante las sesiones de mantenimiento (o con `./scripts/verify --check-upstream`), el agente consulta el `releases-manifest.json` del `Repo` y los tags de Git (`git ls-remote --tags`).
+2. Cuando se publica `v1.1.0` o `v1.0.1`, el agente **razona antes de actuar** con el **Protocolo de actualización de 4 compuertas (§16.2)**:
+   - Comprueba si la actualización aplica a tu `Profile` y `Modules` activos.
+   - Evalúa si la nueva regla aporta valor neto de ingeniería a tu código.
+   - Prueba la actualización en un contenedor/rama efímera (`chore/spec-upgrade-vX.Y.Z`) para demostrar **cero regresiones** en tu código y en `evals/`.
+   - O bien abre un PR de actualización `VERIFIED` limpio (registrando con trinquete las violaciones heredadas en `BASE-CONFORMANCE.md`), **o** registra en una línea el motivo `SKIPPED` / `DEFERRED` para que las sesiones futuras no repitan trabajo inútil.
+
+---
+
+## Publicar y sellar versiones (mantenedores)
+
+Cada versión de este repositorio actualiza `BASE-TECHNICAL-SPECIFICATION.md`, `releases-manifest.json` y `CHANGELOG.md` en el mismo PR, y luego sella `main` con un tag anotado inmutable:
+
+```bash
+HASH=$(git show HEAD:BASE-TECHNICAL-SPECIFICATION.md | sha256sum | cut -c1-12)
+git tag -a v1.0.0 -m "v1.0.0 sha256:${HASH}"
+git push origin main v1.0.0
+```
+
+## Licencia
+
+Licencia MIT: ver [`LICENSE`](./LICENSE). Libre para adopción comercial y de código abierto.

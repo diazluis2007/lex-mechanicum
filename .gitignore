@@ -1,0 +1,18 @@
+# Editor / OS
+*.swp
+*~
+.~lock.*
+*.bak
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+
+# Local agent tooling state (not part of the specification)
+.omp/
+
+# Secrets / local env
+.env
+.env.*
+*.pem
+*.key

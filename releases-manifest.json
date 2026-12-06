@@ -1,0 +1,23 @@
+{
+  "schema_version": "1.0",
+  "specification": "Base Technical Specification for AI-Agent Engineering",
+  "latest_version": "1.0.0",
+  "releases": [
+    {
+      "version": "1.0.0",
+      "tag": "v1.0.0",
+      "released_at": "2026-12-05",
+      "breaking": false,
+      "sha256_12": "ef438b337934",
+      "affected_modules": ["CORE", "S", "I", "A", "O", "D", "T"],
+      "summary": "Initial public v1.0.0 release: M1-M16 core commandments, Class P/C/A proportional change tiers, Rules 1-24 (AST + MinHash + Behavioral I/O clone detection, hybrid static+runtime caller reachability, OTel-style [fl:ID] span auditing, canonical JSONL project graph, Phase-8 golden evals), multi-dimensional test sobriety (<=5 cases/file, CCN <= 3, PBT), and 4-Gate Dynamic Upstream Agent Reasoning Protocol.",
+      "value_proposition": [
+        "Eliminates disguised duplicate functions via AST Type-1/2/3, MinHash, and pure-function I/O probing",
+        "Eliminates dead/ghost functions via static + coverage production caller enforcement",
+        "Prevents runaway AI test bloat via <=5 cases/file, CCN <= 3, and Property-Based Testing",
+        "Protects test oracles and Phase-8 golden evals from producer tampering"
+      ],
+      "migration_notes": "Bootstrap AGENTS.md, BASE-CONFORMANCE.md, docs/project-graph.jsonl, and evals/. Existing codebases record pre-existing gaps in BASE-CONFORMANCE.md shrinking debt lists (Rule 11)."
+    }
+  ]
+}
