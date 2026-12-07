@@ -59,29 +59,29 @@ Este repositorio es el estándar; [`instrumentum-mechanicum`](https://github.com
 | Compuerta del Apéndice A | instrumentum | Nivel |
 |---|---|---|
 | `G-SPEC` (§0, §16, R22) | `check` → `spec`; `spec-sync --check` con red (R23) | L1 |
-| `G-TEST` (M5, M6, §7) | `check` → `testing`, `oracles`; `run-tests` (ejecutor integrado o JUnit XML) | L1 |
+| `G-TEST` (M5, M6, §7) | `check` → `testing` (presupuesto por capa), `oracles`; `run-tests` (ejecutor integrado o JUnit XML, omitidos con su radio de impacto) | L1 |
 | `G-LINT` (M3, §7.6) | `lint` sobre la salida fijada de ruff y shellcheck | L1 |
-| `G-HYGIENE` (M8, M11, M13, §10, O6) | `check` → `hygiene`; `secrets` sobre el informe de gitleaks | L1 |
+| `G-HYGIENE` (M8, M11, M13, §10, O6) | `check` → `hygiene`; `secrets` sobre el informe de gitleaks; `templates/hooks/pre-commit` sobre los cambios preparados (§8) | L1 |
 | `G-TRACE`, `G-CLONE` 5a (M1, M2, R1–11) | `check` → `trace`; `catalog` | L2 |
 | `G-FLOW` estático (M5, M13, R12–15) | `check` → `flows` | L2 |
 | `G-GRAPH` (M9, M13, R16–20) | `graph check`, `graph neighbors` | L2 |
 | `G-EVAL` (Fase 8, R21) | `evals` | L2 |
 
-`G-CLONE` 5b–5c y `G-FLOW` en ejecución (`L3`) están previstos en instrumentum; hasta entonces un proyecto declara como máximo `L2` con él. Cualquier otra herramienta que haga cumplir las mismas compuertas es igual de válida: la especificación nunca depende de una herramienta concreta.
+`G-CLONE` 5b–5c y `G-FLOW` en ejecución (`L3`) están previstos en instrumentum; hasta entonces su veredicto nunca certifica `L3` por sí solo: un proyecto en `L3` (o con una cabecera sin `Level`) aporta los resúmenes `clones` y `runtime` con pasos propios, o declara `L2`. Cualquier otra herramienta que haga cumplir las mismas compuertas es igual de válida: la especificación nunca depende de una herramienta concreta.
 
 ---
 
 ## Inicio rápido: adoptar `v1.1.0` en cualquier proyecto
 
 ### Recomendado: adoptar con instrumentum
-Estos comandos dan al proyecto el artefacto fijado, la copia de la especificación y todas las plantillas; después sigue la [guía de adopción](https://github.com/diazluis2007/instrumentum-mechanicum/blob/v0.1.3/templates/README.es.md) (completa la línea 1 de `AGENTS.md` y de `BASE-CONFORMANCE.md`, escribe `instrumentum.json`, requisitos, pruebas y `evals/`) y ejecuta una vez `scripts/verify --prepare` y luego `scripts/verify`. Un proyecto adoptante completo: [`evals/examples/minimal-l2`](https://github.com/diazluis2007/instrumentum-mechanicum/tree/v0.1.3/evals/examples/minimal-l2).
+Estos comandos dan al proyecto el artefacto fijado, la copia de la especificación y todas las plantillas; después sigue la [guía de adopción](https://github.com/diazluis2007/instrumentum-mechanicum/blob/v0.2.0/templates/README.es.md) (completa la línea 1 de `AGENTS.md` y de `BASE-CONFORMANCE.md`, escribe `instrumentum.json`, requisitos, pruebas y `evals/`) y ejecuta una vez `scripts/verify --prepare` y luego `scripts/verify`. Un proyecto adoptante completo: [`evals/examples/minimal-l2`](https://github.com/diazluis2007/instrumentum-mechanicum/tree/v0.2.0/evals/examples/minimal-l2).
 
 ```bash
 git init -b main                                  # si aún no es un repositorio git (la compuerta de oráculos compara con main)
 mkdir -p tools scripts docs/base-spec
-I=https://raw.githubusercontent.com/diazluis2007/instrumentum-mechanicum/v0.1.3
+I=https://raw.githubusercontent.com/diazluis2007/instrumentum-mechanicum/v0.2.0
 curl -fsSL "$I/instrumentum.pyz" -o tools/instrumentum.pyz
-sha256sum tools/instrumentum.pyz | cut -c1-12     # debe imprimir 4c80609a9a97 (v0.1.3 en su releases-manifest.json)
+sha256sum tools/instrumentum.pyz | cut -c1-12     # debe imprimir 13d9510c4ddb (v0.2.0 en su releases-manifest.json)
 curl -fsSL https://raw.githubusercontent.com/diazluis2007/lex-mechanicum/v1.1.0/BASE-TECHNICAL-SPECIFICATION.md -o docs/base-spec/BASE-TECHNICAL-SPECIFICATION.md
 curl -fsSL "$I/templates/AGENTS.md" -o AGENTS.md
 curl -fsSL "$I/templates/BASE-CONFORMANCE.md" -o BASE-CONFORMANCE.md
