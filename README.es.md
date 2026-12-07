@@ -67,22 +67,23 @@ Este repositorio es el estándar; [`instrumentum-mechanicum`](https://github.com
 | `G-GRAPH` (M9, M13, R16–20) | `graph check`, `graph neighbors` | L2 |
 | `G-EVAL` (Fase 8, R21) | `evals` | L2 |
 | `G-CLONE` 5b–5c (M2, R5) | `clones`: clones estructurales (Python, shell) y de comportamiento de funciones puras anotadas de Python | L3 |
+| `G-FLOW` en ejecución (M5, M13, R13–15) | `trace` (llamadas por caso de prueba en una segunda corrida) y `runtime`: llamadores observados, mocks solo en fronteras externas, auditoría de spans (Python) | L3 |
 
-`G-FLOW` en ejecución (`L3`, reglas 13–15) está previsto en instrumentum; hasta entonces su veredicto nunca certifica `L3` por sí solo: un proyecto en `L3` (o con una cabecera sin `Level`) aporta el resumen `runtime` con un paso propio, o declara `L2`. Cualquier otra herramienta que haga cumplir las mismas compuertas es igual de válida: la especificación nunca depende de una herramienta concreta.
+Con esto, instrumentum cubre todas las compuertas del Apéndice A para proyectos en Python, hasta `L3` (su propio repositorio y el ejemplo `minimal-l3` terminan en `VERIFIED (L3)`). Para otros lenguajes, la auditoría en ejecución y los clones de comportamiento de `L3` siguen siendo pasos del proyecto; el veredicto nunca certifica `L3` sin los resúmenes `clones` y `runtime`. Cualquier otra herramienta que haga cumplir las mismas compuertas es igual de válida: la especificación nunca depende de una herramienta concreta.
 
 ---
 
 ## Inicio rápido: adoptar `v1.1.0` en cualquier proyecto
 
 ### Recomendado: adoptar con instrumentum
-Estos comandos dan al proyecto el artefacto fijado, la copia de la especificación y todas las plantillas; después sigue la [guía de adopción](https://github.com/diazluis2007/instrumentum-mechanicum/blob/v0.3.0/templates/README.es.md) (completa la línea 1 de `AGENTS.md` y de `BASE-CONFORMANCE.md`, escribe `instrumentum.json`, requisitos, pruebas y `evals/`) y ejecuta una vez `scripts/verify --prepare` y luego `scripts/verify`. Un proyecto adoptante completo: [`evals/examples/minimal-l2`](https://github.com/diazluis2007/instrumentum-mechanicum/tree/v0.3.0/evals/examples/minimal-l2).
+Estos comandos dan al proyecto el artefacto fijado, la copia de la especificación y todas las plantillas; después sigue la [guía de adopción](https://github.com/diazluis2007/instrumentum-mechanicum/blob/v0.4.0/templates/README.es.md) (completa la línea 1 de `AGENTS.md` y de `BASE-CONFORMANCE.md`, escribe `instrumentum.json`, requisitos, pruebas y `evals/`) y ejecuta una vez `scripts/verify --prepare` y luego `scripts/verify`. Un proyecto adoptante completo: [`evals/examples/minimal-l2`](https://github.com/diazluis2007/instrumentum-mechanicum/tree/v0.4.0/evals/examples/minimal-l2).
 
 ```bash
 git init -b main                                  # si aún no es un repositorio git (la compuerta de oráculos compara con main)
 mkdir -p tools scripts docs/base-spec
-I=https://raw.githubusercontent.com/diazluis2007/instrumentum-mechanicum/v0.3.0
+I=https://raw.githubusercontent.com/diazluis2007/instrumentum-mechanicum/v0.4.0
 curl -fsSL "$I/instrumentum.pyz" -o tools/instrumentum.pyz
-sha256sum tools/instrumentum.pyz | cut -c1-12     # debe imprimir 9d3bfbeaf5de (v0.3.0 en su releases-manifest.json)
+sha256sum tools/instrumentum.pyz | cut -c1-12     # debe imprimir 7af3529caa37 (v0.4.0 en su releases-manifest.json)
 curl -fsSL https://raw.githubusercontent.com/diazluis2007/lex-mechanicum/v1.1.0/BASE-TECHNICAL-SPECIFICATION.md -o docs/base-spec/BASE-TECHNICAL-SPECIFICATION.md
 curl -fsSL "$I/templates/AGENTS.md" -o AGENTS.md
 curl -fsSL "$I/templates/BASE-CONFORMANCE.md" -o BASE-CONFORMANCE.md

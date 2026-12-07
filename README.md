@@ -65,22 +65,23 @@ This repository is the standard; [`instrumentum-mechanicum`](https://github.com/
 | `G-GRAPH` (M9, M13, R16–20) | `graph check`, `graph neighbors` | L2 |
 | `G-EVAL` (Phase 8, R21) | `evals` | L2 |
 | `G-CLONE` 5b–5c (M2, R5) | `clones`: structural clones (Python, shell) and behavioural clones of pure annotated Python functions | L3 |
+| `G-FLOW` runtime (M5, M13, R13–15) | `trace` (calls per test case during a second test run) and `runtime`: observed callers, boundary-only mocks, span audit (Python) | L3 |
 
-`G-FLOW` at runtime (`L3`, rules 13–15) is planned in instrumentum; until then its verdict never certifies `L3` by itself: a project at `L3` (or with a header without `Level`) provides the `runtime` summary with its own step, or declares `L2`. Any other tooling that enforces the same gates is equally valid: the specification never depends on a particular tool.
+With these, instrumentum covers every gate of Appendix A for Python projects, up to `L3` (its own repository and the example `minimal-l3` end in `VERIFIED (L3)`). For other languages the `L3` runtime audit and behavioural clones are still project steps; the verdict never certifies `L3` without the `clones` and `runtime` summaries. Any other tooling that enforces the same gates is equally valid: the specification never depends on a particular tool.
 
 ---
 
 ## Quick Start: Adopting `v1.1.0` in Any Project
 
 ### Recommended: adopt with instrumentum
-These commands give a project the pinned artifact, the specification copy and every template; then follow the [adoption guide](https://github.com/diazluis2007/instrumentum-mechanicum/blob/v0.3.0/templates/README.md) (fill line 1 of `AGENTS.md` and `BASE-CONFORMANCE.md`, write `instrumentum.json`, requirements, tests and `evals/`) and run `scripts/verify --prepare` once, then `scripts/verify`. A complete adopting project: [`evals/examples/minimal-l2`](https://github.com/diazluis2007/instrumentum-mechanicum/tree/v0.3.0/evals/examples/minimal-l2).
+These commands give a project the pinned artifact, the specification copy and every template; then follow the [adoption guide](https://github.com/diazluis2007/instrumentum-mechanicum/blob/v0.4.0/templates/README.md) (fill line 1 of `AGENTS.md` and `BASE-CONFORMANCE.md`, write `instrumentum.json`, requirements, tests and `evals/`) and run `scripts/verify --prepare` once, then `scripts/verify`. A complete adopting project: [`evals/examples/minimal-l2`](https://github.com/diazluis2007/instrumentum-mechanicum/tree/v0.4.0/evals/examples/minimal-l2).
 
 ```bash
 git init -b main                                  # if it is not a git repository yet (the oracle gate compares with main)
 mkdir -p tools scripts docs/base-spec
-I=https://raw.githubusercontent.com/diazluis2007/instrumentum-mechanicum/v0.3.0
+I=https://raw.githubusercontent.com/diazluis2007/instrumentum-mechanicum/v0.4.0
 curl -fsSL "$I/instrumentum.pyz" -o tools/instrumentum.pyz
-sha256sum tools/instrumentum.pyz | cut -c1-12     # must print 9d3bfbeaf5de (v0.3.0 in its releases-manifest.json)
+sha256sum tools/instrumentum.pyz | cut -c1-12     # must print 7af3529caa37 (v0.4.0 in its releases-manifest.json)
 curl -fsSL https://raw.githubusercontent.com/diazluis2007/lex-mechanicum/v1.1.0/BASE-TECHNICAL-SPECIFICATION.md -o docs/base-spec/BASE-TECHNICAL-SPECIFICATION.md
 curl -fsSL "$I/templates/AGENTS.md" -o AGENTS.md
 curl -fsSL "$I/templates/BASE-CONFORMANCE.md" -o BASE-CONFORMANCE.md
