@@ -27,6 +27,10 @@
   Derived view: `<git-ignored path, e.g., .cache/graph.jsonl>` · Derived `rel`: `implements`, `calls`, `verifies`.
 - **Test Sobriety Ceilings (§7):**
   Max `5` test cases per requirement per layer (fallback: `5` per file for tests without `req:` marker) · Max Cyclomatic Complexity `CCN <= 3` per test · Max `8` rows per parameterized equivalence table · Unit timeout `<= 500ms` · Integration timeout `<= 5s`.
+- **Anti-Slop Lint Rule Set (§7.6, `G-LINT`):**
+  `<name@version per language; e.g., for TS/JS evaluate dmmulroy/anti-slop (Oxlint), Factory-AI/eslint-plugin, or antfu/eslint-plugin-slop>` · Disabled rules: `<none | rule — Verifier justification>`
+- **Back-Pressure Round Budget (`A8`):** `<default: 3 rounds of verify + agent review before human handover>`
+- **Feature Flag Registry (`O6`, optional):** `<platform>` · `<flag | owner | req | removal criterion | expiry>`
 - **Hermetic Container Invocation (`M8`):**
   `docker run --rm --user $(id -u):$(id -g) --cap-drop=ALL --security-opt=no-new-privileges --read-only --tmpfs /tmp --network=none -v "$PWD:/workspace:ro" ...`
 
@@ -38,7 +42,8 @@
 |---|---|---|---|---|
 | **G-SPEC** | `§0, §16, R22` | L1 | `<e.g., python3 tools/gov.py check-spec>` | Pending / Active |
 | **G-TEST** | `M5, M6, §7` | L1 | `<e.g., python3 tools/gov.py check-test-budget && pytest>` | Pending / Active |
-| **G-HYGIENE** | `M8, M11, M13, §10` | L1 | `<e.g., gitleaks + python3 tools/gov.py check-changelog>` | Pending / Active |
+| **G-LINT** | `M3, §7.6` | L1 | `<e.g., oxlint -c .oxlintrc.json>` | Pending / Active |
+| **G-HYGIENE** | `M8, M11, M13, §10, O6` | L1 | `<e.g., gitleaks + python3 tools/gov.py check-changelog>` | Pending / Active |
 | **G-TRACE** | `M1, M2, R1–4, R6–11` | L2 | `<e.g., python3 tools/gov.py check-traceability>` | Pending / Active |
 | **G-GRAPH** | `M9, M13, R16–20` | L2 | `<e.g., python3 tools/gov.py check-graph>` | Pending / Active |
 | **G-EVAL** | `Phase 8, I5, R21` | L2 | `<e.g., python3 tools/gov.py run-golden-evals>` | Pending / Active |
@@ -55,6 +60,7 @@
 - **Reviewed Structural/Behavioral Similarities (Rule 5):** `0` entries
 - **Framework/Dynamic Entrypoints Exempt from Static Caller (Rule 13):** `0` entries
 - **Verifier-Approved Test Ceiling Exceptions (§7):** `0` entries
+- **Pre-Existing Anti-Slop Lint Findings (§7.6):** `0` entries
 
 ---
 

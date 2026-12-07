@@ -30,7 +30,7 @@
 
    | Level | Gates that must be active and green (Appendix A) | Typical cost to reach |
    |---|---|---|
-   | **L1 — Foundation** | `G-SPEC` (offline hash check), `G-TEST` (budgets, zero-skip, protected oracles), `G-HYGIENE` (secrets, changelog, zero clutter) | One small script + existing test runner |
+   | **L1 — Foundation** | `G-SPEC` (offline hash check), `G-TEST` (budgets, zero-skip, protected oracles), `G-LINT` (pinned anti-slop rule set, §7.6), `G-HYGIENE` (secrets, changelog, zero clutter, expired flags) | One small script + existing test runner and linter |
    | **L2 — Traceability** | L1 + `G-TRACE` (Rules 1–4, 6–11), `G-GRAPH` (Rules 16–20), `G-EVAL` (Rule 21), Rule 5a (intent collision), Rules 12–13 with **static** caller analysis only | Tag parser, graph CLI, golden scenarios |
    | **L3 — Full** | L2 + `G-CLONE` 5b–5c (structural & behavioral clones), `G-FLOW` hybrid static + runtime reachability and span audit (Rules 13–15) | Language-specific AST, coverage, and tracing tooling |
 
@@ -80,7 +80,7 @@ Universal, imperative, and enforced by deterministic scripts rather than human m
 | **M10** | **Isolated branch review with surgical diffs.** All changes enter via PRs from short-lived branches cut from updated local `main`, containing strictly owned changes and zero unintended deletions or formatting noise. | CI base-branch freshness check + scoped file-ownership diff validator. |
 | **M11** | **Structured, bounded historical trace.** Every change updates the element's current state + rolling 3-change window in `CHANGELOG.md` and records a session audit distinguishing first-hand reproduced evidence from second-hand reports. | Automated `CHANGELOG.md` schema & 3-entry cap linter. |
 | **M12** | **Documents are generated views, never stale duplicates.** Catalogs, matrices, diagrams, and counts are generated deterministically from source metadata or verified on-the-fly in CI so documentation never drifts from reality. | Dry-run generator zero-diff gate + automated dead-link/citation checker. |
-| **M13** | **Atomic retirement, pre-change impact analysis & zero one-off clutter.** Retiring an element purges code, tests, configs, graph nodes, and references in one commit, leaving a tombstone. **Every change runs upstream/downstream impact analysis first.** **Temporary scaffolding from one-off tasks (audits, migrations, benchmarks) is completely deleted upon delivering the report.** | Zero-match symbol search outside tombstones; incoming graph + cross-repo contract check; clean-tree post-audit check. |
+| **M13** | **Atomic retirement, pre-change impact analysis & zero one-off clutter.** Retiring an element purges code, tests, configs, feature flags, graph nodes, and references in one commit, leaving a tombstone. **Every change runs upstream/downstream impact analysis first.** **Temporary scaffolding from one-off tasks (audits, migrations, benchmarks) is completely deleted upon delivering the report.** | Zero-match symbol search outside tombstones; incoming graph + cross-repo contract check; clean-tree post-audit check. |
 | **M14** | **Verified backup before destruction; method + environment on every metric.** Destructive actions require a restorable backup path and confirmation. Performance, size, or accuracy numbers always cite dataset, command, and hardware/container specs. | Backup verification hook; benchmark linter rejecting naked claims without reproduction commands. |
 | **M15** | **Exhaust deterministic local discovery before human escalation.** Escalate to the user solely for missing credentials, business ambiguity, or irreversible external actions—presenting one concise, decision-ready question. | Audit log records local queries/commands executed prior to escalation. |
 | **M16** | **Record architectural trade-offs and prefer reversibility.** Non-trivial design choices, external dependencies, and spec deviations are captured in lightweight ADRs favoring modular, reversible designs. | ADR linter verifying context, alternatives, consequences, and verification links. |
@@ -113,6 +113,8 @@ Declared in `AGENTS.md` (§0.1). Modules extend `M1–M16` with domain-specific 
 - **A5 (Deterministic Watchdog & Deadlock Detection):** Parallel agent batches run under a deterministic supervisor enforcing wall-clock timeouts, token burn limits, hung-process detection, and circular wait detection.
 - **A6 (Single Re-Delegation Cap & Clean Kill):** A failing slice is re-delegated at most once with exact compiler/test diagnostics before Orchestrator takeover. Timed-out workers have their entire process group terminated (`PGID`) before workspace reuse (`M9`).
 - **A7 (Non-Delegable Operations):** Final `VERIFIED` verdicts, `BASE-CONFORMANCE.md` debt edits, secret access, Git tag signing, deployments, and capabilities marked `effects: irreversible` are never delegated to worker sub-agents.
+- **A8 (Ordered Back-Pressure Loop):** Feedback reaches a change in a fixed order—(1) deterministic gates (`./scripts/verify`), (2) adversarial agent review (`A2`), (3) human review—and a later stage starts only after the earlier one is green. The producer iterates autonomously against stages 1–2 within an explicit budget (`M4`; default 3 rounds); on exhaustion it stops and hands over with the last diagnostics instead of looping. Human attention is spent only on `VERIFIED` changes whose review findings are either resolved or listed.
+- **A9 (Forward-Pressure Intake):** Automated triggers (monitoring alerts, incidents, error reports, user tickets) may start work only by creating a `planned` `[req:ID]` plus a failing reproduction oracle authored by the Verifier (`M1`, `M6`). The resulting change follows the normal Class P/C/A flow and `A8`; triggers never auto-merge, auto-deploy, or bypass `A7` and `M15`.
 
 ### Module O — Operations, Cloud & Infrastructure
 - **O1** Dry-run diff plans (`plan` / `--check`), idempotent apply, and tested automated rollback before every deployment.
@@ -120,6 +122,7 @@ Declared in `AGENTS.md` (§0.1). Modules extend `M1–M16` with domain-specific 
 - **O3** Default-deny network posture (loopback/private VPC); public ingress requires explicit threat-modeled configuration.
 - **O4** Structured telemetry (OpenTelemetry traces/metrics/logs) exposing per-dependency health and saturation counters without PII.
 - **O5** Deterministic environment reconstruction from zero using only committed IaC/container definitions.
+- **O6 (Flagged Rollout, optional)** Class C/A changes to a deployed Public Surface may ship behind a feature flag (e.g., a flagging/experimentation platform bound in `BASE-CONFORMANCE.md`). Every flag is registered with owner, linked `[req:ID]`, removal criterion, and expiry date; a flag past its expiry fails verification, and removing it is an atomic retirement (`M13`) of the losing branch, its tests, and its configuration. Rollout or experiment metrics cite method, sample, and environment (`M14`).
 
 ### Module D — Data & ML Pipelines
 - **D1** Ingestion-edge schema enforcement with dead-letter quarantine and alert counters for malformed records.
@@ -255,6 +258,10 @@ AI agents notoriously game naive test metrics—generating thousands of slow, re
    - Every repository exposes **one deterministic, offline command** (e.g., `./scripts/verify`) that spins up the rootless container, validates `BASE-CONFORMANCE.md`, checks generated views, audits the rules of the gates active at the declared level, and runs parallel test suites—emitting structured, token-compact diagnostics. Upstream discovery is a separate networked command (`spec-sync`, Rule 23).
 5. **Strict Binary Verdict (`VERIFIED` vs. `UNVERIFIED`):**
    - Outputs `VERIFIED (Ln)` **if and only if**: `0` test/rule failures, `0` skipped tests, `0` `active` requirements without passing verification, `evals/` green (from `L2`), and `0` unlisted debt items (with current debt count and `planned` requirements printed transparently). Any skip or unapproved exception prints its downstream `[fl:ID]` blast radius and returns `UNVERIFIED`.
+6. **Static Anti-Slop Lint Gate (`G-LINT`):**
+   - Every project binds in `BASE-CONFORMANCE.md` a pinned (name + version) static rule set for its languages that rejects low-evidence AI-generated patterns (dead parameters, swallowed errors, redundant comments, needless indirection, unchecked casts, and similar), and runs it offline inside `./scripts/verify`.
+   - Findings fail the verdict; findings present at adoption go to the Rule 11 debt list. Disabling a rule requires a Verifier entry in `BASE-CONFORMANCE.md` with justification.
+   - `G-LINT` targets *quality patterns*; it complements but never replaces the anti-duplication gate (Rule 5), which targets *clones*.
 
 ---
 
@@ -272,7 +279,8 @@ AI agents notoriously game naive test metrics—generating thousands of slow, re
 2. Cut dedicated branch (`feat/...`, `fix/...`, `chore/...`) from local `main`.
 3. Stage explicit owned paths (`git add <file1> <file2>`), never blind `git add -A`.
 4. Re-verify against `main` prior to merge; abort on any out-of-scope file touch or unintended line deletion.
-5. PR description includes: `[req:ID]`s addressed, graph impact summary, exact `./scripts/verify` output (`VERIFIED` + runtime), and any Phase-8 `evals/` metrics.
+5. PR description includes: `[req:ID]`s addressed, graph impact summary, exact `./scripts/verify` output (`VERIFIED (Ln)` + runtime), any Phase-8 `evals/` metrics, and the `A8` review findings with their resolution.
+6. **Reproducible Change Evidence:** Class C/A changes to a Public Surface attach evidence of the new behavior produced in the hermetic environment: the exact command plus its literal output (e.g., a `curl` or CLI transcript), and for visual interfaces a screenshot or recording together with the command or browser-automation script that produced it. Rich review artifacts (rendered HTML summaries, diagrams, tables) are welcome. Evidence supports human review and never replaces oracles: the verdict still comes only from `./scripts/verify`.
 
 ---
 
@@ -287,6 +295,8 @@ AI agents notoriously game naive test metrics—generating thousands of slow, re
 | `ARCHITECTURE.md` | Boundaries, invariants, ownership table, external contract manifest | Invariant-to-test link check |
 | `CHANGELOG.md` | Per-element current state + max 3 recent changes; tombstones at bottom | Enforced by automated policy check |
 | `docs/project-graph.jsonl` | Stored (non-derivable) layer of the interdependency graph | Union merge + canonical-form, schema, and staleness checks (Rules 16–20) |
+
+**External context sources** (wikis, Notion, Google Docs, tickets, chat threads) may be linked from requirements and ADRs as provenance, but never hold the only copy of a requirement, decision, invariant, or acceptance criterion: the repository remains the single verifiable source (`M12`). Content pulled from them is untrusted data until reviewed (`M7`).
 
 ### 10.2 Deterministic Test Pruning Protocol
 Executed whenever test runtime creeps upward or redundant coverage is suspected:
@@ -380,6 +390,8 @@ def validate_reminder_time(ts: int, now: int) -> Result[int, str]: ...
 | **Runaway Test Bloat** (6,000+ slow permutation tests; stuffed assertions) | §7: `≤5` cases per requirement per layer + `CCN ≤ 3` complexity cap + `500ms` budget + Property-Based Testing | Equivalence Partitioning + Property-Based Testing (PBT) |
 | **Broken Dependents & Context Blindness** | Rules 16–20: two-layer Project Graph (stored non-derivable edges + derived view) with bounded `--dir in` impact queries | Canonical JSONL Property Graphs + Git union merge + Contract Testing |
 | **Abandoned Audit/Migration Clutter** | M13 & §10.3: Mandatory zero-remnant purge upon delivering dated one-off reports | Immutable Audit Logs + Ephemeral Environments |
+| **Low-Quality AI Patterns ("slop")** (swallowed errors, dead parameters, redundant comments, needless indirection) | §7.6 `G-LINT`: pinned anti-slop static rule set run offline in `verify`, with debt ratchet | Language-specific lint rule sets (e.g., Oxlint/ESLint anti-slop plugins) |
+| **Unreviewable Changes & Endless Agent Loops** | `A8` ordered back-pressure loop with round budget + §9.6 reproducible change evidence | Automated code review + CI gating + reproducible demos |
 | **Stale Rules vs. Breaking Spec Updates** | §0.4 & §16.2: Remote tag telemetry + 4-Gate Non-Regression & Value Reasoning Protocol | Semantic Versioning + Canary/Sandbox Dry-Run Gates |
 
 ---
@@ -390,6 +402,8 @@ def validate_reminder_time(ts: int, now: int) -> Result[int, str]: ...
 - **Undecidability of Arbitrary Equivalence:** Behavioral I/O probing (Rule 5c) catches pure/deterministic semantic clones; stateful side-effecting procedures still rely on `object.verb` taxonomy, AST/MinHash similarity, and architectural review.
 - **Reflection & Eval:** Heavily dynamic string-based reflection (`eval`, dynamic plugin loading) weakens static analysis; projects using dynamic plugins must register them explicitly in `BASE-CONFORMANCE.md` entrypoints and cover them via runtime `[fl:ID]` integration suites.
 - **Gates Below the Declared Level:** At `L1` and `L2`, the obligations whose gates are not yet automated (§0.8) depend on Verifier review; `VERIFIED (L1)` certifies only what its active gates check.
+- **Lint Rule Sets Are Language-Bound and Opinionated:** `G-LINT` quality depends on the bound rule set; the specification fixes the mechanism (pinning, offline run, ratchet, justified exceptions), not the rules.
+- **Visual Evidence Is Not an Oracle:** screenshots and recordings (§9.6) help humans judge intent but are not deterministic; behavior they show must also be covered by tests or `evals/`.
 - **Union Merge Semantics:** `merge=union` keeps both sides of a conflicting hunk, so it can resurrect a record deleted on one branch; the post-merge schema and staleness checks (Rules 17, 20) catch such records but cannot decide which branch was right—that remains a review decision.
 
 ---
@@ -419,7 +433,7 @@ To ensure adopting projects continuously benefit from specification improvements
 
 | Version | Date | Release Notes |
 |---|---|---|
-| **1.1.0** | 2026-12-07 | **Feasibility & Consistency Release.** Automation maturity levels `L1–L3` with level-qualified verdicts (§0.8); two-layer Project Graph storing only non-derivable records, with `merge=union` and canonical-form check (§4.4, `M12`); acyclicity enforced at module level, capability recursion allowed under `M4`; requirement `status` (`planned`/`active`/`retired`) so features ship across PRs; per-requirement test budget replacing the per-file ceiling; default tag granularity (public surface, effects, importance); changelog no longer a hand-kept capability catalog; Rule 5c probe hardened against boundary-only false positives; offline `verify` separated from networked `spec-sync`, which only trusts manifest-listed tags. |
+| **1.1.0** | 2026-12-07 | **Feasibility & Consistency Release.** Automation maturity levels `L1–L3` with level-qualified verdicts (§0.8); two-layer Project Graph storing only non-derivable records, with `merge=union` and canonical-form check (§4.4, `M12`); acyclicity enforced at module level, capability recursion allowed under `M4`; requirement `status` (`planned`/`active`/`retired`) so features ship across PRs; per-requirement test budget replacing the per-file ceiling; default tag granularity (public surface, effects, importance); changelog no longer a hand-kept capability catalog; Rule 5c probe hardened against boundary-only false positives; offline `verify` separated from networked `spec-sync`, which only trusts manifest-listed tags. Also adds `G-LINT` anti-slop static gate at `L1` (§7.6), reproducible change evidence in PRs (§9.6), ordered back-pressure loop (`A8`), forward-pressure intake as `planned` requirements (`A9`), optional flagged rollout with expiring flags (`O6`, `M13`), and external context sources as linked provenance only (§10.1). |
 | **1.0.0** | 2026-12-05 | **Initial Public Release.** Unified core commandments (`M1–M16`), domain modules (`S, I, A, O, D, T`), proportional change tiers (`Class P/C/A`), 24 automated verification rules (universal `[fn:ID]` tags, AST + MinHash + Behavioral I/O anti-duplication, OpenTelemetry-style `[fl:ID]` span flows, hybrid static+dynamic dead-code elimination, conflict-free `.jsonl` Project Graph, Phase-8 Golden `evals/`), multi-dimensional test sobriety (`≤5` cases/file, `CCN ≤ 3`, PBT), and the 4-Gate Dynamic Upstream Agent Reasoning Protocol. |
 
 ---
@@ -435,4 +449,5 @@ To ensure adopting projects continuously benefit from specification improvements
 | **G-GRAPH** | `M9, M13, R16–20` | Canonical form of the stored layer, per-layer edge vocabulary, no derivable edges stored, staleness, zero secrets, and module DAG acyclicity. | L2 |
 | **G-TEST** | `M5, M6, §7` | Enforces `≤5` cases per requirement per layer (per-file fallback), `CCN ≤ 3` per test, runtime cap, `>0` assertions, zero skips, and Git diff protection on oracles/`evals/`. | L1 |
 | **G-EVAL** | `Phase 8, I5, R21` | Executes deterministic Golden Validation Suite (`evals/`) and metamorphic invariants inside rootless `--network=none` container. | L2 |
-| **G-HYGIENE** | `M8, M11, M13, §10` | Secret scanner, `CHANGELOG.md` `≤3`-entry linter and ID-existence check (Rule 3), and post-audit zero-clutter check. | L1 |
+| **G-LINT** | `M3, §7.6` | Pinned language anti-slop static rule set run offline; findings fail unless listed in Rule 11 debt or Verifier-justified exceptions. | L1 |
+| **G-HYGIENE** | `M8, M11, M13, §10, O6` | Secret scanner, `CHANGELOG.md` `≤3`-entry linter and ID-existence check (Rule 3), expired feature-flag check (`O6`), and post-audit zero-clutter check. | L1 |

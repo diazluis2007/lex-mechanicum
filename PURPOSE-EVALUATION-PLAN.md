@@ -34,6 +34,7 @@
 | **D5** | **Test Suite Signal-to-Bloat Ratio** | Does the suite test real equivalence classes/properties within `≤5` cases per requirement per layer (`CCN ≤ 3`), or is it padded with slow, tautological, or heavily mocked AI bloat (§7)? |
 | **D6** | **Security & Trust Boundaries** | Are untrusted inputs schema-bounded (`M7`, `S2`), secrets absent, and builds fully rootless/hermetic (`M8`)? |
 | **D7** | **Context & Operational Cost** | What is the measured token footprint (`I3`), container startup/test time, and runtime resource efficiency? |
+| **D8** | **Code Erosion Trend** | Across a pinned series of baseline commits or release tags, do complexity per symbol, lines per symbol, clone ratio, and `G-LINT` findings stay flat or shrink as requirements are added and refined, or does quality erode with each iteration (SlopCodeBench-style measurement)? |
 
 ---
 

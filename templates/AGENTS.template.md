@@ -30,7 +30,11 @@ Never load the entire specification file at once unless migrating versions:
 3. **Protected Oracles & Anti-Bloat Test Sobriety (`M6`, `§7`, Rule 21):**
    - **Hands off the Oracles:** Implementation tasks are **strictly forbidden** from modifying `[req:ID]` definitions, `evals/` golden suites, or pre-existing test assertions to force a green build. Escalate spec bugs to the human/verifier.
    - **Strict Test Budget:** Max **5 test cases per requirement per layer** (counted across all files via `req:` markers; 5 per file for unmarked tests), **Cyclomatic Complexity `CCN ≤ 3` per test** (never stuff loops or hundreds of unrelated checks into one test), and **`≤ 500ms`** per unit test. Use Equivalence Partitioning and Property-Based Testing (PBT) instead of repetitive field/permutation tests.
-4. **Hermetic Single-Command Verification (`M3`, `M8`, `§7`):**
+4. **Anti-Slop Lint & Ordered Back-Pressure (`§7.6`, `A8`):**
+   - Never silence the anti-slop lint rule set bound in `BASE-CONFORMANCE.md`; fix the finding or escalate for a Verifier-justified exception.
+   - Iterate on your own against `./scripts/verify` and the adversarial review agent within the round budget; on exhaustion stop and hand over the last diagnostics. Do not ask a human to review an `UNVERIFIED` change.
+   - For Class C/A changes to a Public Surface, attach reproducible evidence to the PR (exact command + literal output; screenshot/recording with the command that produced it for UIs) (`§9.6`).
+5. **Hermetic Single-Command Verification (`M3`, `M8`, `§7`):**
    - Execute all builds, linters, graph generation, and tests inside the rootless, offline (`--network=none`) container via the single verification command in `BASE-CONFORMANCE.md`. Present work only when output is `VERIFIED (Ln)` at the declared level.
 
 ---
