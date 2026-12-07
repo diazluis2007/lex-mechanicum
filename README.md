@@ -72,14 +72,14 @@ This repository is the standard; [`instrumentum-mechanicum`](https://github.com/
 ## Quick Start: Adopting `v1.1.0` in Any Project
 
 ### Recommended: adopt with instrumentum
-These commands give a project the pinned artifact, the specification copy and every template; then follow the [adoption guide](https://github.com/diazluis2007/instrumentum-mechanicum/blob/v0.1.1/templates/README.md) (fill line 1 of `AGENTS.md` and `BASE-CONFORMANCE.md`, write `instrumentum.json`, requirements, tests and `evals/`) and run `scripts/verify --prepare` once, then `scripts/verify`. A complete adopting project: [`evals/examples/minimal-l2`](https://github.com/diazluis2007/instrumentum-mechanicum/tree/v0.1.1/evals/examples/minimal-l2).
+These commands give a project the pinned artifact, the specification copy and every template; then follow the [adoption guide](https://github.com/diazluis2007/instrumentum-mechanicum/blob/v0.1.2/templates/README.md) (fill line 1 of `AGENTS.md` and `BASE-CONFORMANCE.md`, write `instrumentum.json`, requirements, tests and `evals/`) and run `scripts/verify --prepare` once, then `scripts/verify`. A complete adopting project: [`evals/examples/minimal-l2`](https://github.com/diazluis2007/instrumentum-mechanicum/tree/v0.1.2/evals/examples/minimal-l2).
 
 ```bash
 git init -b main                                  # if it is not a git repository yet (the oracle gate compares with main)
 mkdir -p tools scripts docs/base-spec
-I=https://raw.githubusercontent.com/diazluis2007/instrumentum-mechanicum/v0.1.1
+I=https://raw.githubusercontent.com/diazluis2007/instrumentum-mechanicum/v0.1.2
 curl -fsSL "$I/instrumentum.pyz" -o tools/instrumentum.pyz
-sha256sum tools/instrumentum.pyz | cut -c1-12     # must print 120ead875778 (v0.1.1 in its releases-manifest.json)
+sha256sum tools/instrumentum.pyz | cut -c1-12     # must print 2e05e55bf0cc (v0.1.2 in its releases-manifest.json)
 curl -fsSL https://raw.githubusercontent.com/diazluis2007/lex-mechanicum/v1.1.0/BASE-TECHNICAL-SPECIFICATION.md -o docs/base-spec/BASE-TECHNICAL-SPECIFICATION.md
 curl -fsSL "$I/templates/AGENTS.md" -o AGENTS.md
 curl -fsSL "$I/templates/BASE-CONFORMANCE.md" -o BASE-CONFORMANCE.md
