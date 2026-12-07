@@ -27,9 +27,10 @@ State verified on 2026-12-07.
 
 ### E03 · Dynamic Telemetry & Adoption Kit (`releases-manifest.json`, `README.md`, `templates/`, `LICENSE`, `docs/ENGINEERING-AUDIT.md`)
 
-**Current state:** `releases-manifest.json` exposes structured semantic release metadata, affected modules, and value propositions so remote AI agents can dynamically inspect and reason about specification updates (`Rule 23–24`). `templates/AGENTS.template.md` and `templates/BASE-CONFORMANCE.template.md` provide drop-in project onboarding. `README.md` (English) and `README.es.md` (Spanish) document quickstart adoption and tag sealing.
+**Current state:** `releases-manifest.json` exposes structured semantic release metadata, affected modules, and value propositions so remote AI agents can dynamically inspect and reason about specification updates (`Rule 23–24`). `templates/AGENTS.template.md` and `templates/BASE-CONFORMANCE.template.md` provide drop-in project onboarding for any tooling; the reference toolset `instrumentum-mechanicum` provides the executable gates of `L1–L2` and its own ready-to-copy templates. `README.md` (English) and `README.es.md` (Spanish) document quickstart adoption and tag sealing.
 
 **Latest changes:**
+- **unreleased** (2026-12-07) · changed: READMEs present [`instrumentum-mechanicum`](https://github.com/diazluis2007/instrumentum-mechanicum) as the reference toolset (Appendix A gates → orders, recommended adoption commands); `templates/BASE-CONFORMANCE.template.md` starts with the same `Mandatory-Base` line as `AGENTS.md` (Rule 22, §16.2), maps `M1–M16` (§16.1) and gives instrumentum commands as examples; the specification text and its `SHA256` are unchanged.
 - **v1.1.0** (2026-12-07) · changed: manifest entry for `v1.1.0`; templates gain `Level`, module list, graph layers, per-requirement budgets, anti-slop lint binding, back-pressure budget, flag registry, and level-tagged gate table; READMEs document levels and replace `verify --check-upstream` with `spec-sync --check`.
 - **v1.0.0** (2026-12-05) · added: published `releases-manifest.json`, `README.md`, `templates/AGENTS.template.md`, and `templates/BASE-CONFORMANCE.template.md` for `v1.0.0`.
 

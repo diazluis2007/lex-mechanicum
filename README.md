@@ -46,9 +46,49 @@ Left to default prompting, AI coding agents optimize for immediate local complet
 | [`docs/ENGINEERING-AUDIT.md`](./docs/ENGINEERING-AUDIT.md) | Design rationale: flaws found in the draft and the industry standards applied in `v1.0.0`. |
 | [`CHANGELOG.md`](./CHANGELOG.md) | Verified current state + rolling 3-change window per repository element (`M11`). |
 
+The executable gates live in a companion repository, [`instrumentum-mechanicum`](https://github.com/diazluis2007/instrumentum-mechanicum): see the next section.
+
+---
+
+## Reference Toolset: `instrumentum-mechanicum`
+
+This repository is the standard; [`instrumentum-mechanicum`](https://github.com/diazluis2007/instrumentum-mechanicum) is its reference implementation. One pinned file (`tools/instrumentum.pyz`, Python ≥ 3.11, standard library only), one `instrumentum.json` and its templates give a project the gates of `L1` and `L2` without writing governance code, and `scripts/verify` runs them offline in rootless containers until `VERIFIED (Ln)` or `UNVERIFIED (Ln)`.
+
+| Appendix A gate | instrumentum | Level |
+|---|---|---|
+| `G-SPEC` (§0, §16, R22) | `check` → `spec`; `spec-sync --check` with network (R23) | L1 |
+| `G-TEST` (M5, M6, §7) | `check` → `testing`, `oracles`; `run-tests` (built-in runner or JUnit XML) | L1 |
+| `G-LINT` (M3, §7.6) | `lint` over pinned ruff and shellcheck output | L1 |
+| `G-HYGIENE` (M8, M11, M13, §10, O6) | `check` → `hygiene`; `secrets` over the gitleaks report | L1 |
+| `G-TRACE`, `G-CLONE` 5a (M1, M2, R1–11) | `check` → `trace`; `catalog` | L2 |
+| `G-FLOW` static (M5, M13, R12–15) | `check` → `flows` | L2 |
+| `G-GRAPH` (M9, M13, R16–20) | `graph check`, `graph neighbors` | L2 |
+| `G-EVAL` (Phase 8, R21) | `evals` | L2 |
+
+`G-CLONE` 5b–5c and `G-FLOW` at runtime (`L3`) are planned in instrumentum; until then a project declares at most `L2` with it. Any other tooling that enforces the same gates is equally valid: the specification never depends on a particular tool.
+
 ---
 
 ## Quick Start: Adopting `v1.1.0` in Any Project
+
+### Recommended: adopt with instrumentum
+These commands give a project the pinned artifact, the specification copy and every template; then follow the [adoption guide](https://github.com/diazluis2007/instrumentum-mechanicum/blob/v0.1.1/templates/README.md) (fill line 1 of `AGENTS.md` and `BASE-CONFORMANCE.md`, write `instrumentum.json`, requirements, tests and `evals/`) and run `scripts/verify --prepare` once, then `scripts/verify`. A complete adopting project: [`evals/examples/minimal-l2`](https://github.com/diazluis2007/instrumentum-mechanicum/tree/v0.1.1/evals/examples/minimal-l2).
+
+```bash
+git init -b main                                  # if it is not a git repository yet (the oracle gate compares with main)
+mkdir -p tools scripts docs/base-spec
+I=https://raw.githubusercontent.com/diazluis2007/instrumentum-mechanicum/v0.1.1
+curl -fsSL "$I/instrumentum.pyz" -o tools/instrumentum.pyz
+sha256sum tools/instrumentum.pyz | cut -c1-12     # must print 120ead875778 (v0.1.1 in its releases-manifest.json)
+curl -fsSL https://raw.githubusercontent.com/diazluis2007/lex-mechanicum/v1.1.0/BASE-TECHNICAL-SPECIFICATION.md -o docs/base-spec/BASE-TECHNICAL-SPECIFICATION.md
+curl -fsSL "$I/templates/AGENTS.md" -o AGENTS.md
+curl -fsSL "$I/templates/BASE-CONFORMANCE.md" -o BASE-CONFORMANCE.md
+curl -fsSL "$I/templates/instrumentum.json" -o instrumentum.json
+curl -fsSL "$I/templates/scripts/verify" -o scripts/verify && chmod +x scripts/verify
+curl -fsSL "$I/templates/Containerfile.verify" -o tools/Containerfile.verify
+```
+
+Steps 1–2 below describe the same adoption with your own tooling.
 
 ### 1. Bootstrap your project's agent & conformance files
 Copy the two templates into the root of your project (you can optionally vendor or submodule `BASE-TECHNICAL-SPECIFICATION.md` under `docs/base-spec/`, or let your tooling fetch pinned tags on demand):
@@ -66,7 +106,7 @@ SPEC_HASH=$(sha256sum docs/base-spec/BASE-TECHNICAL-SPECIFICATION.md | cut -c1-1
 echo "Pinned v1.1.0 SHA256: ${SPEC_HASH}"
 ```
 
-Set line 1 of your `AGENTS.md` to:
+Set line 1 of your `AGENTS.md` and of your `BASE-CONFORMANCE.md` to the same line:
 ```text
 Mandatory-Base: v1.1.0 | Repo: https://github.com/diazluis2007/lex-mechanicum.git | Profile: Service / API | Modules: S, O, A | Level: L1 | SHA256: <12_HEX>
 ```
@@ -75,7 +115,7 @@ Start at `L1` unless your gates for a higher level already run; raise the level 
 
 ### 3. How Your AI Agent Dynamically Tracks Future Spec Releases
 Your agent doesn't just read a static local file forever:
-1. During maintenance sessions (or via the separate networked `spec-sync --check` command—`./scripts/verify` itself stays offline), the agent queries `Repo`'s `releases-manifest.json` and Git tags (`git ls-remote --tags`). Only tags listed in the manifest with a matching `sha256_12` count as releases.
+1. During maintenance sessions (or via the separate networked `spec-sync --check` command—`python3 tools/instrumentum.pyz spec-sync --check` with instrumentum; `./scripts/verify` itself stays offline), the agent queries `Repo`'s `releases-manifest.json` and Git tags (`git ls-remote --tags`). Only tags listed in the manifest with a matching `sha256_12` count as releases.
 2. When `v1.2.0` or `v1.1.1` is published upstream, the agent **reasons before acting** using the **4-Gate Upgrade Protocol (§16.2)**:
    - Checks if the update applies to your active `Profile` and `Modules`.
    - Evaluates whether the new rule delivers net engineering value to your codebase.

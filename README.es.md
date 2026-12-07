@@ -48,9 +48,49 @@ Con prompts por defecto, los agentes de IA optimizan la finalización local inme
 
 > Los documentos normativos y las plantillas están en inglés; este README es una guía de adopción en español.
 
+Las compuertas ejecutables viven en un repositorio compañero, [`instrumentum-mechanicum`](https://github.com/diazluis2007/instrumentum-mechanicum): ver la sección siguiente.
+
+---
+
+## Herramienta de referencia: `instrumentum-mechanicum`
+
+Este repositorio es el estándar; [`instrumentum-mechanicum`](https://github.com/diazluis2007/instrumentum-mechanicum) es su implementación de referencia. Un archivo fijado (`tools/instrumentum.pyz`, Python ≥ 3.11, solo biblioteca estándar), un `instrumentum.json` y sus plantillas dan a un proyecto las compuertas de `L1` y `L2` sin escribir código de gobernanza, y `scripts/verify` las ejecuta sin red en contenedores sin root hasta `VERIFIED (Ln)` o `UNVERIFIED (Ln)`.
+
+| Compuerta del Apéndice A | instrumentum | Nivel |
+|---|---|---|
+| `G-SPEC` (§0, §16, R22) | `check` → `spec`; `spec-sync --check` con red (R23) | L1 |
+| `G-TEST` (M5, M6, §7) | `check` → `testing`, `oracles`; `run-tests` (ejecutor integrado o JUnit XML) | L1 |
+| `G-LINT` (M3, §7.6) | `lint` sobre la salida fijada de ruff y shellcheck | L1 |
+| `G-HYGIENE` (M8, M11, M13, §10, O6) | `check` → `hygiene`; `secrets` sobre el informe de gitleaks | L1 |
+| `G-TRACE`, `G-CLONE` 5a (M1, M2, R1–11) | `check` → `trace`; `catalog` | L2 |
+| `G-FLOW` estático (M5, M13, R12–15) | `check` → `flows` | L2 |
+| `G-GRAPH` (M9, M13, R16–20) | `graph check`, `graph neighbors` | L2 |
+| `G-EVAL` (Fase 8, R21) | `evals` | L2 |
+
+`G-CLONE` 5b–5c y `G-FLOW` en ejecución (`L3`) están previstos en instrumentum; hasta entonces un proyecto declara como máximo `L2` con él. Cualquier otra herramienta que haga cumplir las mismas compuertas es igual de válida: la especificación nunca depende de una herramienta concreta.
+
 ---
 
 ## Inicio rápido: adoptar `v1.1.0` en cualquier proyecto
+
+### Recomendado: adoptar con instrumentum
+Estos comandos dan al proyecto el artefacto fijado, la copia de la especificación y todas las plantillas; después sigue la [guía de adopción](https://github.com/diazluis2007/instrumentum-mechanicum/blob/v0.1.1/templates/README.es.md) (completa la línea 1 de `AGENTS.md` y de `BASE-CONFORMANCE.md`, escribe `instrumentum.json`, requisitos, pruebas y `evals/`) y ejecuta una vez `scripts/verify --prepare` y luego `scripts/verify`. Un proyecto adoptante completo: [`evals/examples/minimal-l2`](https://github.com/diazluis2007/instrumentum-mechanicum/tree/v0.1.1/evals/examples/minimal-l2).
+
+```bash
+git init -b main                                  # si aún no es un repositorio git (la compuerta de oráculos compara con main)
+mkdir -p tools scripts docs/base-spec
+I=https://raw.githubusercontent.com/diazluis2007/instrumentum-mechanicum/v0.1.1
+curl -fsSL "$I/instrumentum.pyz" -o tools/instrumentum.pyz
+sha256sum tools/instrumentum.pyz | cut -c1-12     # debe imprimir 120ead875778 (v0.1.1 en su releases-manifest.json)
+curl -fsSL https://raw.githubusercontent.com/diazluis2007/lex-mechanicum/v1.1.0/BASE-TECHNICAL-SPECIFICATION.md -o docs/base-spec/BASE-TECHNICAL-SPECIFICATION.md
+curl -fsSL "$I/templates/AGENTS.md" -o AGENTS.md
+curl -fsSL "$I/templates/BASE-CONFORMANCE.md" -o BASE-CONFORMANCE.md
+curl -fsSL "$I/templates/instrumentum.json" -o instrumentum.json
+curl -fsSL "$I/templates/scripts/verify" -o scripts/verify && chmod +x scripts/verify
+curl -fsSL "$I/templates/Containerfile.verify" -o tools/Containerfile.verify
+```
+
+Los pasos 1–2 siguientes describen la misma adopción con herramientas propias.
 
 ### 1. Inicializa los archivos de agente y conformidad de tu proyecto
 Copia las dos plantillas a la raíz de tu proyecto (opcionalmente puedes vendorizar o usar como submódulo `BASE-TECHNICAL-SPECIFICATION.md` en `docs/base-spec/`, o dejar que tu herramienta descargue tags fijados bajo demanda):
@@ -68,7 +108,7 @@ SPEC_HASH=$(sha256sum docs/base-spec/BASE-TECHNICAL-SPECIFICATION.md | cut -c1-1
 echo "SHA256 fijado de v1.1.0: ${SPEC_HASH}"
 ```
 
-Pon en la línea 1 de tu `AGENTS.md`:
+Pon la misma línea 1 en tu `AGENTS.md` y en tu `BASE-CONFORMANCE.md`:
 ```text
 Mandatory-Base: v1.1.0 | Repo: https://github.com/diazluis2007/lex-mechanicum.git | Profile: Service / API | Modules: S, O, A | Level: L1 | SHA256: <12_HEX>
 ```
@@ -77,7 +117,7 @@ Empieza en `L1` salvo que ya funcionen las compuertas de un nivel superior; sube
 
 ### 3. Cómo tu agente de IA sigue dinámicamente las futuras versiones
 Tu agente no se limita a leer un archivo local estático para siempre:
-1. Durante las sesiones de mantenimiento (o con el comando aparte y con red `spec-sync --check`; `./scripts/verify` funciona siempre sin red), el agente consulta el `releases-manifest.json` del `Repo` y los tags de Git (`git ls-remote --tags`). Solo cuentan como versiones los tags que el manifiesto lista con un `sha256_12` coincidente.
+1. Durante las sesiones de mantenimiento (o con el comando aparte y con red `spec-sync --check`, que con instrumentum es `python3 tools/instrumentum.pyz spec-sync --check`; `./scripts/verify` funciona siempre sin red), el agente consulta el `releases-manifest.json` del `Repo` y los tags de Git (`git ls-remote --tags`). Solo cuentan como versiones los tags que el manifiesto lista con un `sha256_12` coincidente.
 2. Cuando se publica `v1.2.0` o `v1.1.1`, el agente **razona antes de actuar** con el **Protocolo de actualización de 4 compuertas (§16.2)**:
    - Comprueba si la actualización aplica a tu `Profile` y `Modules` activos.
    - Evalúa si la nueva regla aporta valor neto de ingeniería a tu código.

@@ -1,14 +1,16 @@
+Mandatory-Base: v1.1.0 | Repo: https://github.com/diazluis2007/lex-mechanicum.git | Profile: <Service / API | Library / SDK / CLI | AI / Agentic System | ...> | Modules: <S, I, A, O, D, T> | Level: <L1 | L2 | L3> | SHA256: <12_HEX_DIGEST>
+
 # Project Conformance & Governance Manifest (`BASE-CONFORMANCE.md`)
 
-> Binds `BASE-TECHNICAL-SPECIFICATION.md` (§16) to concrete deterministic commands, vocabularies, budgets, shrinking debt ratchets, and dynamic upstream upgrade decisions for this repository.
+> Binds `BASE-TECHNICAL-SPECIFICATION.md` (§16) to concrete deterministic commands, vocabularies, budgets, shrinking debt ratchets, and dynamic upstream upgrade decisions for this repository. Line 1 is the same `Mandatory-Base` line as `AGENTS.md` (Rule 22, §16.2 Gate 4). The `<e.g., …>` placeholders show the reference toolset, [`instrumentum-mechanicum`](https://github.com/diazluis2007/instrumentum-mechanicum) (whose own templates are ready to copy); any tool that enforces the same gates is valid.
 
 - **Enforced Spec Version:** `v1.1.0` (`SHA256: <12_HEX>`)
 - **Upstream Spec Repo:** `https://github.com/diazluis2007/lex-mechanicum.git`
 - **Profile & Active Modules:** `<Profile>` · Modules: `<S, I, A, O, D, T>`
 - **Declared Maturity Level (§0.8):** `<L1 | L2 | L3>` (only ratchets upward; lowering requires an ADR)
 - **Single Hermetic Offline Verification Command (§7):** `./scripts/verify`
-- **Phase-8 Golden Validation Command (Rule 21, from L2):** `./scripts/verify --evals`
-- **Networked Upstream Discovery Command (Rule 23):** `<e.g., python3 tools/gov.py spec-sync --check>`
+- **Phase-8 Golden Validation Command (Rule 21, from L2):** `<e.g., python3 tools/instrumentum.pyz evals, run inside ./scripts/verify>`
+- **Networked Upstream Discovery Command (Rule 23):** `<e.g., python3 tools/instrumentum.pyz spec-sync --check>`
 
 ---
 
@@ -40,19 +42,42 @@
 
 | Gate | Rules Covered | From Level | Concrete Script / Tool in This Repo | Status |
 |---|---|---|---|---|
-| **G-SPEC** | `§0, §16, R22` | L1 | `<e.g., python3 tools/gov.py check-spec>` | Pending / Active |
-| **G-TEST** | `M5, M6, §7` | L1 | `<e.g., python3 tools/gov.py check-test-budget && pytest>` | Pending / Active |
-| **G-LINT** | `M3, §7.6` | L1 | `<e.g., oxlint -c .oxlintrc.json>` | Pending / Active |
-| **G-HYGIENE** | `M8, M11, M13, §10, O6` | L1 | `<e.g., gitleaks + python3 tools/gov.py check-changelog>` | Pending / Active |
-| **G-TRACE** | `M1, M2, R1–4, R6–11` | L2 | `<e.g., python3 tools/gov.py check-traceability>` | Pending / Active |
-| **G-GRAPH** | `M9, M13, R16–20` | L2 | `<e.g., python3 tools/gov.py check-graph>` | Pending / Active |
-| **G-EVAL** | `Phase 8, I5, R21` | L2 | `<e.g., python3 tools/gov.py run-golden-evals>` | Pending / Active |
-| **G-CLONE** | `M2, R5a–5c` | L2 (5a) / L3 (5b–5c) | `<e.g., python3 tools/gov.py check-clones --ast --minhash --io>` | Pending / Active |
-| **G-FLOW** | `M5, M13, R12–15` | L2 (static) / L3 (runtime) | `<e.g., python3 tools/gov.py check-flows-and-callers>` | Pending / Active |
+| **G-SPEC** | `§0, §16, R22` | L1 | `<e.g., python3 tools/instrumentum.pyz check (summary spec)>` | Pending / Active |
+| **G-TEST** | `M5, M6, §7` | L1 | `<e.g., python3 tools/instrumentum.pyz check (testing, oracles) + run-tests>` | Pending / Active |
+| **G-LINT** | `M3, §7.6` | L1 | `<e.g., pinned ruff/shellcheck output piped to python3 tools/instrumentum.pyz lint; oxlint -c .oxlintrc.json for TS/JS>` | Pending / Active |
+| **G-HYGIENE** | `M8, M11, M13, §10, O6` | L1 | `<e.g., python3 tools/instrumentum.pyz check (hygiene) + gitleaks report piped to instrumentum secrets>` | Pending / Active |
+| **G-TRACE** | `M1, M2, R1–4, R6–11` | L2 | `<e.g., python3 tools/instrumentum.pyz check (trace) + catalog>` | Pending / Active |
+| **G-GRAPH** | `M9, M13, R16–20` | L2 | `<e.g., python3 tools/instrumentum.pyz graph check>` | Pending / Active |
+| **G-EVAL** | `Phase 8, I5, R21` | L2 | `<e.g., python3 tools/instrumentum.pyz evals>` | Pending / Active |
+| **G-CLONE** | `M2, R5a–5c` | L2 (5a) / L3 (5b–5c) | `<e.g., python3 tools/instrumentum.pyz check (trace: 5a); 5b–5c with your own tool until instrumentum L3>` | Pending / Active |
+| **G-FLOW** | `M5, M13, R12–15` | L2 (static) / L3 (runtime) | `<e.g., python3 tools/instrumentum.pyz check (flows: static); runtime with your own tool until instrumentum L3>` | Pending / Active |
 
 ---
 
-## 3. Monotonically Shrinking Legacy Debt Ratchet (Rule 11)
+## 3. Core Commandments (`M1–M16`, §2, §16.1)
+
+| # | Commandment | How It Is Met Here | Status |
+|---|---|---|---|
+| M1 | Requirement before code; automated end-to-end linkage | `<how this repository meets it>` | `<meets \| partial \| pending \| n/a>` |
+| M2 | One capability, one owner, one ID, zero clones | `<how this repository meets it>` | `<meets \| partial \| pending \| n/a>` |
+| M3 | Deterministic code for repeatable rules; validated judgment for ambiguity | `<how this repository meets it>` | `<meets \| partial \| pending \| n/a>` |
+| M4 | Degrade loudly; cap every loop and retry | `<how this repository meets it>` | `<meets \| partial \| pending \| n/a>` |
+| M5 | Verify equivalence classes and invariants, never single happy-path instances | `<how this repository meets it>` | `<meets \| partial \| pending \| n/a>` |
+| M6 | Producer ≠ Verifier & Protected Oracles | `<how this repository meets it>` | `<meets \| partial \| pending \| n/a>` |
+| M7 | External input is untrusted data, never executable instruction | `<how this repository meets it>` | `<meets \| partial \| pending \| n/a>` |
+| M8 | Least privilege & hermetic rootless containers | `<how this repository meets it>` | `<meets \| partial \| pending \| n/a>` |
+| M9 | Single writer per resource & idempotent operations | `<how this repository meets it>` | `<meets \| partial \| pending \| n/a>` |
+| M10 | Isolated branch review with surgical diffs | `<how this repository meets it>` | `<meets \| partial \| pending \| n/a>` |
+| M11 | Structured, bounded historical trace | `<how this repository meets it>` | `<meets \| partial \| pending \| n/a>` |
+| M12 | Documents are generated views, never stale duplicates | `<how this repository meets it>` | `<meets \| partial \| pending \| n/a>` |
+| M13 | Atomic retirement, pre-change impact analysis & zero one-off clutter | `<how this repository meets it>` | `<meets \| partial \| pending \| n/a>` |
+| M14 | Verified backup before destruction; method + environment on every metric | `<how this repository meets it>` | `<meets \| partial \| pending \| n/a>` |
+| M15 | Exhaust deterministic local discovery before human escalation | `<how this repository meets it>` | `<meets \| partial \| pending \| n/a>` |
+| M16 | Record architectural trade-offs and prefer reversibility | `<how this repository meets it>` | `<meets \| partial \| pending \| n/a>` |
+
+---
+
+## 4. Monotonically Shrinking Legacy Debt Ratchet (Rule 11)
 
 > CI fails immediately if any unlisted violation appears, OR if an item listed below is fixed/deleted without shrinking its count here.
 
@@ -64,7 +89,7 @@
 
 ---
 
-## 4. Dynamic Upstream Specification Evaluation Log (§0.4, §16.2)
+## 5. Dynamic Upstream Specification Evaluation Log (§0.4, §16.2)
 
 > Maintained automatically by the AI agent when inspecting upstream releases from `Upstream Spec Repo`. Prevents repetitive re-evaluation and records non-regression proof for every adopted update.
 

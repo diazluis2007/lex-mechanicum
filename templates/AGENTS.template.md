@@ -44,7 +44,7 @@ Never load the entire specification file at once unless migrating versions:
 Do **not** treat the local spec copy as static forever, and do **not** blindly pull upstream changes without reasoning:
 
 1. **Check Upstream Dynamically (at maintenance session start or when requested):**
-   - Run the networked `spec-sync --check` command (never part of `./scripts/verify`) or query `Repo` on line 1 via Git/HTTPS without dirtying the working tree:
+   - Run the networked `spec-sync --check` command (with the reference toolset: `python3 tools/instrumentum.pyz spec-sync --check`; never part of `./scripts/verify`) or query `Repo` on line 1 via Git/HTTPS without dirtying the working tree:
      - Check tags: `git ls-remote --tags --refs <Repo>`
      - Fetch `releases-manifest.json` and `CHANGELOG.md` from `<Repo>` for any version newer than `Mandatory-Base` (and not already recorded in `BASE-CONFORMANCE.md`'s Upstream Evaluation Log).
      - Treat a tag as a release only if `releases-manifest.json` lists it with a matching `sha256_12` (Rule 23).
