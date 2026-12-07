@@ -1,6 +1,6 @@
 # Base Technical Specification — Deterministic Systems Engineering for AI Agents
 
-> **Version 1.0.0 · Public Release · 2026-12-05.** Technology- and domain-agnostic engineering standard for building, scaling, and governing systems with AI coding agents or hybrid human-AI teams. Applicable to backend services, libraries, CLIs, data/ML pipelines, infrastructure-as-code, multi-agent systems, and technical documentation. Core commandments (§2) apply universally; domain specifics live in optional modules (§3) and adaptation profiles (§13). Concrete toolchains are bound per project in `BASE-CONFORMANCE.md` (§16).
+> **Version 1.1.0 · Public Release · 2026-12-07.** Technology- and domain-agnostic engineering standard for building, scaling, and governing systems with AI coding agents or hybrid human-AI teams. Applicable to backend services, libraries, CLIs, data/ML pipelines, infrastructure-as-code, multi-agent systems, and technical documentation. Core commandments (§2) apply universally; domain specifics live in optional modules (§3) and adaptation profiles (§13). Concrete toolchains are bound per project in `BASE-CONFORMANCE.md` (§16).
 
 ---
 
@@ -8,9 +8,9 @@
 
 1. **Declaration of Adoption.** Every adopting project places the following machine-readable header in its root agent instruction file (`AGENTS.md`, `CLAUDE.md`, or equivalent—the first file loaded in any session):
    ```text
-   Mandatory-Base: v1.0.0 | Repo: <CANONICAL_GIT_URL> | Profile: <§13_Profile> | Modules: <§3_List> | SHA256: <12_HEX>
+   Mandatory-Base: v1.1.0 | Repo: <CANONICAL_GIT_URL> | Profile: <§13_Profile> | Modules: <§3_List> | Level: <L1|L2|L3> | SHA256: <12_HEX>
    ```
-   `SHA256` is the first 12 lowercase hex characters of the SHA-256 digest of the exact `BASE-TECHNICAL-SPECIFICATION.md` text currently enforced by the project. Any local tampering or unapproved drift fails verification immediately.
+   `SHA256` is the first 12 lowercase hex characters of the SHA-256 digest of the exact `BASE-TECHNICAL-SPECIFICATION.md` text currently enforced by the project. Any local tampering or unapproved drift fails verification immediately. `Level` declares the automation maturity level (§0.8); a header without `Level` is read as `L3` (backward compatible with `v1.0.0` headers).
 2. **Permitted Adaptation:** Selecting optional modules (§3) and profile (§13); binding stack-specific tools to verification gates in `BASE-CONFORMANCE.md`; adding stricter domain rules.
 3. **Prohibited Adaptation:** Dropping or weakening any core commandment (`M1–M16`). Unavoidable environmental exceptions require a versioned Architectural Decision Record (ADR, §11) specifying compensating controls.
 4. **Dynamic Upstream Checking & Value-Driven Agent Adoption (Rules 22–24).** Agents do not rely solely on frozen local paths, nor do they blindly pull breaking upstream changes. During maintenance cycles (or on schedule), the agent queries `Repo` directly via Git/HTTPS (`git ls-remote --tags`, release manifests, and upstream `CHANGELOG.md`) and runs the **4-Gate Upgrade Reasoning Protocol (§16)**:
@@ -24,8 +24,19 @@
    - **Loaded by task:** `§5–§6` when planning/architecting; `§7–§8` when coding or writing tests; `§9–§12` when branching, pruning tests, auditing, or syncing upstream releases.
 7. **Proportional Change Tiers.** Process ceremony scales strictly with blast radius (gates are never bypassed):
    - **Class P (Patch):** Docs, comments, formatting, or ≤10-line internal bugfix touching zero contracts/signatures → requires existing tests green + AST/lint gates green.
-   - **Class C (Capability):** New or modified `[fn:ID]` / `[fl:ID]` → requires requirement link, graph neighborhood check, anti-duplication gate, and test budget compliance.
+   - **Class C (Capability):** New or modified `[fn:ID]` / `[fl:ID]` → requires requirement link, impact check (graph `--dir in` query at `L2+`; symbol/reference search at `L1`), anti-duplication gate, and test budget compliance.
    - **Class A (Architectural / Breaking):** New external dependency, schema migration, public contract change, or core deviation → requires full impact analysis (`M13`), contract tests, and ADR (`M16`).
+8. **Automation Maturity Levels.** Levels phase in the *automation* of the gates; they never waive an obligation. Every commandment `M1–M16` binds at every level: an obligation whose gate is not yet active at the declared level is checked by the Verifier during review and recorded in the PR description.
+
+   | Level | Gates that must be active and green (Appendix A) | Typical cost to reach |
+   |---|---|---|
+   | **L1 — Foundation** | `G-SPEC` (offline hash check), `G-TEST` (budgets, zero-skip, protected oracles), `G-HYGIENE` (secrets, changelog, zero clutter) | One small script + existing test runner |
+   | **L2 — Traceability** | L1 + `G-TRACE` (Rules 1–4, 6–11), `G-GRAPH` (Rules 16–20), `G-EVAL` (Rule 21), Rule 5a (intent collision), Rules 12–13 with **static** caller analysis only | Tag parser, graph CLI, golden scenarios |
+   | **L3 — Full** | L2 + `G-CLONE` 5b–5c (structural & behavioral clones), `G-FLOW` hybrid static + runtime reachability and span audit (Rules 13–15) | Language-specific AST, coverage, and tracing tooling |
+
+   - The verdict always states its level: `VERIFIED (L1)`, `VERIFIED (L2)`, `VERIFIED (L3)`.
+   - Levels only ratchet upward (Rule 11 logic). Lowering the declared level requires an ADR (`M16`).
+   - Gates above the declared level are listed as `Pending` in `BASE-CONFORMANCE.md`; they are not debt items and do not block `VERIFIED` at the declared level.
 
 ---
 
@@ -38,14 +49,16 @@ Systems engineering governs **interfaces, contracts, and state transitions** acr
 | **Capability (`[fn:ID]`)** | Discrete code unit (function, method, handler, job, script, or deliverable) existing for a verifiable requirement. |
 | **Public Surface** | Every external entry or observation point: HTTP/gRPC endpoint, CLI command, subscribed event, cron job, exported symbol, or config key. |
 | **Execution Flow (`[fl:ID]`)** | Directed call/span graph connecting a Public Surface trigger to observable outputs/effects across `[fn:ID]` units (§4). |
-| **Project Graph** | Single-writer, canonical `.jsonl` property graph of project entities and typed interdependency edges, queryable without an LLM (§4, Rules 16–20). |
-| **Requirement (`[req:ID]`)** | Testable *"must…"* specification paired with an acceptance criterion, verification method, and priority. |
+| **Project Graph** | Model-free property graph of project entities and typed interdependency edges, queryable without an LLM. Only non-derivable records are stored (`docs/project-graph.jsonl`, single writer); derivable records are generated on demand and never committed (§4.4, Rules 16–20). |
+| **Requirement (`[req:ID]`)** | Testable *"must…"* specification paired with an acceptance criterion, verification method, priority, and lifecycle status (`planned`, `active`, `retired`). |
+| **Module** | Unit of dependency-direction enforcement (package, directory, or service) declared in `BASE-CONFORMANCE.md`; the module graph must be acyclic (§6). |
+| **Maturity Level** | Declared automation level `L1`/`L2`/`L3` that selects which gates must be active (§0.8). |
 | **Oracle** | Deterministic executable check (test, property invariant, formal schema, or golden eval) owned independently of the code producer (`M6`). |
 | **Slice** | Bounded work unit with exclusive file ownership, explicit context budget, and an independent acceptance command. |
 | **Producer / Verifier** | Entity authoring an artifact / independent entity executing the oracle to judge compliance (`Producer ≠ Verifier`). |
 | **Trust Boundary** | Explicit perimeter separating trusted instructions/code from untrusted external inputs, third-party APIs, or unverified LLM/agent outputs (`M7`). |
 | **Tombstone** | Concise `CHANGELOG.md` record documenting a retired element's ID, date, reason for removal, and replacement (if any). |
-| **Verdict** | Strict binary verification result: `VERIFIED` or `UNVERIFIED` (§7). Partial passes or silent test skips evaluate to `UNVERIFIED`. |
+| **Verdict** | Strict binary verification result: `VERIFIED` or `UNVERIFIED`, always qualified by the declared level (§0.8, §7). Partial passes or silent test skips evaluate to `UNVERIFIED`. |
 
 ---
 
@@ -130,7 +143,8 @@ Every project enforces an unbroken, tool-verified chain:
 ### 4.1 Identifiers & Capability Tags (`[fn:ID]`)
 - **Immutable Random Hex IDs:** 6 lowercase hexadecimal characters (`[0-9a-f]{6}`), randomly generated once, globally unique across `[req:ID]`, `[fn:ID]`, and `[fl:ID]`, never derived from names, and never reused after retirement.
 - **Requirement Format (in primary spec/requirements doc):**
-  `[req:e0a001] The system must <observable behavior> · criterion: <falsifiable condition> · method: <T|I|A|D> · priority: <high|medium|low>`
+  `[req:e0a001] The system must <observable behavior> · criterion: <falsifiable condition> · method: <T|I|A|D> · priority: <high|medium|low> · status: <planned|active|retired>`
+  - `status` is optional and defaults to `active`. `planned` marks accepted-but-unimplemented work so a feature can ship across several PRs; the PR that completes it flips the status to `active`. `retired` requirements keep their ID forever and move to tombstones (`M13`).
 - **Source Code Capability Tag** (2 comment lines immediately preceding every code unit within project granularity):
   ```text
   [fn:a3f9c1] <object.verb: concise implementation-free outcome, ≤160 chars>
@@ -140,18 +154,18 @@ Every project enforces an unbroken, tool-verified chain:
 
 ### 4.2 Enforced Capability & Anti-Clone Rules (Rules 1–11)
 1. **Tag Grammar & Honest Effects:** Valid 6-hex ID, `≤160`-char summary starting with valid `object.verb`, valid enums, adjacent to a symbol definition. Static AST inspection verifies `effects` never under-declares actual I/O, filesystem, subprocess, network, or DB mutations inside the body.
-2. **Universal Code-Unit Coverage:** Every function, method, route handler, CLI command, or script within `BASE-CONFORMANCE.md` granularity carries `[fn:ID]`. Unmarked legacy units reside in a monotonically shrinking debt list (Rule 11).
-3. **Changelog Sync:** Every active `[fn:ID]` is listed under its owning element in `CHANGELOG.md`, and zero retired/nonexistent IDs remain listed as active.
+2. **Code-Unit Coverage at Declared Granularity:** Every code unit within the granularity declared in `BASE-CONFORMANCE.md` carries `[fn:ID]`. **Default granularity:** every Public Surface unit, every unit with `effects` other than `none`, and every unit whose importance is `high` or `medium`. Private pure helpers below the declared granularity stay untagged: their caller's tag covers them, and they remain subject to clone detection (Rule 5b) and the production-caller check (Rule 13). Unmarked legacy units inside the granularity reside in a monotonically shrinking debt list (Rule 11).
+3. **Changelog Consistency (no hand-kept catalog):** `CHANGELOG.md` records element-level state; an `[fn:ID]` appears there only when a change adds, modifies, or retires it. Every ID cited in `CHANGELOG.md` must exist in the generated catalog (Rule 6) or in the tombstones. The complete capability list is the generated catalog, never a hand-maintained copy (`M12`).
 4. **High-Importance Visibility:** Capabilities marked `importance: high` are surfaced in the repository's primary overview/architecture doc.
 5. **Multi-Layer Anti-Duplication Gate (Semantic + Structural AST + Behavioral I/O):**
    - *5a (Intent Collision):* Identical `object.verb` or description cosine/token similarity `≥ threshold` without mutual `distinct_from` rationale fails immediately.
    - *5b (Structural Clone Detection — Type 1/2/3):* Normalized AST / token-shingle MinHash comparison (stripping variable names, comments, and formatting) fails on duplicate or near-duplicate function bodies (`similarity ≥ 0.85`), **even if descriptions differ or `distinct_from` is claimed** (legitimate boilerplate patterns require explicit verifier allowlisting).
-   - *5c (Behavioral I/O Probing):* Pure/deterministic functions (`effects: none`) sharing compatible input/output type signatures are executed against canonical boundary inputs during verification; identical output vectors flag a semantic behavioral clone.
+   - *5c (Behavioral I/O Probing):* Candidate pairs are pure/deterministic functions (`effects: none`) with compatible input/output type signatures **and** bodies above the triviality threshold declared in `BASE-CONFORMANCE.md` (default: more than 3 statements). Each pair is executed against canonical boundary inputs **plus at least 100 generated inputs from a fixed seed** (deterministic, `M9`); only identical output vectors across the whole probe set flag a behavioral clone. Agreement on boundary inputs alone (empty, zero, null) never flags a pair.
 6. **Ephemeral/Zero-Diff Catalog:** The capability catalog and traceability matrix are generated deterministically from source tags (verified in CI with zero manual edits, avoiding Git merge conflicts).
 7. **Verified Caller Binding:** Every capability (`high`/`medium` importance, or `external`/`irreversible` effects) cites an existing test file that statically or dynamically exercises the unit (never a hollow placeholder test).
-8. **Zero Orphan Code:** Every `[fn:ID]` cites at least one valid `[req:ID]`.
-9. **Zero Unverified Requirements:** Every `method: T` requirement is cited by `≥1` `[fn:ID]` and `≥1` executable test (`req: <ID>`).
-10. **Traceability Matrix Completeness:** `100%` of requirements, capabilities, and flows resolve cleanly in the generated matrix.
+8. **Zero Orphan Code:** Every `[fn:ID]` cites at least one valid `[req:ID]` whose status is `planned` or `active` (never `retired`).
+9. **Zero Unverified Requirements:** Every `active` requirement with `method: T` is cited by `≥1` `[fn:ID]` and `≥1` executable test (`req: <ID>`). `planned` requirements are exempt and are reported, not failed.
+10. **Traceability Matrix Completeness:** `100%` of `active` requirements, capabilities, and flows resolve cleanly in the generated matrix; `planned` requirements are listed in a separate section.
 11. **Monotonically Shrinking Debt Ratchet:** Pre-existing legacy violations recorded upon adoption or spec upgrade live in a machine-checked allowlist in `BASE-CONFORMANCE.md`. **Debt counts can only stay equal or decrease:** introducing new violations fails CI, and leaving a fixed/deleted item in the debt list also fails CI.
 
 ### 4.3 Execution Flows, Span Subgraphs & Ghost-Code Elimination (Rules 12–15)
@@ -162,28 +176,34 @@ To eliminate "ghost code" (well-tested functions that nothing in production ever
   [fl:7b2e10] <domain.workflow: public trigger → observable end state>
     trigger: <public_surface> · spans: <ID -> ID, ID -> ID> · output: <effect/response> · verification: <integration_test_ref> · requirement: <ID,ID>
   ```
-  `spans` defines directed call/event edges (`caller_ID -> callee_ID`, with optional `?` for conditional/cache-bypass edges such as `a3f9c1 ->? b4e8d2`).
+  `spans` defines directed call/event edges (`caller_ID -> callee_ID`, with optional `?` for conditional/cache-bypass edges such as `a3f9c1 ->? b4e8d2`). `spans` is a **declared expectation** (the flow's contract), not a copy of the call graph: the observed `calls` edges are always derived by tooling (§4.4), and Rules 12–15 compare the declaration against the observation.
 12. **Flow Node Integrity:** Every `[fn:ID]` referenced in `spans` exists in the active catalog.
-13. **Hybrid Static + Dynamic Production Reachability (Zero Dead Code):** Every capability—unless explicitly typed as a `public_surface` entrypoint or registered framework hook—must appear in `≥1` `[fl:ID]` **and** possess `≥1` **non-test production caller** verified via the union of Static Call Graph analysis (LSP/Tree-sitter) and Runtime Integration Coverage, or a typed Event/Message consumer contract (`AsyncAPI`/CloudEvents). Tested code with zero production callers is rejected as dead ghost code.
+13. **Hybrid Static + Dynamic Production Reachability (Zero Dead Code):** Every tagged capability—unless explicitly typed as a `public_surface` entrypoint or registered framework hook—must appear in `≥1` `[fl:ID]`, and **every** code unit (tagged or not) must possess `≥1` **non-test production caller** verified via the union of Static Call Graph analysis (LSP/Tree-sitter) and Runtime Integration Coverage, or a typed Event/Message consumer contract (`AsyncAPI`/CloudEvents). At `L2` the static call graph alone is sufficient; the runtime union is required at `L3` (§0.8). Tested code with zero production callers is rejected as dead ghost code.
 14. **Boundary-Only Mocking in Flow Tests:** Every `[fl:ID]` is verified by an integration test executing real internal components from `trigger` to `output`; mocks/fakes are permitted **strictly at external network/third-party trust boundaries** (`M4`).
 15. **OpenTelemetry / Runtime Span Audit:** Executing integration tests in trace-audit mode captures lightweight `[fn:ID]` entry/exit spans (propagating context across async/threads) and verifies that observed transitions satisfy the declared `[fl:ID]` subgraph without undeclared side-effect detours.
 
 ### 4.4 Canonical JSONL Project Interdependency Graph (Rules 16–20)
-Prevents architectural blindness by giving humans and agents an instant, zero-LLM-token impact radar.
+Prevents architectural blindness by giving humans and agents an instant, zero-LLM-token impact radar. Consistent with `M12`, the graph has **two layers** and only the non-derivable one is committed:
 
-- **Format (`docs/project-graph.jsonl`):** One canonical JSON object per line, sorted lexicographically by `(record_type, id, rel, to)` so Git merges across parallel branches are conflict-free:
+| Layer | Contents | Storage |
+|---|---|---|
+| **Stored (non-derivable)** | Nodes for modules, external systems, contracts, and events; edges `depends_on`, `consumes_contract`, `publishes_event`, `consumes_event`, `supersedes` that no tag or code analysis can infer | `docs/project-graph.jsonl`, committed, single writer |
+| **Derived** | Nodes for every `[req:ID]`, `[fn:ID]`, `[fl:ID]`, and ADR; edges `implements` (from tag `requirement:`), `verifies` (from test references), `calls` (from the static call graph, plus runtime edges at `L3`) | Generated by `graph-cli` into a git-ignored build view on every query and verification run; never committed |
+
+- **Format (both layers):** One canonical JSON object per line, sorted lexicographically by `(record_type, id, rel, to)` and deduplicated:
   - Node: `{"k":"node","id":"fn:a3f9c1","uuid":"...","type":"capability","title":"...","ref":"src/rem.py"}`
   - Edge: `{"k":"edge","from":"fn:a3f9c1","rel":"implements","to":"req:e0a001"}`
-16. **Single-Writer Atomic CLI:** Mutated exclusively via a deterministic project CLI (`graph-cli`), atomic write-temp-and-rename, byte-identical across repeated runs (`M9`).
-17. **Graph Schema & Acyclic Integrity:** Validates unique IDs, existing endpoints, closed `rel` vocabulary (`implements`, `calls`, `verifies`, `depends_on`, `publishes_event`, `consumes_event`, `consumes_contract`, `supersedes`), zero self-loops, zero secrets (`M8`), and enforces DAG acyclicity across modules/capabilities (§6).
-18. **Bounded Model-Free Impact Queries:** Provides instant deterministic CLI queries: `summary`, `neighbors --id <ID> --dir <in|out|both> --depth <1..3> --limit <N>` (returning explicit truncation notices per `I3`). Agents **must** run `--dir in` ("what breaks if I touch this?") before editing any existing capability, schema, or contract.
-19. **Same-Commit Graph Synchronization:** Node/edge updates ship in the exact same commit as code/doc changes, leaving zero dangling edges (`M13`).
-20. **Deterministic Auto-Seeding:** `[req:ID]`, `[fn:ID]`, `[fl:ID]`, and ADRs are automatically seeded/updated into `project-graph.jsonl` by tooling, preserving manual cross-system edges (`consumes_contract`) while flagging stale references.
+- **Merge Strategy:** Sorting alone does not prevent Git conflicts (two branches inserting adjacent lines still collide). Adopting repositories declare `docs/project-graph.jsonl merge=union` in `.gitattributes`; after every merge, verification re-canonicalizes the file (sort + dedupe) and fails if the committed bytes differ from the canonical form (`graph-cli fmt` repairs it). A record resurrected by a union merge is caught by the schema and staleness checks (Rules 17 and 20).
+16. **Single-Writer Atomic CLI:** The stored layer is mutated exclusively via a deterministic project CLI (`graph-cli`), atomic write-temp-and-rename, byte-identical across repeated runs (`M9`). The derived layer is regenerated by the same CLI and is never edited by hand.
+17. **Graph Schema & Acyclic Integrity:** Validates unique IDs, existing endpoints, the closed `rel` vocabulary per layer (derived: `implements`, `calls`, `verifies`; stored: `depends_on`, `consumes_contract`, `publishes_event`, `consumes_event`, `supersedes`), zero derivable edges in the stored layer, zero self-loops, and zero secrets (`M8`). **Acyclicity is enforced at module level** (§6): any cycle between modules fails. Capability-level cycles (recursion, mutual recursion, visitors) are permitted only inside a single module and remain bound by `M4`'s finite budgets.
+18. **Bounded Model-Free Impact Queries:** Provides instant deterministic CLI queries over the merged view (stored + derived): `summary`, `neighbors --id <ID> --dir <in|out|both> --depth <1..3> --limit <N>` (returning explicit truncation notices per `I3`). Agents **must** run `--dir in` ("what breaks if I touch this?") before editing any existing capability, schema, or contract.
+19. **Same-Commit Graph Synchronization:** Stored-layer updates ship in the exact same commit as the code/doc changes that motivate them, leaving zero dangling edges (`M13`). The derived layer needs no synchronization because it is regenerated from source.
+20. **Deterministic Derivation & Staleness Check:** `[req:ID]`, `[fn:ID]`, `[fl:ID]`, and ADRs are derived from source on every run. Any stored record whose endpoint no longer exists in the merged view fails verification as stale.
 
 ### 4.5 Executable Validation & Dynamic Spec Synchronization (Rules 21–24)
 21. **Executable Phase-8 Golden Validation (`evals/`):** Every project maintains a compact, deterministic Golden Validation Suite (`evals/`) containing representative end-to-end user scenarios or metamorphic invariants that verify **real-world purpose fulfillment** independently of internal implementation details (§5, Phase 8).
 22. **Cryptographic Local Spec Integrity:** Every verification run recomputes the 12-char `SHA256` of the project's active `BASE-TECHNICAL-SPECIFICATION.md` copy and asserts exact equality with line 1 of `AGENTS.md` and `BASE-CONFORMANCE.md`.
-23. **Dynamic Remote Spec Discovery:** Project tooling provides a `spec-sync --check` command (or agent maintenance routine) that queries the canonical upstream `Repo` URL (`git ls-remote --tags` / `releases-manifest.json`) without mutating the working tree, detecting newer semantic versions (`vMAJOR.MINOR.PATCH`) and fetching structured release deltas.
+23. **Dynamic Remote Spec Discovery:** Project tooling provides a `spec-sync --check` command (or agent maintenance routine) that queries the canonical upstream `Repo` URL (`git ls-remote --tags` / `releases-manifest.json`) without mutating the working tree, detecting newer semantic versions (`vMAJOR.MINOR.PATCH`) and fetching structured release deltas. **A tag counts as a release only if it is listed in `releases-manifest.json` with a matching `sha256_12`**; stray or legacy tags are ignored. `spec-sync` is the only networked governance command and is never part of `./scripts/verify`, which runs offline (§7.4, §8).
 24. **Evidence-Based Upgrade Reasoning & Non-Regression Gate:** An agent never upgrades `Mandatory-Base` blindly nor ignores upstream evolution: every detected release is evaluated against the **4-Gate Upgrade Reasoning Protocol (§16.2)** in an ephemeral sandbox branch, resulting either in a `VERIFIED` non-breaking migration PR or a logged `EVALUATED-SKIPPED` / `DEFERRED` decision entry in `BASE-CONFORMANCE.md`.
 
 ---
@@ -196,11 +216,11 @@ Adapted from ISO/IEC/IEEE 15288. Separates **Verification** (*built per spec*) f
 |---|---|---|---|
 | **1. Concept** | 1-sentence purpose, scope, non-goals, risk register | Explicit scope sign-off | Human Owner |
 | **2. Requirements** | `[req:ID]` entries + falsifiable criteria | Zero ambiguous terms; testable | Owner / Verifier |
-| **3. Architecture** | Trust boundaries, contracts, invariants, ADRs, Graph | Every `[req:ID]` mapped; DAG verified | Orchestrator + Reviewer |
+| **3. Architecture** | Trust boundaries, contracts, invariants, ADRs, Graph | Every `[req:ID]` mapped; module DAG verified | Orchestrator + Reviewer |
 | **4. Oracles** | Failing acceptance tests & `evals/` golden cases | Fails for the exact expected reason | Verifier Agent / Human |
 | **5. Partitioning** | Disjoint slices (`# Target / # Change / # Acceptance`) | Zero overlapping write targets (`M9`) | Orchestrator |
 | **6. Production** | Code with `[fn:ID]` tags & `[fl:ID]` wiring | Local slice tests & clone check green | Worker Agent / Dev |
-| **7. Integration** | Merged tree in clean rootless container | Single-command `VERIFIED` (Rules 1–24) | Orchestrator |
+| **7. Integration** | Merged tree in clean rootless container | Single-command `VERIFIED (Ln)` (gates active at the declared level) | Orchestrator |
 | **8. Validation** | `evals/` Golden Suite + Metamorphic invariants | Golden accuracy/outcome threshold met | Human + Orchestrator |
 | **9. Delivery** | Dry-run plan + idempotent package/deploy | Double-run idempotency & health green | Credential Owner |
 | **10. Operations** | OpenTelemetry health, error budgets, drift checks | Zero silent failures; budgets intact | System / Lead |
@@ -212,7 +232,7 @@ Adapted from ISO/IEC/IEEE 15288. Separates **Verification** (*built per spec*) f
 
 - **Capability-Oriented Vertical Slices:** Group cohesive domain logic and contracts together rather than scattering single features across 8 horizontal boilerplate layers.
 - **Explicit Invariant Registry:** Document core domain invariants (e.g., *"ledger debits always equal credits"*) in `ARCHITECTURE.md`, linking each directly to its property-based test.
-- **Strict DAG Topology:** Enforce acyclic dependency direction across packages, modules, and capabilities (verified via Rule 17). Event-driven feedback loops must declare bounded TTL/hop budgets (`M4`).
+- **Strict Module DAG Topology:** Enforce acyclic dependency direction across the modules declared in `BASE-CONFORMANCE.md` (verified via Rule 17). Inside a module, capability-level recursion is allowed under `M4` budgets. Event-driven feedback loops must declare bounded TTL/hop budgets (`M4`).
 - **Externalized Config & State:** Zero hardcoded environment URLs, credentials, or mutable state inside source directories (`O2`, `M8`).
 
 ---
@@ -222,7 +242,8 @@ Adapted from ISO/IEC/IEEE 15288. Separates **Verification** (*built per spec*) f
 AI agents notoriously game naive test metrics—generating thousands of slow, repetitive permutation tests or stuffing giant loops into a single test function. Section 7 enforces **high-signal, mathematically sober verification**:
 
 1. **Multi-Dimensional Test Budget (Preventing AI Test Bloat):**
-   - **Per-File Case Ceiling:** Maximum **5 test functions/cases per test file** by default (configurable per file only by the Verifier in `BASE-CONFORMANCE.md` with empirical justification).
+   - **Per-Requirement Case Budget:** Maximum **5 test cases per `[req:ID]` per test layer** (unit, integration), counted across **all** files through the tests' `req:` markers, so splitting tests into more files never buys extra budget. Exceptions are set only by the Verifier in `BASE-CONFORMANCE.md` with empirical justification.
+   - **Fallback Ceiling:** Tests without a `req:` marker (allowed at `L1` and in legacy debt) fall back to **5 cases per file**.
    - **Anti-Stuffing Complexity Cap:** Each test function must maintain **Cyclomatic Complexity `≤ 3`** (no nested loops or complex branching logic inside tests; parameterized table rows represent distinct equivalence partitions, capped at `≤ 8` rows per table).
    - **Runtime Budget:** Individual unit tests execute in **`≤ 500 ms`**; integration flow tests in **`≤ 5 s`**. Full suite wall-clock duration is tracked, and regressions `> 20%` without corresponding codebase growth flag debt.
    - **Zero-Case Guard:** Any test file executing `0` assertions or `0` test cases fails immediately.
@@ -231,15 +252,15 @@ AI agents notoriously game naive test metrics—generating thousands of slow, re
 3. **Protected Oracles (`M6`):**
    - Implementation branches cannot modify `evals/`, `[req:ID]` definitions, or pre-existing test files unless the commit carries explicit Verifier authorization.
 4. **Single-Command Hermetic Execution:**
-   - Every repository exposes **one deterministic command** (e.g., `./scripts/verify`) that spins up the rootless container, validates `BASE-CONFORMANCE.md`, checks generated views, audits Rules 1–24, and runs parallel test suites—emitting structured, token-compact diagnostics.
+   - Every repository exposes **one deterministic, offline command** (e.g., `./scripts/verify`) that spins up the rootless container, validates `BASE-CONFORMANCE.md`, checks generated views, audits the rules of the gates active at the declared level, and runs parallel test suites—emitting structured, token-compact diagnostics. Upstream discovery is a separate networked command (`spec-sync`, Rule 23).
 5. **Strict Binary Verdict (`VERIFIED` vs. `UNVERIFIED`):**
-   - Outputs `VERIFIED` **if and only if**: `0` test/rule failures, `0` skipped tests, `0` open requirements, `evals/` green, and `0` unlisted debt items (with current debt count printed transparently). Any skip or unapproved exception prints its downstream `[fl:ID]` blast radius and returns `UNVERIFIED`.
+   - Outputs `VERIFIED (Ln)` **if and only if**: `0` test/rule failures, `0` skipped tests, `0` `active` requirements without passing verification, `evals/` green (from `L2`), and `0` unlisted debt items (with current debt count and `planned` requirements printed transparently). Any skip or unapproved exception prints its downstream `[fl:ID]` blast radius and returns `UNVERIFIED`.
 
 ---
 
 ## 8. Security & Hermetic Execution
 
-- **Rootless Ephemeral Containers (`M8`):** Run with `--user $(id -u):$(id -g)`, `--cap-drop=ALL`, `--security-opt=no-new-privileges`, `--read-only` root filesystem, `--tmpfs /tmp`, and network disabled (`--network=none`) during unit/traceability execution so tests cannot depend on external internet state or exfiltrate data.
+- **Rootless Ephemeral Containers (`M8`):** Run with `--user $(id -u):$(id -g)`, `--cap-drop=ALL`, `--security-opt=no-new-privileges`, `--read-only` root filesystem, `--tmpfs /tmp`, and network disabled (`--network=none`) for the whole `./scripts/verify` run so tests cannot depend on external internet state or exfiltrate data. Only `spec-sync` (Rule 23) uses the network, in a separate invocation.
 - **Automated Secret & PII Hygiene:** Entropy + pattern scanning runs on staged diffs, `.jsonl` graph files, and test fixtures prior to every commit.
 - **Supply Chain Integrity:** Lockfiles required; install scripts disable arbitrary post-install network hooks where supported.
 
@@ -265,7 +286,7 @@ AI agents notoriously game naive test metrics—generating thousands of slow, re
 | `README.md` | Purpose, quickstart, `[req:ID]` specification, high-importance `[fn:ID]`s | Citation & ID check (Rules 4, 9) |
 | `ARCHITECTURE.md` | Boundaries, invariants, ownership table, external contract manifest | Invariant-to-test link check |
 | `CHANGELOG.md` | Per-element current state + max 3 recent changes; tombstones at bottom | Enforced by automated policy check |
-| `docs/project-graph.jsonl` | Canonical single-writer interdependency graph | Auto-seeded + validated (Rules 16–20) |
+| `docs/project-graph.jsonl` | Stored (non-derivable) layer of the interdependency graph | Union merge + canonical-form, schema, and staleness checks (Rules 16–20) |
 
 ### 10.2 Deterministic Test Pruning Protocol
 Executed whenever test runtime creeps upward or redundant coverage is suspected:
@@ -293,9 +314,9 @@ Audits and investigations are **ephemeral tasks**, never permanent repo resident
 - Subgraph Queried (`incoming` & `outgoing`): <paste compact `graph-cli neighbors` output>
 - Capabilities to Create/Update: `[fn:ID] object.verb` (`effects`, `verification`)
 - Flows Affected: `[fl:ID]` spans
-- Constraints: Max 5 test cases/file (CCN ≤ 3, ≤500ms); zero external mocks on internal calls; retry/time budget: <3 attempts / 120s>
+- Constraints: Max 5 test cases per requirement per layer (CCN ≤ 3, ≤500ms); zero internal mocks (mocks only at external boundaries); retry/time budget: <3 attempts / 120s>
 # Acceptance (Run Independently by Verifier in Rootless Container)
-`./scripts/verify` -> must output `VERIFIED` with Rules 1–24 green.
+`./scripts/verify` -> must output `VERIFIED (Ln)` at the project's declared level.
 ```
 
 ### Architectural Decision Record (`docs/adr/ADR-001.md`)
@@ -311,7 +332,7 @@ Status: Accepted | Superseded by ADR-XXX · Date: YYYY-MM-DD · Commandment Exce
 ### Worked End-to-End Traceability Example
 ```python
 # Primary Doc:
-# [req:9f2a10] Must reject reminder timestamps in the past with `ERR_PAST_DATE` · criterion: HTTP 422 & 0 writes · method: T · priority: high
+# [req:9f2a10] Must reject reminder timestamps in the past with `ERR_PAST_DATE` · criterion: HTTP 422 & 0 writes · method: T · priority: high · status: active
 
 # Source File (src/reminders/validator.py):
 # [fn:4c8e12] reminder.validate: rejects non-future timestamps returning ERR_PAST_DATE without state mutation
@@ -327,9 +348,11 @@ def validate_reminder_time(ts: int, now: int) -> Result[int, str]: ...
 
 ## 12. Operational Checklists
 
-- **Repository Bootstrap:** `AGENTS.md` with `Mandatory-Base` & `SHA256` · `BASE-CONFORMANCE.md` configured · rootless container `./scripts/verify` working · `docs/project-graph.jsonl` initialized · `evals/` folder created.
-- **Pre-Implementation (Class C/A):** `[req:ID]` exists · catalog + AST/behavioral clone search run · `graph-cli neighbors --dir in` inspected · failing red test/oracle defined by Verifier.
-- **Pre-PR / Integration:** Rebased/merged updated `main` · zero edits to protected oracles · `./scripts/verify` returns `VERIFIED` · Rules 1–24 green (zero dead code, zero clones, `≤5` cases/file, `CCN ≤ 3`, spans matched, graph synced) · `CHANGELOG.md` updated (`≤3` bullets/element) · zero leftover temp files/scripts · secret scan clean.
+- **Repository Bootstrap (L1):** `AGENTS.md` with `Mandatory-Base`, `Level` & `SHA256` · `BASE-CONFORMANCE.md` configured · rootless offline `./scripts/verify` working with `G-SPEC`, `G-TEST`, `G-HYGIENE`.
+- **Raise to L2:** tag parser and generated catalog · `graph-cli` with stored layer `docs/project-graph.jsonl` + `.gitattributes` `merge=union` · module list declared · `evals/` folder with golden scenarios.
+- **Raise to L3:** structural/behavioral clone tooling · runtime coverage + span audit for flows.
+- **Pre-Implementation (Class C/A):** `[req:ID]` exists (`planned` or `active`) · catalog + available clone search run · impact query inspected (`graph-cli neighbors --dir in` at `L2+`, reference search at `L1`) · failing red test/oracle defined by Verifier.
+- **Pre-PR / Integration:** Rebased/merged updated `main` · zero edits to protected oracles · `./scripts/verify` returns `VERIFIED (Ln)` · active gates green (zero dead code, zero clones, `≤5` cases per requirement per layer, `CCN ≤ 3`, spans matched, stored graph synced, module DAG acyclic) · `CHANGELOG.md` updated (`≤3` bullets/element) · zero leftover temp files/scripts · secret scan clean.
 - **Dynamic Spec Sync Check:** Query upstream `Repo` tags · run **4-Gate Upgrade Reasoning Protocol (§16.2)** · apply in sandbox branch or log reasoned `SKIPPED`/`DEFERRED` entry.
 
 ---
@@ -349,13 +372,13 @@ def validate_reminder_time(ts: int, now: int) -> Result[int, str]: ...
 
 ## 14. Problems Solved vs. Ad-Hoc AI Coding
 
-| Common AI-Agent Pathology | Engineering Mechanism in `v1.0.0` | Industry Standard Leveraged |
+| Common AI-Agent Pathology | Engineering Mechanism in `v1.1.0` | Industry Standard Leveraged |
 |---|---|---|
 | **Silent Duplication** (clones disguised under new names or different syntax) | Rule 5: `object.verb` collision + AST Type-1/2/3 & MinHash token clones + Behavioral I/O probing | AST Normalization, LSH MinHash, Behavioral Equivalence |
 | **Ghost Code & Dead Files** (tested functions with zero real callers) | Rule 13 & 15: Hybrid Static + Coverage production-caller check + runtime span flow verification | LSP/Tree-sitter Call Graphs + OpenTelemetry Spans |
 | **Purpose Drift** (code passes unit tests while failing real user intent) | M1 + M6 + Rule 21: Protected acceptance oracles + independent test author + Phase-8 `evals/` | ISO 15288 V-Model + Golden Dataset / Metamorphic Testing |
-| **Runaway Test Bloat** (6,000+ slow permutation tests; stuffed assertions) | §7: `≤5` cases/file + `CCN ≤ 3` complexity cap + `500ms` budget + Property-Based Testing | Equivalence Partitioning + Property-Based Testing (PBT) |
-| **Broken Dependents & Context Blindness** | Rules 16–20: Conflict-free `.jsonl` Project Graph with bounded `--dir in` impact queries | Canonical JSONL Property Graphs + Contract Testing |
+| **Runaway Test Bloat** (6,000+ slow permutation tests; stuffed assertions) | §7: `≤5` cases per requirement per layer + `CCN ≤ 3` complexity cap + `500ms` budget + Property-Based Testing | Equivalence Partitioning + Property-Based Testing (PBT) |
+| **Broken Dependents & Context Blindness** | Rules 16–20: two-layer Project Graph (stored non-derivable edges + derived view) with bounded `--dir in` impact queries | Canonical JSONL Property Graphs + Git union merge + Contract Testing |
 | **Abandoned Audit/Migration Clutter** | M13 & §10.3: Mandatory zero-remnant purge upon delivering dated one-off reports | Immutable Audit Logs + Ephemeral Environments |
 | **Stale Rules vs. Breaking Spec Updates** | §0.4 & §16.2: Remote tag telemetry + 4-Gate Non-Regression & Value Reasoning Protocol | Semantic Versioning + Canary/Sandbox Dry-Run Gates |
 
@@ -366,6 +389,8 @@ def validate_reminder_time(ts: int, now: int) -> Result[int, str]: ...
 - **Golden Dataset Quality (`Phase 8`):** Automated gates guarantee `evals/` runs and passes, but curating representative real-world edge cases in `evals/` remains a shared human-domain responsibility.
 - **Undecidability of Arbitrary Equivalence:** Behavioral I/O probing (Rule 5c) catches pure/deterministic semantic clones; stateful side-effecting procedures still rely on `object.verb` taxonomy, AST/MinHash similarity, and architectural review.
 - **Reflection & Eval:** Heavily dynamic string-based reflection (`eval`, dynamic plugin loading) weakens static analysis; projects using dynamic plugins must register them explicitly in `BASE-CONFORMANCE.md` entrypoints and cover them via runtime `[fl:ID]` integration suites.
+- **Gates Below the Declared Level:** At `L1` and `L2`, the obligations whose gates are not yet automated (§0.8) depend on Verifier review; `VERIFIED (L1)` certifies only what its active gates check.
+- **Union Merge Semantics:** `merge=union` keeps both sides of a conflicting hunk, so it can resurrect a record deleted on one branch; the post-merge schema and staleness checks (Rules 17, 20) catch such records but cannot decide which branch was right—that remains a review decision.
 
 ---
 
@@ -389,24 +414,25 @@ To ensure adopting projects continuously benefit from specification improvements
 
 ### 16.3 Semantic Versioning & Cryptographic Tag Sealing
 - **Versioning (`SemVer`):** `MAJOR` = incompatible change to core commandments `M1–M16` or tag grammar; `MINOR` = new optional rules, modules, or non-breaking capabilities; `PATCH` = clarifications, templates, and typo fixes.
-- **Immutable Release Tagging:** Every public release is sealed with an annotated Git tag carrying the exact 12-char SHA-256 of `BASE-TECHNICAL-SPECIFICATION.md`:
-  `git tag -a v1.0.0 -m "v1.0.0 sha256:$(git show HEAD:BASE-TECHNICAL-SPECIFICATION.md | sha256sum | cut -c1-12)"`
+- **Immutable Release Tagging:** Every public release is sealed with an annotated Git tag carrying the exact 12-char SHA-256 of `BASE-TECHNICAL-SPECIFICATION.md`, and is listed in `releases-manifest.json` with the same digest (Rule 23):
+  `git tag -a v1.1.0 -m "v1.1.0 sha256:$(git show HEAD:BASE-TECHNICAL-SPECIFICATION.md | sha256sum | cut -c1-12)"`
 
 | Version | Date | Release Notes |
 |---|---|---|
+| **1.1.0** | 2026-12-07 | **Feasibility & Consistency Release.** Automation maturity levels `L1–L3` with level-qualified verdicts (§0.8); two-layer Project Graph storing only non-derivable records, with `merge=union` and canonical-form check (§4.4, `M12`); acyclicity enforced at module level, capability recursion allowed under `M4`; requirement `status` (`planned`/`active`/`retired`) so features ship across PRs; per-requirement test budget replacing the per-file ceiling; default tag granularity (public surface, effects, importance); changelog no longer a hand-kept capability catalog; Rule 5c probe hardened against boundary-only false positives; offline `verify` separated from networked `spec-sync`, which only trusts manifest-listed tags. |
 | **1.0.0** | 2026-12-05 | **Initial Public Release.** Unified core commandments (`M1–M16`), domain modules (`S, I, A, O, D, T`), proportional change tiers (`Class P/C/A`), 24 automated verification rules (universal `[fn:ID]` tags, AST + MinHash + Behavioral I/O anti-duplication, OpenTelemetry-style `[fl:ID]` span flows, hybrid static+dynamic dead-code elimination, conflict-free `.jsonl` Project Graph, Phase-8 Golden `evals/`), multi-dimensional test sobriety (`≤5` cases/file, `CCN ≤ 3`, PBT), and the 4-Gate Dynamic Upstream Agent Reasoning Protocol. |
 
 ---
 
 ## Appendix A — Reference Matrix of Automatable Gates
 
-| Gate ID | Enforces | Standard Industry Technique / Check |
-|---|---|---|
-| **G-SPEC** | `§0, §16, R22–24` | Verifies `SHA256` match on `BASE-TECHNICAL-SPECIFICATION.md`; queries `git ls-remote` for upstream tags. |
-| **G-TRACE** | `M1, M2, R1–4, R6–11` | Parses `[req:ID]` & `[fn:ID]`; validates `object.verb` & AST `effects`; enforces shrinking debt ratchet. |
-| **G-CLONE** | `M2, R5a–5c` | Checks `object.verb` collisions + normalized AST Type-1/2/3 & MinHash token clones + pure-function I/O vector probes. |
-| **G-FLOW** | `M5, M13, R12–15` | Hybrid static (Tree-sitter/LSP) + coverage call graph for `≥1` production caller; verifies `[fl:ID]` runtime spans without internal mocks. |
-| **G-GRAPH** | `M9, M13, R16–20` | Validates sorted canonical `docs/project-graph.jsonl`, closed edge vocabulary, zero secrets, and module DAG acyclicity. |
-| **G-TEST** | `M5, M6, §7` | Enforces `≤5` cases/file, `CCN ≤ 3` per test, runtime cap, `>0` assertions, and Git diff protection on oracles/`evals/`. |
-| **G-EVAL** | `Phase 8, I5, R21` | Executes deterministic Golden Validation Suite (`evals/`) and metamorphic invariants inside rootless `--network=none` container. |
-| **G-HYGIENE** | `M8, M11, M13, §10` | Secret scanner, `CHANGELOG.md` `≤3`-entry linter, and post-audit zero-clutter check. |
+| Gate ID | Enforces | Standard Industry Technique / Check | From Level |
+|---|---|---|---|
+| **G-SPEC** | `§0, §16, R22` | Verifies `SHA256` match on `BASE-TECHNICAL-SPECIFICATION.md` offline. (Upstream discovery, Rules 23–24, runs in the separate networked `spec-sync`.) | L1 |
+| **G-TRACE** | `M1, M2, R1–4, R6–11` | Parses `[req:ID]` (with `status`) & `[fn:ID]`; validates `object.verb` & AST `effects`; generates the catalog; enforces shrinking debt ratchet. | L2 |
+| **G-CLONE** | `M2, R5a–5c` | `object.verb` collisions (5a, from L2) + normalized AST Type-1/2/3 & MinHash token clones + seeded pure-function I/O vector probes (5b–5c, L3). | L2 / L3 |
+| **G-FLOW** | `M5, M13, R12–15` | Flow node integrity and static production-caller check (L2); runtime coverage union and `[fl:ID]` span audit without internal mocks (L3). | L2 / L3 |
+| **G-GRAPH** | `M9, M13, R16–20` | Canonical form of the stored layer, per-layer edge vocabulary, no derivable edges stored, staleness, zero secrets, and module DAG acyclicity. | L2 |
+| **G-TEST** | `M5, M6, §7` | Enforces `≤5` cases per requirement per layer (per-file fallback), `CCN ≤ 3` per test, runtime cap, `>0` assertions, zero skips, and Git diff protection on oracles/`evals/`. | L1 |
+| **G-EVAL** | `Phase 8, I5, R21` | Executes deterministic Golden Validation Suite (`evals/`) and metamorphic invariants inside rootless `--network=none` container. | L2 |
+| **G-HYGIENE** | `M8, M11, M13, §10` | Secret scanner, `CHANGELOG.md` `≤3`-entry linter and ID-existence check (Rule 3), and post-audit zero-clutter check. | L1 |

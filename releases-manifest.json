@@ -1,8 +1,25 @@
 {
   "schema_version": "1.0",
   "specification": "Base Technical Specification for AI-Agent Engineering",
-  "latest_version": "1.0.0",
+  "latest_version": "1.1.0",
   "releases": [
+    {
+      "version": "1.1.0",
+      "tag": "v1.1.0",
+      "released_at": "2026-12-07",
+      "breaking": false,
+      "sha256_12": "a6c3fb5197da",
+      "affected_modules": ["CORE"],
+      "summary": "Feasibility and consistency release: automation maturity levels L1-L3 with level-qualified verdicts; two-layer project graph storing only non-derivable records with merge=union; module-level acyclicity; requirement status planned/active/retired; per-requirement test budget; default tag granularity; changelog no longer a capability catalog; hardened Rule 5c probe; offline verify separated from networked spec-sync that trusts only manifest-listed tags.",
+      "value_proposition": [
+        "Makes adoption feasible: L1 needs one small script instead of eight complex gates",
+        "Removes the M12 contradiction: derivable graph edges are generated, never committed",
+        "Allows legitimate recursion while still forbidding cycles between modules",
+        "Lets large features ship across several PRs via planned requirements",
+        "Closes the file-splitting loophole in the test budget"
+      ],
+      "migration_notes": "Add Level to the Mandatory-Base header (absent means L3). Remove derivable edges (implements, calls, verifies) from docs/project-graph.jsonl and add 'docs/project-graph.jsonl merge=union' to .gitattributes. Declare modules and tag granularity in BASE-CONFORMANCE.md. Move test-budget accounting from files to requirements; record pre-existing violations in the Rule 11 debt lists."
+    },
     {
       "version": "1.0.0",
       "tag": "v1.0.0",
