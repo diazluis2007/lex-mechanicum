@@ -1,8 +1,23 @@
 {
   "schema_version": "1.0",
   "specification": "Base Technical Specification for AI-Agent Engineering",
-  "latest_version": "1.2.0",
+  "latest_version": "1.3.0",
   "releases": [
+    {
+      "version": "1.3.0",
+      "tag": "v1.3.0",
+      "released_at": "2026-12-08",
+      "breaking": false,
+      "sha256_12": "5ea6ba01cd11",
+      "affected_modules": ["CORE"],
+      "summary": "Bounded mutation release: test pruning (§10.2) no longer records a whole-suite mutation score; mutation dominance mutates only the source lines in the footprints of a disputed pair, runs only those two cases, under a mutant cap and a wall-clock budget, and can prove a pair not redundant; whole-codebase mutation is an owner-requested audit only (§10.2.6, M5 mechanism).",
+      "value_proposition": [
+        "Pruning a redundant pair costs a few dozen mutants and two test cases, not thousands of mutants",
+        "A flagged pair can be cleared as not redundant with evidence instead of judgment",
+        "Whole-codebase mutation never runs unless the owner asks for that audit"
+      ],
+      "migration_notes": "Replace the mutation-tool binding of BASE-CONFORMANCE.md with the bounded-dominance budget (mutants and seconds per disputed pair). Remove any whole-suite mutation step from pruning or verification. With instrumentum: v0.6.0 or later (`dominance`)."
+    },
     {
       "version": "1.2.0",
       "tag": "v1.2.0",

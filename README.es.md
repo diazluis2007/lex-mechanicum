@@ -1,4 +1,4 @@
-# Especificación Técnica Base (`v1.2.0`)
+# Especificación Técnica Base (`v1.3.0`)
 
 🌐 [English](./README.md) · **Español**
 
@@ -18,7 +18,7 @@ Con prompts por defecto, los agentes de IA optimizan la finalización local inme
 4. **Ceguera arquitectónica:** editan contratos compartidos sin conocer a sus llamadores transitivos, creando flujos enrevesados y regresiones silenciosas.
 5. **Inflación descontrolada de tests y manipulación de oráculos:** generan miles de tests de permutación lentos (uno por campo o elemento), meten cientos de aserciones en bucles gigantes, o editan tests que fallan para forzar el verde.
 
-### Cómo las resuelve `v1.2.0` con estándares probados de la industria
+### Cómo las resuelve `v1.3.0` con estándares probados de la industria
 
 - **Adopción por niveles (§0.8):** se empieza en `L1` (hash de la especificación, presupuestos de test, oráculos protegidos, secretos, cero residuos) con un script pequeño, y se sube con trinquete a `L2` (trazabilidad, grafo del proyecto, evals dorados) y `L3` (clones AST y conductuales, auditoría de spans en ejecución). Todo veredicto declara su nivel: `VERIFIED (L1)`.
 
@@ -28,7 +28,7 @@ Con prompts por defecto, los agentes de IA optimizan la finalización local inme
 - **Oráculos protegidos y evals dorados ejecutables (`M6`, Regla 21):** separación estricta `Productor ≠ Verificador`: los slices de implementación tienen bloqueado, mediante guardas de diff de Git, editar requisitos, tests existentes o el dataset dorado `evals/` de la Fase 8.
 - **Presupuestos de test matemáticamente sobrios (§7):** impone **Particiones de Equivalencia y Property-Based Testing (PBT)** con un tope duro de **`≤ 5` casos de test por requisito y por capa de test** (contados entre todos los archivos, así que repartirlos en más archivos no da más cupo), **Complejidad Ciclomática `CCN ≤ 3`** y presupuestos de **`≤ 500ms`** por test unitario.
 - **Radar de impacto de cero tokens (Reglas 16–20):** un **Grafo de Interdependencias del Proyecto** en dos capas: solo las aristas que no se pueden derivar (contratos, dependencias externas, eventos) se versionan en `.jsonl` canónico con `merge=union`; las llamadas, implementaciones y verificaciones se derivan del código bajo demanda. Se consulta por CLI (radio de impacto `incoming`/`outgoing`) antes de tocar código; los ciclos de dependencia entre módulos están prohibidos.
-- **Evidencia de proceso, brevedad y tests redundantes (§4.6, §7.1, §7.7):** cada instrucción de `AGENTS.md` nombra la compuerta que la verifica o se declara de revisión, y el test que cita un requisito se confirma antes que el código (Reglas 25–26); todo archivo versionado pertenece a una categoría declarada y toda ruta o ID citado existe (`M12`, `M13`); comentarios, commits, PRs e informes del agente tienen topes de longitud; los casos de test con la misma estructura (L2) o las mismas líneas ejecutadas (L3) se marcan como redundantes.
+- **Evidencia de proceso, brevedad y tests redundantes (§4.6, §7.1, §7.7):** cada instrucción de `AGENTS.md` nombra la compuerta que la verifica o se declara de revisión, y el test que cita un requisito se confirma antes que el código (Reglas 25–26); todo archivo versionado pertenece a una categoría declarada y toda ruta o ID citado existe (`M12`, `M13`); comentarios, commits, PRs e informes del agente tienen topes de longitud; los casos de test con la misma estructura (L2) o las mismas líneas ejecutadas (L3) se marcan como redundantes, y un par en disputa se decide mutando solo las líneas que ejecutaron sus dos casos, con presupuesto, nunca el código entero salvo que el dueño lo pida (§10.2).
 - **Seguimiento remoto dinámico de la especificación y razonamiento de valor (§0.4, §16.2):** los agentes consultan este repositorio para detectar nuevas versiones y ejecutan en un sandbox un **Protocolo de 4 compuertas de no regresión y razonamiento de valor** antes de proponer una actualización.
 
 ---
@@ -37,8 +37,8 @@ Con prompts por defecto, los agentes de IA optimizan la finalización local inme
 
 | Archivo | Descripción |
 |---|---|
-| [`BASE-TECHNICAL-SPECIFICATION.md`](./BASE-TECHNICAL-SPECIFICATION.md) | **Núcleo normativo (`v1.2.0`)**, en inglés: niveles de madurez (`L1–L3`), mandamientos `M1–M16`, niveles de cambio (`Clase P/C/A`), módulos (`S, I, A, O, D, T`), reglas `1–26`, ciclo en V, presupuestos de test y protocolo de sincronización dinámica. |
-| [`PURPOSE-EVALUATION-PLAN.md`](./PURPOSE-EVALUATION-PLAN.md) | **Estándar de auditoría sin residuos (`v1.2.0`)**, en inglés: reglas `PE1–PE12` para evaluar si un proyecto cumple su propósito real y limpiar después el andamiaje temporal de la auditoría. |
+| [`BASE-TECHNICAL-SPECIFICATION.md`](./BASE-TECHNICAL-SPECIFICATION.md) | **Núcleo normativo (`v1.3.0`)**, en inglés: niveles de madurez (`L1–L3`), mandamientos `M1–M16`, niveles de cambio (`Clase P/C/A`), módulos (`S, I, A, O, D, T`), reglas `1–26`, ciclo en V, presupuestos de test y protocolo de sincronización dinámica. |
+| [`PURPOSE-EVALUATION-PLAN.md`](./PURPOSE-EVALUATION-PLAN.md) | **Estándar de auditoría sin residuos (`v1.3.0`)**, en inglés: reglas `PE1–PE12` para evaluar si un proyecto cumple su propósito real y limpiar después el andamiaje temporal de la auditoría. |
 | [`releases-manifest.json`](./releases-manifest.json) | Feed de versiones legible por máquina que los agentes de IA consumen dinámicamente (`Regla 23`) para inspeccionar hashes, módulos afectados y valor de la actualización sin clonar todo el historial. |
 | [`templates/AGENTS.template.md`](./templates/AGENTS.template.md) | Archivo raíz de instrucciones (`AGENTS.md`) listo para copiar: carga selectiva de contexto, guardarraíles duros y evaluación autónoma de la especificación remota. |
 | [`templates/BASE-CONFORMANCE.template.md`](./templates/BASE-CONFORMANCE.template.md) | Manifiesto de conformidad por proyecto (§16): comandos del stack, vocabularios cerrados, deuda con trinquete decreciente y registro de evaluación de la especificación upstream. |
@@ -60,7 +60,7 @@ Este repositorio es el estándar; [`instrumentum-mechanicum`](https://github.com
 | Compuerta del Apéndice A | instrumentum | Nivel |
 |---|---|---|
 | `G-SPEC` (§0, §16, R22) | `check` → `spec`; `spec-sync --check` con red (R23) | L1 |
-| `G-TEST` (M5, M6, §7) | `check` → `testing` (presupuesto por capa; casos redundantes por estructura desde L2), `oracles`; `runtime` (casos redundantes por líneas ejecutadas, L3); `run-tests` (ejecutor integrado o JUnit XML, omitidos con su radio de impacto) | L1 |
+| `G-TEST` (M5, M6, §7) | `check` → `testing` (presupuesto por capa; casos redundantes por estructura desde L2), `oracles`; `runtime` (casos redundantes por líneas ejecutadas, L3); `dominance` (mutación acotada de un par en disputa, bajo demanda); `run-tests` (ejecutor integrado o JUnit XML, omitidos con su radio de impacto) | L1 |
 | `G-LINT` (M3, §7.6, §7.7) | `lint` sobre la salida fijada de ruff y shellcheck; `check` → `brevity`; `brevity --channel pr\|report` para PRs e informes del agente | L1 |
 | `G-HYGIENE` (M8, M11, M12, M13, §10, O6) | `check` → `hygiene` (archivos sueltos, referencias de las instrucciones); `secrets` sobre el informe de gitleaks; `templates/hooks/pre-commit` sobre los cambios preparados (§8) | L1 |
 | `G-TRACE`, `G-CLONE` 5a (M1, M2, R1–11) | `check` → `trace`; `catalog` | L2 |
@@ -75,18 +75,18 @@ Con esto, instrumentum cubre todas las compuertas del Apéndice A para proyectos
 
 ---
 
-## Inicio rápido: adoptar `v1.2.0` en cualquier proyecto
+## Inicio rápido: adoptar `v1.3.0` en cualquier proyecto
 
 ### Recomendado: adoptar con instrumentum
-Estos comandos dan al proyecto el artefacto fijado, la copia de la especificación y todas las plantillas; después sigue la [guía de adopción](https://github.com/diazluis2007/instrumentum-mechanicum/blob/v0.5.0/templates/README.es.md) (completa la línea 1 de `AGENTS.md` y de `BASE-CONFORMANCE.md`, escribe `instrumentum.json`, requisitos, pruebas y `evals/`) y ejecuta una vez `scripts/verify --prepare` y luego `scripts/verify`. Un proyecto adoptante completo: [`evals/examples/minimal-l2`](https://github.com/diazluis2007/instrumentum-mechanicum/tree/v0.5.0/evals/examples/minimal-l2).
+Estos comandos dan al proyecto el artefacto fijado, la copia de la especificación y todas las plantillas; después sigue la [guía de adopción](https://github.com/diazluis2007/instrumentum-mechanicum/blob/v0.6.0/templates/README.es.md) (completa la línea 1 de `AGENTS.md` y de `BASE-CONFORMANCE.md`, escribe `instrumentum.json`, requisitos, pruebas y `evals/`) y ejecuta una vez `scripts/verify --prepare` y luego `scripts/verify`. Un proyecto adoptante completo: [`evals/examples/minimal-l2`](https://github.com/diazluis2007/instrumentum-mechanicum/tree/v0.6.0/evals/examples/minimal-l2).
 
 ```bash
 git init -b main                                  # si aún no es un repositorio git (la compuerta de oráculos compara con main)
 mkdir -p tools scripts docs/base-spec
-I=https://raw.githubusercontent.com/diazluis2007/instrumentum-mechanicum/v0.5.0
+I=https://raw.githubusercontent.com/diazluis2007/instrumentum-mechanicum/v0.6.0
 curl -fsSL "$I/instrumentum.pyz" -o tools/instrumentum.pyz
-sha256sum tools/instrumentum.pyz | cut -c1-12     # debe imprimir 88922ec0662a (v0.5.0 en su releases-manifest.json)
-curl -fsSL https://raw.githubusercontent.com/diazluis2007/lex-mechanicum/v1.2.0/BASE-TECHNICAL-SPECIFICATION.md -o docs/base-spec/BASE-TECHNICAL-SPECIFICATION.md
+sha256sum tools/instrumentum.pyz | cut -c1-12     # debe imprimir ab9ace28cab7 (v0.6.0 en su releases-manifest.json)
+curl -fsSL https://raw.githubusercontent.com/diazluis2007/lex-mechanicum/v1.3.0/BASE-TECHNICAL-SPECIFICATION.md -o docs/base-spec/BASE-TECHNICAL-SPECIFICATION.md
 curl -fsSL "$I/templates/AGENTS.md" -o AGENTS.md
 curl -fsSL "$I/templates/BASE-CONFORMANCE.md" -o BASE-CONFORMANCE.md
 curl -fsSL "$I/templates/instrumentum.json" -o instrumentum.json
@@ -101,20 +101,20 @@ Copia las dos plantillas a la raíz de tu proyecto (opcionalmente puedes vendori
 
 ```bash
 mkdir -p docs/base-spec
-curl -fsSL https://raw.githubusercontent.com/diazluis2007/lex-mechanicum/v1.2.0/BASE-TECHNICAL-SPECIFICATION.md -o docs/base-spec/BASE-TECHNICAL-SPECIFICATION.md
-curl -fsSL https://raw.githubusercontent.com/diazluis2007/lex-mechanicum/v1.2.0/templates/AGENTS.template.md -o AGENTS.md
-curl -fsSL https://raw.githubusercontent.com/diazluis2007/lex-mechanicum/v1.2.0/templates/BASE-CONFORMANCE.template.md -o BASE-CONFORMANCE.md
+curl -fsSL https://raw.githubusercontent.com/diazluis2007/lex-mechanicum/v1.3.0/BASE-TECHNICAL-SPECIFICATION.md -o docs/base-spec/BASE-TECHNICAL-SPECIFICATION.md
+curl -fsSL https://raw.githubusercontent.com/diazluis2007/lex-mechanicum/v1.3.0/templates/AGENTS.template.md -o AGENTS.md
+curl -fsSL https://raw.githubusercontent.com/diazluis2007/lex-mechanicum/v1.3.0/templates/BASE-CONFORMANCE.template.md -o BASE-CONFORMANCE.md
 ```
 
 ### 2. Calcula y fija el `SHA256` criptográfico de 12 caracteres
 ```bash
 SPEC_HASH=$(sha256sum docs/base-spec/BASE-TECHNICAL-SPECIFICATION.md | cut -c1-12)
-echo "SHA256 fijado de v1.2.0: ${SPEC_HASH}"
+echo "SHA256 fijado de v1.3.0: ${SPEC_HASH}"
 ```
 
 Pon la misma línea 1 en tu `AGENTS.md` y en tu `BASE-CONFORMANCE.md`:
 ```text
-Mandatory-Base: v1.2.0 | Repo: https://github.com/diazluis2007/lex-mechanicum.git | Profile: Service / API | Modules: S, O, A | Level: L1 | SHA256: <12_HEX>
+Mandatory-Base: v1.3.0 | Repo: https://github.com/diazluis2007/lex-mechanicum.git | Profile: Service / API | Modules: S, O, A | Level: L1 | SHA256: <12_HEX>
 ```
 
 Empieza en `L1` salvo que ya funcionen las compuertas de un nivel superior; sube el nivel a medida que cada compuerta queda activa (§0.8).
@@ -122,7 +122,7 @@ Empieza en `L1` salvo que ya funcionen las compuertas de un nivel superior; sube
 ### 3. Cómo tu agente de IA sigue dinámicamente las futuras versiones
 Tu agente no se limita a leer un archivo local estático para siempre:
 1. Durante las sesiones de mantenimiento (o con el comando aparte y con red `spec-sync --check`, que con instrumentum es `python3 tools/instrumentum.pyz spec-sync --check`; `./scripts/verify` funciona siempre sin red), el agente consulta el `releases-manifest.json` del `Repo` y los tags de Git (`git ls-remote --tags`). Solo cuentan como versiones los tags que el manifiesto lista con un `sha256_12` coincidente.
-2. Cuando se publica `v1.3.0` o `v1.2.1`, el agente **razona antes de actuar** con el **Protocolo de actualización de 4 compuertas (§16.2)**:
+2. Cuando se publica `v1.4.0` o `v1.3.1`, el agente **razona antes de actuar** con el **Protocolo de actualización de 4 compuertas (§16.2)**:
    - Comprueba si la actualización aplica a tu `Profile` y `Modules` activos.
    - Evalúa si la nueva regla aporta valor neto de ingeniería a tu código.
    - Prueba la actualización en un contenedor/rama efímera (`chore/spec-upgrade-vX.Y.Z`) para demostrar **cero regresiones** en tu código y en `evals/`.
@@ -136,8 +136,8 @@ Cada versión de este repositorio actualiza `BASE-TECHNICAL-SPECIFICATION.md`, `
 
 ```bash
 HASH=$(git show HEAD:BASE-TECHNICAL-SPECIFICATION.md | sha256sum | cut -c1-12)
-git tag -a v1.2.0 -m "v1.2.0 sha256:${HASH}"
-git push origin main v1.2.0
+git tag -a v1.3.0 -m "v1.3.0 sha256:${HASH}"
+git push origin main v1.3.0
 ```
 
 ## Licencia

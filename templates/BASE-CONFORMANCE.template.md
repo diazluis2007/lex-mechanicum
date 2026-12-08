@@ -1,10 +1,10 @@
-Mandatory-Base: v1.2.0 | Repo: https://github.com/diazluis2007/lex-mechanicum.git | Profile: <Service / API | Library / SDK / CLI | AI / Agentic System | ...> | Modules: <S, I, A, O, D, T> | Level: <L1 | L2 | L3> | SHA256: <12_HEX_DIGEST>
+Mandatory-Base: v1.3.0 | Repo: https://github.com/diazluis2007/lex-mechanicum.git | Profile: <Service / API | Library / SDK / CLI | AI / Agentic System | ...> | Modules: <S, I, A, O, D, T> | Level: <L1 | L2 | L3> | SHA256: <12_HEX_DIGEST>
 
 # Project Conformance & Governance Manifest (`BASE-CONFORMANCE.md`)
 
 > Binds `BASE-TECHNICAL-SPECIFICATION.md` (§16) to concrete deterministic commands, vocabularies, budgets, shrinking debt ratchets, and dynamic upstream upgrade decisions for this repository. Line 1 is the same `Mandatory-Base` line as `AGENTS.md` (Rule 22, §16.2 Gate 4). The `<e.g., …>` placeholders show the reference toolset, [`instrumentum-mechanicum`](https://github.com/diazluis2007/instrumentum-mechanicum) (whose own templates are ready to copy); any tool that enforces the same gates is valid.
 
-- **Enforced Spec Version:** `v1.2.0` (`SHA256: <12_HEX>`)
+- **Enforced Spec Version:** `v1.3.0` (`SHA256: <12_HEX>`)
 - **Upstream Spec Repo:** `https://github.com/diazluis2007/lex-mechanicum.git`
 - **Profile & Active Modules:** `<Profile>` · Modules: `<S, I, A, O, D, T>`
 - **Declared Maturity Level (§0.8):** `<L1 | L2 | L3>` (only ratchets upward; lowering requires an ADR)
@@ -29,7 +29,7 @@ Mandatory-Base: v1.2.0 | Repo: https://github.com/diazluis2007/lex-mechanicum.gi
   Derived view: `<git-ignored path, e.g., .cache/graph.jsonl>` · Derived `rel`: `implements`, `calls`, `verifies`.
 - **Test Sobriety Ceilings (§7):**
   Max `5` test cases per requirement per layer (fallback: `5` per file for tests without `req:` marker) · Max Cyclomatic Complexity `CCN <= 3` per test · Max `8` rows per parameterized equivalence table · Unit timeout `<= 500ms` · Integration timeout `<= 5s`.
-- **Redundant-Case Guard (§7.1):** structural similarity `0.85` (from L2) · footprint `<executed lines | observed units>` (from L3) · Mutation tool for pruning (§10.2, optional): `<none | name@version per language>`
+- **Redundant-Case Guard (§7.1):** structural similarity `0.85` (from L2) · footprint: executed lines (from L3) · Bounded mutation dominance (§10.2): `<N>` mutants and `<S>` s per disputed pair; whole-codebase mutation only on the owner's request
 - **File Categories (`M13`):** every tracked file matches one: sources `<globs>` · tests `<globs>` · docs `<globs>` · templates `<globs>` · data `<globs>` · tooling `<globs>` · exceptions `<path — Verifier reason | none>`
 - **Instruction Sections (Rule 25):** `<all sections of AGENTS.md | list of headings>`
 - **Brevity Ceilings (§7.7, `G-LINT`):** comment line `100` chars · comment block `3` lines · docstring `200` chars · commit subject `72` chars · commit body `400` chars · PR description `1500` chars · agent final report `800` chars · Raised ceilings: `<none | channel=N — Verifier justification>`
@@ -102,4 +102,4 @@ Mandatory-Base: v1.2.0 | Repo: https://github.com/diazluis2007/lex-mechanicum.gi
 
 | Upstream Tag | Evaluated Date | Decision (`ADOPTED` \| `DEFERRED` \| `SKIPPED`) | 4-Gate Value & Non-Regression Reasoning |
 |---|---|---|---|
-| `v1.2.0` | `<YYYY-MM-DD>` | `ADOPTED` | Initial baseline adoption at level `<Ln>`; gates of that level configured. |
+| `v1.3.0` | `<YYYY-MM-DD>` | `ADOPTED` | Initial baseline adoption at level `<Ln>`; gates of that level configured. |

@@ -1,4 +1,4 @@
-Mandatory-Base: v1.2.0 | Repo: https://github.com/diazluis2007/lex-mechanicum.git | Profile: <Service / API | Library / SDK / CLI | AI / Agentic System | ...> | Modules: <S, I, A, O, D, T> | Level: <L1 | L2 | L3> | SHA256: <12_HEX_DIGEST>
+Mandatory-Base: v1.3.0 | Repo: https://github.com/diazluis2007/lex-mechanicum.git | Profile: <Service / API | Library / SDK / CLI | AI / Agentic System | ...> | Modules: <S, I, A, O, D, T> | Level: <L1 | L2 | L3> | SHA256: <12_HEX_DIGEST>
 
 # Operational Engineering Instructions for AI Agents (`AGENTS.md`)
 
@@ -33,7 +33,7 @@ Never load the entire specification file at once unless migrating versions:
 3. **Protected Oracles & Anti-Bloat Test Sobriety (`M6`, `§7`, Rule 21):** `gate: G-TEST, G-EVAL`
    - **Hands off the Oracles:** Implementation tasks are **strictly forbidden** from modifying `[req:ID]` definitions, `evals/` golden suites, or pre-existing test assertions to force a green build. Escalate spec bugs to the human/verifier.
    - **Strict Test Budget:** Max **5 test cases per requirement per layer** (counted across all files via `req:` markers; 5 per file for unmarked tests), **Cyclomatic Complexity `CCN ≤ 3` per test** (never stuff loops or hundreds of unrelated checks into one test), and **`≤ 500ms`** per unit test. Use Equivalence Partitioning and Property-Based Testing (PBT) instead of repetitive field/permutation tests.
-   - **No Redundant Cases:** two cases of one requirement and layer never verify the same thing; cases differing only in literals become one parameterized table (`§7.1`).
+   - **No Redundant Cases:** two cases of one requirement and layer never verify the same thing; cases differing only in literals become one parameterized table (`§7.1`). To decide which case of a pair goes, run bounded mutation on that pair only; never mutate the whole codebase unless the owner asks (`§10.2`).
 4. **Anti-Slop Lint, Brevity & Ordered Back-Pressure (`§7.6`, `§7.7`, `A8`):** `gate: G-LINT`
    - Never silence the anti-slop lint rule set bound in `BASE-CONFORMANCE.md`; fix the finding or escalate for a Verifier-justified exception.
    - Keep comments, docstrings, commit messages, PR descriptions, and your final report within the brevity ceilings of `BASE-CONFORMANCE.md`; move longer detail to an ADR or `docs/audits/` report and link it.

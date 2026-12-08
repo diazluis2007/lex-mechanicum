@@ -1,6 +1,6 @@
 # General Purpose Evaluation Plan — Auditing Real-World System Fulfillment
 
-> **Version 1.2.0 · Public Release · 2026-12-08.** Technology-agnostic audit protocol for verifying whether an existing codebase, AI system, data pipeline, or agent workflow actually fulfills its intended purpose—without leaving clutter behind. Subordinate to `BASE-TECHNICAL-SPECIFICATION.md` (`v1.2.0`), every audit runs strictly as a **zero-remnant one-off task** (`M13`, `§10.3`): triggered for a concrete reason, executed in disposable containers, producing a single immutable dated report, and purging 100% of temporary scripts upon closure.
+> **Version 1.3.0 · Public Release · 2026-12-08.** Technology-agnostic audit protocol for verifying whether an existing codebase, AI system, data pipeline, or agent workflow actually fulfills its intended purpose—without leaving clutter behind. Subordinate to `BASE-TECHNICAL-SPECIFICATION.md` (`v1.3.0`), every audit runs strictly as a **zero-remnant one-off task** (`M13`, `§10.3`): triggered for a concrete reason, executed in disposable containers, producing a single immutable dated report, and purging 100% of temporary scripts upon closure.
 
 ---
 
@@ -43,7 +43,7 @@
 
 ```markdown
 # Purpose Audit Report: <Project Name>
-- **Date:** YYYY-MM-DD · **Baseline Commit:** `<40-char-SHA>` (`<branch>`) · **Spec Version:** `v1.2.0` · **Audited Level:** `<L1 | L2 | L3 | none>`
+- **Date:** YYYY-MM-DD · **Baseline Commit:** `<40-char-SHA>` (`<branch>`) · **Spec Version:** `v1.3.0` · **Audited Level:** `<L1 | L2 | L3 | none>`
 - **Stated System Purpose:** <1 concise sentence>
 - **Execution Environment:** <rootless container image + CPU/RAM>
 
