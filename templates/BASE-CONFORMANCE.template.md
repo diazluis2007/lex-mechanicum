@@ -1,10 +1,10 @@
-Mandatory-Base: v1.1.0 | Repo: https://github.com/diazluis2007/lex-mechanicum.git | Profile: <Service / API | Library / SDK / CLI | AI / Agentic System | ...> | Modules: <S, I, A, O, D, T> | Level: <L1 | L2 | L3> | SHA256: <12_HEX_DIGEST>
+Mandatory-Base: v1.2.0 | Repo: https://github.com/diazluis2007/lex-mechanicum.git | Profile: <Service / API | Library / SDK / CLI | AI / Agentic System | ...> | Modules: <S, I, A, O, D, T> | Level: <L1 | L2 | L3> | SHA256: <12_HEX_DIGEST>
 
 # Project Conformance & Governance Manifest (`BASE-CONFORMANCE.md`)
 
 > Binds `BASE-TECHNICAL-SPECIFICATION.md` (§16) to concrete deterministic commands, vocabularies, budgets, shrinking debt ratchets, and dynamic upstream upgrade decisions for this repository. Line 1 is the same `Mandatory-Base` line as `AGENTS.md` (Rule 22, §16.2 Gate 4). The `<e.g., …>` placeholders show the reference toolset, [`instrumentum-mechanicum`](https://github.com/diazluis2007/instrumentum-mechanicum) (whose own templates are ready to copy); any tool that enforces the same gates is valid.
 
-- **Enforced Spec Version:** `v1.1.0` (`SHA256: <12_HEX>`)
+- **Enforced Spec Version:** `v1.2.0` (`SHA256: <12_HEX>`)
 - **Upstream Spec Repo:** `https://github.com/diazluis2007/lex-mechanicum.git`
 - **Profile & Active Modules:** `<Profile>` · Modules: `<S, I, A, O, D, T>`
 - **Declared Maturity Level (§0.8):** `<L1 | L2 | L3>` (only ratchets upward; lowering requires an ADR)
@@ -29,6 +29,10 @@ Mandatory-Base: v1.1.0 | Repo: https://github.com/diazluis2007/lex-mechanicum.gi
   Derived view: `<git-ignored path, e.g., .cache/graph.jsonl>` · Derived `rel`: `implements`, `calls`, `verifies`.
 - **Test Sobriety Ceilings (§7):**
   Max `5` test cases per requirement per layer (fallback: `5` per file for tests without `req:` marker) · Max Cyclomatic Complexity `CCN <= 3` per test · Max `8` rows per parameterized equivalence table · Unit timeout `<= 500ms` · Integration timeout `<= 5s`.
+- **Redundant-Case Guard (§7.1):** structural similarity `0.85` (from L2) · footprint `<executed lines | observed units>` (from L3) · Mutation tool for pruning (§10.2, optional): `<none | name@version per language>`
+- **File Categories (`M13`):** every tracked file matches one: sources `<globs>` · tests `<globs>` · docs `<globs>` · templates `<globs>` · data `<globs>` · tooling `<globs>` · exceptions `<path — Verifier reason | none>`
+- **Instruction Sections (Rule 25):** `<all sections of AGENTS.md | list of headings>`
+- **Brevity Ceilings (§7.7, `G-LINT`):** comment line `100` chars · comment block `3` lines · docstring `200` chars · commit subject `72` chars · commit body `400` chars · PR description `1500` chars · agent final report `800` chars · Raised ceilings: `<none | channel=N — Verifier justification>`
 - **Anti-Slop Lint Rule Set (§7.6, `G-LINT`):**
   `<name@version per language; e.g., for TS/JS evaluate dmmulroy/anti-slop (Oxlint), Factory-AI/eslint-plugin, or antfu/eslint-plugin-slop>` · Disabled rules: `<none | rule — Verifier justification>`
 - **Back-Pressure Round Budget (`A8`):** `<default: 3 rounds of verify + agent review before human handover>`
@@ -43,12 +47,13 @@ Mandatory-Base: v1.1.0 | Repo: https://github.com/diazluis2007/lex-mechanicum.gi
 | Gate | Rules Covered | From Level | Concrete Script / Tool in This Repo | Status |
 |---|---|---|---|---|
 | **G-SPEC** | `§0, §16, R22` | L1 | `<e.g., python3 tools/instrumentum.pyz check (summary spec)>` | Pending / Active |
-| **G-TEST** | `M5, M6, §7` | L1 | `<e.g., python3 tools/instrumentum.pyz check (testing, oracles) + run-tests>` | Pending / Active |
-| **G-LINT** | `M3, §7.6` | L1 | `<e.g., pinned ruff/shellcheck output piped to python3 tools/instrumentum.pyz lint; oxlint -c .oxlintrc.json for TS/JS>` | Pending / Active |
-| **G-HYGIENE** | `M8, M11, M13, §10, O6` | L1 | `<e.g., python3 tools/instrumentum.pyz check (hygiene) + gitleaks report piped to instrumentum secrets>` | Pending / Active |
+| **G-TEST** | `M5, M6, §7, §10.2` | L1 / L2 (structural redundancy) / L3 (footprint) | `<e.g., python3 tools/instrumentum.pyz check (testing, oracles) + run-tests>` | Pending / Active |
+| **G-LINT** | `M3, §7.6, §7.7` | L1 | `<e.g., pinned ruff/shellcheck output piped to python3 tools/instrumentum.pyz lint; oxlint -c .oxlintrc.json for TS/JS; brevity by instrumentum check and brevity>` | Pending / Active |
+| **G-HYGIENE** | `M8, M11, M12, M13, §10, O6` | L1 | `<e.g., python3 tools/instrumentum.pyz check (hygiene) + gitleaks report piped to instrumentum secrets>` | Pending / Active |
 | **G-TRACE** | `M1, M2, R1–4, R6–11` | L2 | `<e.g., python3 tools/instrumentum.pyz check (trace) + catalog>` | Pending / Active |
 | **G-GRAPH** | `M9, M13, R16–20` | L2 | `<e.g., python3 tools/instrumentum.pyz graph check>` | Pending / Active |
 | **G-EVAL** | `Phase 8, I5, R21` | L2 | `<e.g., python3 tools/instrumentum.pyz evals>` | Pending / Active |
+| **G-PROCESS** | `M1, M6, R25–26` | L2 | `<e.g., python3 tools/instrumentum.pyz check (process)>` | Pending / Active |
 | **G-CLONE** | `M2, R5a–5c` | L2 (5a) / L3 (5b–5c) | `<e.g., python3 tools/instrumentum.pyz check (trace: 5a); 5b–5c with your own tool until instrumentum L3>` | Pending / Active |
 | **G-FLOW** | `M5, M13, R12–15` | L2 (static) / L3 (runtime) | `<e.g., python3 tools/instrumentum.pyz check (flows: static); runtime with your own tool until instrumentum L3>` | Pending / Active |
 
@@ -86,6 +91,8 @@ Mandatory-Base: v1.1.0 | Repo: https://github.com/diazluis2007/lex-mechanicum.gi
 - **Framework/Dynamic Entrypoints Exempt from Static Caller (Rule 13):** `0` entries
 - **Verifier-Approved Test Ceiling Exceptions (§7):** `0` entries
 - **Pre-Existing Anti-Slop Lint Findings (§7.6):** `0` entries
+- **Pre-Existing Brevity Findings (§7.7):** `0` entries
+- **Verifier-Allowed Redundant Test Pairs (§7.1):** `0` entries
 
 ---
 
@@ -95,4 +102,4 @@ Mandatory-Base: v1.1.0 | Repo: https://github.com/diazluis2007/lex-mechanicum.gi
 
 | Upstream Tag | Evaluated Date | Decision (`ADOPTED` \| `DEFERRED` \| `SKIPPED`) | 4-Gate Value & Non-Regression Reasoning |
 |---|---|---|---|
-| `v1.1.0` | `<YYYY-MM-DD>` | `ADOPTED` | Initial baseline adoption at level `<Ln>`; gates of that level configured. |
+| `v1.2.0` | `<YYYY-MM-DD>` | `ADOPTED` | Initial baseline adoption at level `<Ln>`; gates of that level configured. |
