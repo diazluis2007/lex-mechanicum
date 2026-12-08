@@ -1,8 +1,25 @@
 {
   "schema_version": "1.0",
   "specification": "Base Technical Specification for AI-Agent Engineering",
-  "latest_version": "1.1.0",
+  "latest_version": "1.2.0",
   "releases": [
+    {
+      "version": "1.2.0",
+      "tag": "v1.2.0",
+      "released_at": "2026-12-08",
+      "breaking": false,
+      "sha256_12": "7fcdadc64e24",
+      "affected_modules": ["CORE"],
+      "summary": "Process and brevity release: redundant-case guard in G-TEST (structural from L2, executed-line footprint from L3; pruning by mutation dominance where a mutation tool is bound, otherwise by the Verifier); brevity budget per channel in G-LINT (comments, docstrings, commits, PRs, agent reports); resolvable instruction references (M12) and zero loose files outside declared categories (M13) in G-HYGIENE; new G-PROCESS gate at L2 with instruction-to-gate binding (Rule 25) and red-before-green commit order (Rule 26).",
+      "value_proposition": [
+        "Makes skipped process visible: every agent instruction names the gate that checks it or is declared review-only",
+        "Proves the criterion came before the code from the branch history",
+        "Leaves no loose code outside the gated paths and no instruction citing what no longer exists",
+        "Keeps comments, commits, PRs and agent reports short enough to review",
+        "Flags redundant test cases by structure and by executed lines"
+      ],
+      "migration_notes": "Add a `gate:` binding (or `gate: review-only`) to every instruction of AGENTS.md; declare file categories, brevity ceilings, instruction sections and the allowed redundant tests in BASE-CONFORMANCE.md; ratchet pre-existing brevity, loose-file and redundant-test findings into the Rule 11 debt list. With instrumentum: v0.5.0 or later."
+    },
     {
       "version": "1.1.0",
       "tag": "v1.1.0",

@@ -1,4 +1,4 @@
-# Base Technical Specification (`v1.1.0`)
+# Base Technical Specification (`v1.2.0`)
 
 🌐 **English** · [Español](./README.es.md)
 
@@ -18,7 +18,7 @@ Left to default prompting, AI coding agents optimize for immediate local complet
 4. **Architectural Blindness:** Agents edit shared contracts without knowing transitive callers, creating convoluted flows and silent regressions.
 5. **Runaway Test Bloat & Oracle Tampering:** Agents generate thousands of slow permutation tests (one per struct field or array item), stuff hundreds of assertions into giant loops, or edit failing tests to force a green badge.
 
-### How `v1.1.0` Solves Them Using Proven Industry Standards
+### How `v1.2.0` Solves Them Using Proven Industry Standards
 
 - **Adoptable in Levels (§0.8):** Start at `L1` (spec hash, test budgets, protected oracles, secrets, zero clutter) with one small script, then ratchet up to `L2` (traceability, project graph, golden evals) and `L3` (AST/behavioral clones, runtime span audit). Every verdict states its level: `VERIFIED (L1)`.
 
@@ -28,6 +28,7 @@ Left to default prompting, AI coding agents optimize for immediate local complet
 - **Protected Oracles & Executable Golden Evals (`M6`, Rule 21):** Strict `Producer ≠ Verifier` separation—implementation slices are blocked by Git diff guards from editing requirements, existing tests, or the Phase-8 `evals/` golden dataset.
 - **Mathematically Sober Test Budgets (§7):** Enforces **Equivalence Partitioning & Property-Based Testing (PBT)** under a hard cap of **`≤ 5` test cases per requirement per test layer** (counted across files, so splitting files buys nothing), **Cyclomatic Complexity `CCN ≤ 3`**, and **`≤ 500ms`** unit execution budgets.
 - **Zero-Token Impact Radar (Rules 16–20):** A two-layer **Project Interdependency Graph**: only non-derivable edges (contracts, external dependencies, events) are committed as canonical `.jsonl` with `merge=union`; calls, implementations, and verifications are derived from source on demand. Queried via CLI (`incoming`/`outgoing` blast radius) before touching code; dependency cycles are forbidden between modules.
+- **Process Evidence, Brevity & Redundant Tests (§4.6, §7.1, §7.7):** every `AGENTS.md` instruction names the gate that checks it or is declared review-only, and the test citing a requirement is committed before the code (Rules 25–26); every tracked file belongs to a declared category and every cited path or ID exists (`M12`, `M13`); comments, commits, PRs and agent reports have length ceilings; test cases with the same structure (L2) or the same executed lines (L3) are flagged as redundant.
 - **Dynamic Remote Spec Tracking & Value Reasoning (§0.4, §16.2):** Agents dynamically query this repository for new releases and run a **4-Gate Non-Regression & Value Reasoning Protocol** in a sandbox before proposing upgrades.
 
 ---
@@ -36,8 +37,8 @@ Left to default prompting, AI coding agents optimize for immediate local complet
 
 | File | Description |
 |---|---|
-| [`BASE-TECHNICAL-SPECIFICATION.md`](./BASE-TECHNICAL-SPECIFICATION.md) | **Normative Core (`v1.1.0`):** Maturity Levels (`L1–L3`), Commandments `M1–M16`, Change Tiers (`Class P/C/A`), Modules (`S, I, A, O, D, T`), Rules `1–24`, V-Lifecycle, Test Budgets, and Dynamic Sync Protocol. |
-| [`PURPOSE-EVALUATION-PLAN.md`](./PURPOSE-EVALUATION-PLAN.md) | **Zero-Clutter Audit Standard (`v1.1.0`):** Rules `PE1–PE12` to evaluate whether any project fulfills its real purpose and clean up temporary audit scaffolding afterward. |
+| [`BASE-TECHNICAL-SPECIFICATION.md`](./BASE-TECHNICAL-SPECIFICATION.md) | **Normative Core (`v1.2.0`):** Maturity Levels (`L1–L3`), Commandments `M1–M16`, Change Tiers (`Class P/C/A`), Modules (`S, I, A, O, D, T`), Rules `1–26`, V-Lifecycle, Test Budgets, and Dynamic Sync Protocol. |
+| [`PURPOSE-EVALUATION-PLAN.md`](./PURPOSE-EVALUATION-PLAN.md) | **Zero-Clutter Audit Standard (`v1.2.0`):** Rules `PE1–PE12` to evaluate whether any project fulfills its real purpose and clean up temporary audit scaffolding afterward. |
 | [`releases-manifest.json`](./releases-manifest.json) | Machine-readable release feed consumed dynamically by AI agents (`Rule 23`) to inspect version hashes, impacted modules, and upgrade value without cloning full history. |
 | [`templates/AGENTS.template.md`](./templates/AGENTS.template.md) | Drop-in root instruction file (`AGENTS.md`) configuring selective context loading, hard guardrails, and autonomous remote spec evaluation. |
 | [`templates/BASE-CONFORMANCE.template.md`](./templates/BASE-CONFORMANCE.template.md) | Per-project conformance manifest (§16) binding stack commands, closed vocabularies, shrinking debt ratchets, and the Upstream Spec Evaluation Log. |
@@ -57,13 +58,14 @@ This repository is the standard; [`instrumentum-mechanicum`](https://github.com/
 | Appendix A gate | instrumentum | Level |
 |---|---|---|
 | `G-SPEC` (§0, §16, R22) | `check` → `spec`; `spec-sync --check` with network (R23) | L1 |
-| `G-TEST` (M5, M6, §7) | `check` → `testing` (budgets per layer), `oracles`; `run-tests` (built-in runner or JUnit XML, skips with their blast radius) | L1 |
-| `G-LINT` (M3, §7.6) | `lint` over pinned ruff and shellcheck output | L1 |
-| `G-HYGIENE` (M8, M11, M13, §10, O6) | `check` → `hygiene`; `secrets` over the gitleaks report; `templates/hooks/pre-commit` on staged changes (§8) | L1 |
+| `G-TEST` (M5, M6, §7) | `check` → `testing` (budgets per layer; redundant cases by structure from L2), `oracles`; `runtime` (redundant cases by executed lines, L3); `run-tests` (built-in runner or JUnit XML, skips with their blast radius) | L1 |
+| `G-LINT` (M3, §7.6, §7.7) | `lint` over pinned ruff and shellcheck output; `check` → `brevity`; `brevity --channel pr\|report` for PRs and agent reports | L1 |
+| `G-HYGIENE` (M8, M11, M12, M13, §10, O6) | `check` → `hygiene` (loose files, instruction references); `secrets` over the gitleaks report; `templates/hooks/pre-commit` on staged changes (§8) | L1 |
 | `G-TRACE`, `G-CLONE` 5a (M1, M2, R1–11) | `check` → `trace`; `catalog` | L2 |
 | `G-FLOW` static (M5, M13, R12–15) | `check` → `flows` | L2 |
 | `G-GRAPH` (M9, M13, R16–20) | `graph check`, `graph neighbors` | L2 |
 | `G-EVAL` (Phase 8, R21) | `evals` | L2 |
+| `G-PROCESS` (M1, M6, R25–26) | `check` → `process` | L2 |
 | `G-CLONE` 5b–5c (M2, R5) | `clones`: structural clones (Python, shell) and behavioural clones of pure annotated Python functions | L3 |
 | `G-FLOW` runtime (M5, M13, R13–15) | `trace` (calls per test case during a second test run) and `runtime`: observed callers, boundary-only mocks, span audit (Python) | L3 |
 
@@ -71,18 +73,18 @@ With these, instrumentum covers every gate of Appendix A for Python projects, up
 
 ---
 
-## Quick Start: Adopting `v1.1.0` in Any Project
+## Quick Start: Adopting `v1.2.0` in Any Project
 
 ### Recommended: adopt with instrumentum
-These commands give a project the pinned artifact, the specification copy and every template; then follow the [adoption guide](https://github.com/diazluis2007/instrumentum-mechanicum/blob/v0.4.0/templates/README.md) (fill line 1 of `AGENTS.md` and `BASE-CONFORMANCE.md`, write `instrumentum.json`, requirements, tests and `evals/`) and run `scripts/verify --prepare` once, then `scripts/verify`. A complete adopting project: [`evals/examples/minimal-l2`](https://github.com/diazluis2007/instrumentum-mechanicum/tree/v0.4.0/evals/examples/minimal-l2).
+These commands give a project the pinned artifact, the specification copy and every template; then follow the [adoption guide](https://github.com/diazluis2007/instrumentum-mechanicum/blob/v0.5.0/templates/README.md) (fill line 1 of `AGENTS.md` and `BASE-CONFORMANCE.md`, write `instrumentum.json`, requirements, tests and `evals/`) and run `scripts/verify --prepare` once, then `scripts/verify`. A complete adopting project: [`evals/examples/minimal-l2`](https://github.com/diazluis2007/instrumentum-mechanicum/tree/v0.5.0/evals/examples/minimal-l2).
 
 ```bash
 git init -b main                                  # if it is not a git repository yet (the oracle gate compares with main)
 mkdir -p tools scripts docs/base-spec
-I=https://raw.githubusercontent.com/diazluis2007/instrumentum-mechanicum/v0.4.0
+I=https://raw.githubusercontent.com/diazluis2007/instrumentum-mechanicum/v0.5.0
 curl -fsSL "$I/instrumentum.pyz" -o tools/instrumentum.pyz
-sha256sum tools/instrumentum.pyz | cut -c1-12     # must print 7af3529caa37 (v0.4.0 in its releases-manifest.json)
-curl -fsSL https://raw.githubusercontent.com/diazluis2007/lex-mechanicum/v1.1.0/BASE-TECHNICAL-SPECIFICATION.md -o docs/base-spec/BASE-TECHNICAL-SPECIFICATION.md
+sha256sum tools/instrumentum.pyz | cut -c1-12     # must print 88922ec0662a (v0.5.0 in its releases-manifest.json)
+curl -fsSL https://raw.githubusercontent.com/diazluis2007/lex-mechanicum/v1.2.0/BASE-TECHNICAL-SPECIFICATION.md -o docs/base-spec/BASE-TECHNICAL-SPECIFICATION.md
 curl -fsSL "$I/templates/AGENTS.md" -o AGENTS.md
 curl -fsSL "$I/templates/BASE-CONFORMANCE.md" -o BASE-CONFORMANCE.md
 curl -fsSL "$I/templates/instrumentum.json" -o instrumentum.json
@@ -97,20 +99,20 @@ Copy the two templates into the root of your project (you can optionally vendor 
 
 ```bash
 mkdir -p docs/base-spec
-curl -fsSL https://raw.githubusercontent.com/diazluis2007/lex-mechanicum/v1.1.0/BASE-TECHNICAL-SPECIFICATION.md -o docs/base-spec/BASE-TECHNICAL-SPECIFICATION.md
-curl -fsSL https://raw.githubusercontent.com/diazluis2007/lex-mechanicum/v1.1.0/templates/AGENTS.template.md -o AGENTS.md
-curl -fsSL https://raw.githubusercontent.com/diazluis2007/lex-mechanicum/v1.1.0/templates/BASE-CONFORMANCE.template.md -o BASE-CONFORMANCE.md
+curl -fsSL https://raw.githubusercontent.com/diazluis2007/lex-mechanicum/v1.2.0/BASE-TECHNICAL-SPECIFICATION.md -o docs/base-spec/BASE-TECHNICAL-SPECIFICATION.md
+curl -fsSL https://raw.githubusercontent.com/diazluis2007/lex-mechanicum/v1.2.0/templates/AGENTS.template.md -o AGENTS.md
+curl -fsSL https://raw.githubusercontent.com/diazluis2007/lex-mechanicum/v1.2.0/templates/BASE-CONFORMANCE.template.md -o BASE-CONFORMANCE.md
 ```
 
 ### 2. Compute & pin the 12-char cryptographic `SHA256`
 ```bash
 SPEC_HASH=$(sha256sum docs/base-spec/BASE-TECHNICAL-SPECIFICATION.md | cut -c1-12)
-echo "Pinned v1.1.0 SHA256: ${SPEC_HASH}"
+echo "Pinned v1.2.0 SHA256: ${SPEC_HASH}"
 ```
 
 Set line 1 of your `AGENTS.md` and of your `BASE-CONFORMANCE.md` to the same line:
 ```text
-Mandatory-Base: v1.1.0 | Repo: https://github.com/diazluis2007/lex-mechanicum.git | Profile: Service / API | Modules: S, O, A | Level: L1 | SHA256: <12_HEX>
+Mandatory-Base: v1.2.0 | Repo: https://github.com/diazluis2007/lex-mechanicum.git | Profile: Service / API | Modules: S, O, A | Level: L1 | SHA256: <12_HEX>
 ```
 
 Start at `L1` unless your gates for a higher level already run; raise the level as each gate becomes active (§0.8).
@@ -118,7 +120,7 @@ Start at `L1` unless your gates for a higher level already run; raise the level 
 ### 3. How Your AI Agent Dynamically Tracks Future Spec Releases
 Your agent doesn't just read a static local file forever:
 1. During maintenance sessions (or via the separate networked `spec-sync --check` command—`python3 tools/instrumentum.pyz spec-sync --check` with instrumentum; `./scripts/verify` itself stays offline), the agent queries `Repo`'s `releases-manifest.json` and Git tags (`git ls-remote --tags`). Only tags listed in the manifest with a matching `sha256_12` count as releases.
-2. When `v1.2.0` or `v1.1.1` is published upstream, the agent **reasons before acting** using the **4-Gate Upgrade Protocol (§16.2)**:
+2. When `v1.3.0` or `v1.2.1` is published upstream, the agent **reasons before acting** using the **4-Gate Upgrade Protocol (§16.2)**:
    - Checks if the update applies to your active `Profile` and `Modules`.
    - Evaluates whether the new rule delivers net engineering value to your codebase.
    - Tests the upgrade inside an ephemeral sandbox container/branch (`chore/spec-upgrade-vX.Y.Z`) to prove **zero regressions** on your code and `evals/`.
@@ -132,8 +134,8 @@ Every release in this repository updates `BASE-TECHNICAL-SPECIFICATION.md`, `rel
 
 ```bash
 HASH=$(git show HEAD:BASE-TECHNICAL-SPECIFICATION.md | sha256sum | cut -c1-12)
-git tag -a v1.1.0 -m "v1.1.0 sha256:${HASH}"
-git push origin main v1.1.0
+git tag -a v1.2.0 -m "v1.2.0 sha256:${HASH}"
+git push origin main v1.2.0
 ```
 
 ## License
