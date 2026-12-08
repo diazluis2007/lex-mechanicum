@@ -1,12 +1,12 @@
-Mandatory-Base: v1.4.0 | Repo: https://github.com/diazluis2007/lex-mechanicum.git | Profile: <Service / API | Library / SDK / CLI | AI / Agentic System | ...> | Modules: <S, I, A, O, D, T> | Level: <L1 | L2 | L3> | SHA256: <12_HEX_DIGEST>
+Mandatory-Base: v1.5.0 | Repo: https://github.com/diazluis2007/lex-mechanicum.git | Profile: <Service / API | Library / SDK / CLI | AI / Agentic System | ...> | Modules: <S, I, A, O, D, T, F> | Level: <L1 | L2 | L3> | SHA256: <12_HEX_DIGEST>
 
 # Project Conformance & Governance Manifest (`BASE-CONFORMANCE.md`)
 
 > Binds `BASE-TECHNICAL-SPECIFICATION.md` (§16) to concrete deterministic commands, vocabularies, budgets, shrinking debt ratchets, and dynamic upstream upgrade decisions for this repository. Line 1 is the same `Mandatory-Base` line as `AGENTS.md` (Rule 22, §16.2 Gate 4). The `<e.g., …>` placeholders show the reference toolset, [`instrumentum-mechanicum`](https://github.com/diazluis2007/instrumentum-mechanicum) (whose own templates are ready to copy); any tool that enforces the same gates is valid.
 
-- **Enforced Spec Version:** `v1.4.0` (`SHA256: <12_HEX>`)
+- **Enforced Spec Version:** `v1.5.0` (`SHA256: <12_HEX>`)
 - **Upstream Spec Repo:** `https://github.com/diazluis2007/lex-mechanicum.git`
-- **Profile & Active Modules:** `<Profile>` · Modules: `<S, I, A, O, D, T>`
+- **Profile & Active Modules:** `<Profile>` · Modules: `<S, I, A, O, D, T, F>`
 - **Declared Maturity Level (§0.8):** `<L1 | L2 | L3>` (only ratchets upward; lowering requires an ADR)
 - **Single Hermetic Offline Verification Command (§7):** `./scripts/verify`
 - **Phase-8 Golden Validation Command (Rule 21, from L2):** `<e.g., python3 tools/instrumentum.pyz evals, run inside ./scripts/verify>`
@@ -37,6 +37,11 @@ Mandatory-Base: v1.4.0 | Repo: https://github.com/diazluis2007/lex-mechanicum.gi
   `<name@version per language; e.g., for TS/JS evaluate dmmulroy/anti-slop (Oxlint), Factory-AI/eslint-plugin, or antfu/eslint-plugin-slop>` · Disabled rules: `<none | rule — Verifier justification>`
 - **Back-Pressure Round Budget (`A8`):** `<default: 3 rounds of verify + agent review before human handover>`
 - **Feature Flag Registry (`O6`, optional):** `<platform>` · `<flag | owner | req | removal criterion | expiry>`
+- **Formal Register (Module F, `F1–F6`; delete if inactive):** TLC `<name@version>`, budget `<S>` s per configuration · Lean toolchain from `formal/lean/lean-toolchain` · extra trusted axioms or `native_decide`: `<none | theorem — Verifier justification>`
+
+  | Element ID | Trigger | Method | Artifact | Conformance Oracle | Status |
+  |---|---|---|---|---|---|
+  | `<fn:ID \| fl:ID \| req:ID>` | `<TLA+: interleaving \| protocol \| migration; Lean: universal property>` | `<TLA+ \| Lean>` | `<formal/tla/X.tla + X.cfg \| formal/lean/X.lean:theorem>` | `<test path>` | `<checked \| exempt — Verifier reason>` |
 - **Hermetic Container Invocation (`M8`):**
   `docker run --rm --user $(id -u):$(id -g) --cap-drop=ALL --security-opt=no-new-privileges --read-only --tmpfs /tmp --network=none -v "$PWD:/workspace:ro" ...`
 
@@ -56,6 +61,7 @@ Mandatory-Base: v1.4.0 | Repo: https://github.com/diazluis2007/lex-mechanicum.gi
 | **G-PROCESS** | `M1, M6, M13, R18, R25–27` | L2 | `<e.g., python3 tools/instrumentum.pyz check (process); impact trailer from graph impact>` | Pending / Active |
 | **G-CLONE** | `M2, R5a–5c` | L2 (5a) / L3 (5b–5c) | `<e.g., python3 tools/instrumentum.pyz check (trace: 5a); 5b–5c with your own tool until instrumentum L3>` | Pending / Active |
 | **G-FLOW** | `M5, M13, R12–15` | L2 (static) / L3 (runtime) | `<e.g., python3 tools/instrumentum.pyz check (flows: static); runtime with your own tool until instrumentum L3>` | Pending / Active |
+| **G-FORMAL** | `M5, M6, M13, F1–F6` | L3 (Module F only) | `<e.g., tlc per formal/tla/*.cfg with timeout; lake build + sorry/axiom check in formal/lean; register resolution>` | Pending / Active / n/a |
 
 ---
 
@@ -102,4 +108,4 @@ Mandatory-Base: v1.4.0 | Repo: https://github.com/diazluis2007/lex-mechanicum.gi
 
 | Upstream Tag | Evaluated Date | Decision (`ADOPTED` \| `DEFERRED` \| `SKIPPED`) | 4-Gate Value & Non-Regression Reasoning |
 |---|---|---|---|
-| `v1.4.0` | `<YYYY-MM-DD>` | `ADOPTED` | Initial baseline adoption at level `<Ln>`; gates of that level configured. |
+| `v1.5.0` | `<YYYY-MM-DD>` | `ADOPTED` | Initial baseline adoption at level `<Ln>`; gates of that level configured. |

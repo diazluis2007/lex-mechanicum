@@ -1,4 +1,4 @@
-Mandatory-Base: v1.4.0 | Repo: https://github.com/diazluis2007/lex-mechanicum.git | Profile: <Service / API | Library / SDK / CLI | AI / Agentic System | ...> | Modules: <S, I, A, O, D, T> | Level: <L1 | L2 | L3> | SHA256: <12_HEX_DIGEST>
+Mandatory-Base: v1.5.0 | Repo: https://github.com/diazluis2007/lex-mechanicum.git | Profile: <Service / API | Library / SDK / CLI | AI / Agentic System | ...> | Modules: <S, I, A, O, D, T, F> | Level: <L1 | L2 | L3> | SHA256: <12_HEX_DIGEST>
 
 # Operational Engineering Instructions for AI Agents (`AGENTS.md`)
 
@@ -48,6 +48,10 @@ Never load the entire specification file at once unless migrating versions:
    - Stage the change, run the impact order (with the reference toolset: `python3 tools/instrumentum.pyz graph impact`), read the dependents it lists, fix or retire the affected ones, and put its `Impact: <12_HEX>` line in the last paragraph of the commit message. A commit that changes or removes a tagged capability or a contract file without the matching trailer fails verification.
 8. **Iterate on the Graph's Scope, Close on the Whole Suite (`§7.8`, from `L2`):** `gate: review-only`
    - While working, run only the test files `graph-cli impact --tests` selects for the staged change (with the reference toolset: `python3 tools/instrumentum.pyz graph impact --tests`) plus the tests you add; before adding a case, read the capability's and requirement's incoming `verifies` edges and extend the existing case instead of adding a parallel one; never report a scoped run as verification: only `./scripts/verify` over the whole suite gives the verdict. At `L1`, or when no `verifies` edge reaches what you changed, run the whole suite.
+9. **Formal Verification Where the Register Says So (Module F, `F1–F6`; delete if Module F is inactive):** `gate: G-FORMAL`
+   - Before changing an element listed in the Formal Register of `BASE-CONFORMANCE.md`, re-run its TLA+ model or Lean proof and its conformance oracle; a change that breaks either is not done.
+   - Never weaken a TLA+ invariant or property, a Lean theorem statement, or the definitions they quantify over; never leave `sorry`/`admit` or add axioms; shrink a model that exceeds its budget instead of reporting it as checked.
+   - When a new requirement hits a TLA+ or Lean trigger, ask the Verifier for the register entry and statement before writing code.
 
 ---
 

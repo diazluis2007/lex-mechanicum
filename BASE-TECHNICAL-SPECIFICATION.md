@@ -1,6 +1,6 @@
 # Base Technical Specification — Deterministic Systems Engineering for AI Agents
 
-> **Version 1.4.0 · Public Release · 2026-12-08.** Technology- and domain-agnostic engineering standard for building, scaling, and governing systems with AI coding agents or hybrid human-AI teams. Applicable to backend services, libraries, CLIs, data/ML pipelines, infrastructure-as-code, multi-agent systems, and technical documentation. Core commandments (§2) apply universally; domain specifics live in optional modules (§3) and adaptation profiles (§13). Concrete toolchains are bound per project in `BASE-CONFORMANCE.md` (§16).
+> **Version 1.5.0 · Public Release · 2026-12-08.** Technology- and domain-agnostic engineering standard for building, scaling, and governing systems with AI coding agents or hybrid human-AI teams. Applicable to backend services, libraries, CLIs, data/ML pipelines, infrastructure-as-code, multi-agent systems, and technical documentation. Core commandments (§2) apply universally; domain specifics live in optional modules (§3) and adaptation profiles (§13). Concrete toolchains are bound per project in `BASE-CONFORMANCE.md` (§16).
 
 ---
 
@@ -8,7 +8,7 @@
 
 1. **Declaration of Adoption.** Every adopting project places the following machine-readable header in its root agent instruction file (`AGENTS.md`, `CLAUDE.md`, or equivalent—the first file loaded in any session):
    ```text
-   Mandatory-Base: v1.4.0 | Repo: <CANONICAL_GIT_URL> | Profile: <§13_Profile> | Modules: <§3_List> | Level: <L1|L2|L3> | SHA256: <12_HEX>
+   Mandatory-Base: v1.5.0 | Repo: <CANONICAL_GIT_URL> | Profile: <§13_Profile> | Modules: <§3_List> | Level: <L1|L2|L3> | SHA256: <12_HEX>
    ```
    `SHA256` is the first 12 lowercase hex characters of the SHA-256 digest of the exact `BASE-TECHNICAL-SPECIFICATION.md` text currently enforced by the project. Any local tampering or unapproved drift fails verification immediately. `Level` declares the automation maturity level (§0.8); a header without `Level` is read as `L3` (backward compatible with `v1.0.0` headers).
 2. **Permitted Adaptation:** Selecting optional modules (§3) and profile (§13); binding stack-specific tools to verification gates in `BASE-CONFORMANCE.md`; adding stricter domain rules.
@@ -32,7 +32,7 @@
    |---|---|---|
    | **L1 — Foundation** | `G-SPEC` (offline hash check), `G-TEST` (budgets, zero-skip, protected oracles), `G-LINT` (pinned anti-slop rule set and brevity budget, §7.6–§7.7), `G-HYGIENE` (secrets, changelog, zero clutter, zero loose files, resolvable instruction references, expired flags) | One small script + existing test runner and linter |
    | **L2 — Traceability** | L1 + `G-TRACE` (Rules 1–4, 6–11), `G-GRAPH` (Rules 16–20), `G-EVAL` (Rule 21), `G-PROCESS` (Rules 25–27), Rule 5a (intent collision), structural redundant-case guard (§7.1), Rules 12–13 with **static** caller analysis only | Tag parser, graph CLI, golden scenarios, Git history reader |
-   | **L3 — Full** | L2 + `G-CLONE` 5b–5c (structural & behavioral clones), `G-FLOW` hybrid static + runtime reachability and span audit (Rules 13–15), footprint redundant-case guard (§7.1) | Language-specific AST, coverage, and tracing tooling |
+   | **L3 — Full** | L2 + `G-CLONE` 5b–5c (structural & behavioral clones), `G-FLOW` hybrid static + runtime reachability and span audit (Rules 13–15), footprint redundant-case guard (§7.1), `G-FORMAL` when Module F is active (§3) | Language-specific AST, coverage, and tracing tooling; pinned TLC and Lean toolchains for Module F |
 
    - The verdict always states its level: `VERIFIED (L1)`, `VERIFIED (L2)`, `VERIFIED (L3)`.
    - Levels only ratchet upward (Rule 11 logic). Lowering the declared level requires an ADR (`M16`).
@@ -53,7 +53,8 @@ Systems engineering governs **interfaces, contracts, and state transitions** acr
 | **Requirement (`[req:ID]`)** | Testable *"must…"* specification paired with an acceptance criterion, verification method, priority, and lifecycle status (`planned`, `active`, `retired`). |
 | **Module** | Unit of dependency-direction enforcement (package, directory, or service) declared in `BASE-CONFORMANCE.md`; the module graph must be acyclic (§6). |
 | **Maturity Level** | Declared automation level `L1`/`L2`/`L3` that selects which gates must be active (§0.8). |
-| **Oracle** | Deterministic executable check (test, property invariant, formal schema, or golden eval) owned independently of the code producer (`M6`). |
+| **Oracle** | Deterministic executable check (test, property invariant, formal schema, model-checked TLA+ property, Lean theorem statement, or golden eval) owned independently of the code producer (`M6`). |
+| **Formal Artifact** | Machine-checked model or proof under Module F: a TLA+ specification with its bounded model-checking configuration, or a Lean theorem with its proof. It verifies a model of the design, and reaches the code only through its conformance oracle (`F4`). |
 | **Slice** | Bounded work unit with exclusive file ownership, explicit context budget, and an independent acceptance command. |
 | **Producer / Verifier** | Entity authoring an artifact / independent entity executing the oracle to judge compliance (`Producer ≠ Verifier`). |
 | **Trust Boundary** | Explicit perimeter separating trusted instructions/code from untrusted external inputs, third-party APIs, or unverified LLM/agent outputs (`M7`). |
@@ -72,7 +73,7 @@ Universal, imperative, and enforced by deterministic scripts rather than human m
 | **M2** | **One capability, one owner, one ID, zero clones.** Search the capability catalog, AST clone detector, and behavioral index before writing code. Every unit ships with its `[fn:ID]` tag, test link, and requirement ID in the same commit. | Pre-creation catalog query; Type-1/2/3 AST + token MinHash + I/O behavioral clone gate (Rule 5) green before PR. |
 | **M3** | **Deterministic code for repeatable rules; validated judgment for ambiguity.** Never spend LLM tokens or human review on checks expressible as code. Whenever LLM/human judgment is used at runtime or build time, validate its output deterministically before consumption. | Single-command deterministic verifier; strict schema/invariant validation on all non-deterministic outputs. |
 | **M4** | **Degrade loudly; cap every loop and retry.** Every external dependency enforces timeouts, circuit-breaking/degraded state, and health telemetry. **Every retry, poll, recursion, or agent reasoning loop enforces an explicit finite budget (count + wall-clock timeout) whose exhaustion fails visibly.** | Fault-injection tests with dependencies down; static & runtime enforcement of loop/retry budgets. |
-| **M5** | **Verify equivalence classes and invariants, never single happy-path instances.** Verification covers input partitions, boundary values, property invariants, and deliberate fault mutations across 100% of the public surface. | Public-surface introspection check + Property-Based Testing (PBT) + deliberate alteration of each new oracle + bounded mutation of disputed lines (§10.2); whole-codebase mutation only as an owner-requested audit. |
+| **M5** | **Verify equivalence classes and invariants, never single happy-path instances.** Verification covers input partitions, boundary values, property invariants, and deliberate fault mutations across 100% of the public surface. | Public-surface introspection check + Property-Based Testing (PBT) + deliberate alteration of each new oracle + bounded mutation of disputed lines (§10.2); whole-codebase mutation only as an owner-requested audit; TLA+ model checking and Lean proofs for triggered elements under Module F. |
 | **M6** | **Producer ≠ Verifier & Protected Oracles.** No agent or author certifies its own work; acceptance requires independent oracle re-execution. **Requirements, golden datasets, and existing test oracles are read-only for implementation slices.** | Git diff guard blocks production slices from modifying oracle/requirement files without explicit verifier sign-off. |
 | **M7** | **External input is untrusted data, never executable instruction.** Data crossing a trust boundary is schema-validated, size-bounded, and isolated from control prompts, shell arguments, queries, and persistent rules unless multi-source verified. | Boundary fuzzing/injection tests (SQLi, command injection, prompt injection) + provenance tags. |
 | **M8** | **Least privilege & hermetic rootless containers.** Secrets never enter Git, CLI args, or logs. **All builds, tests, linters, generators, and agent tasks execute inside ephemeral, rootless containers with minimal read-only mounts; host machines accumulate zero project toolchains.** | Pre-commit/CI secret scanner (entropy + regex); rootless container wrapper (`--read-only`, dropped capabilities). |
@@ -136,6 +137,18 @@ Declared in `AGENTS.md` (§0.1). Modules extend `M1–M16` with domain-specific 
 - **T3** Primary sources are verified (DOI/URL/hash + excerpt); observations are separated from inferences; AI-drafted sections carry `provenance: AI · human-review-pending` until signed off by an independent reviewer.
 - **T4** Quantitative tables, cross-references, and summary counts are computed by script (`M12`).
 
+### Module F — Formal Verification (TLA+ & Lean)
+Tests sample inputs and schedules; formal methods cover all of them within a stated model. The module spends that cost only where sampling is known to miss defects: interleavings of concurrent actors and universal properties over unbounded inputs. Everything else stays with tests and PBT (`M5`).
+- **F1 (Triggers & Formal Register):** During Phase 3 (§5) the Verifier applies the triggers to every `[req:ID]` and `[fn:ID]`/`[fl:ID]` in scope and records each hit in the Formal Register of `BASE-CONFORMANCE.md` (`element ID · trigger · method · artifact · conformance oracle · status`):
+  - *TLA+ trigger:* correctness depends on the interleaving of `≥2` concurrent actors (threads, processes, services, agents, or a human and a job), or on a protocol with retries, timeouts, locks, leases, idempotency keys, ordering, or consensus, or on a multi-step migration or state machine whose intermediate states are observable.
+  - *Lean trigger:* a pure capability (`effects: none`) with `importance: high`, or an invariant of the Invariant Registry (§6), whose requirement states a property over all inputs of an unbounded domain (money and ledger arithmetic, ordering and merging, encode/decode round-trips, access-control decisions, scheduling bounds).
+  - *Out of scope:* CRUD, UI, glue code, configuration, and behavior that PBT already covers within its stated partitions. A trigger hit may be exempted only by a Verifier entry with reason in the register; the register lists hits and exemptions, never silence.
+- **F2 (TLA+ Model Checking):** Specifications live under `formal/tla/`, one module per triggered element, with a TLC configuration that binds every constant to a finite value. Every safety invariant, and every liveness property a requirement demands (with its fairness assumption declared), carries the `req:` it verifies. `./scripts/verify` runs TLC on the bound configuration under the wall-clock budget of `BASE-CONFORMANCE.md` (`M4`); deadlock checking stays on unless the register justifies terminal states. A violation, an exhausted budget, or an unexplored state space fails: a model too large for its budget is reduced, never reported as checked. Larger configurations run as owner-requested one-off audits (§10.3).
+- **F3 (Lean Proofs):** Proofs live in a Lake project under `formal/lean/` with the toolchain pinned by `lean-toolchain` and dependencies pinned by `lake-manifest.json` (`S5`), built offline from a container image that already holds them (`M8`). Every registered theorem carries the `req:` it verifies. Verification fails on any `sorry` or `admit`, and on any axiom outside `propext`, `Classical.choice`, and `Quot.sound` reported by `#print axioms` for a registered theorem; trusting the compiler (e.g., `native_decide`) requires a Verifier entry in the register.
+- **F4 (Model-to-Code Conformance):** A formal artifact proves its model, not the shipped code; each register entry therefore names a conformance oracle that fails when code and model diverge. For TLA+: trace validation, where tests of the element's `[fl:ID]` emit the modeled actions (from its spans at `L3`) and TLC checks each trace against the specification; or tests generated from the model's state space. For Lean: a property-based differential test comparing the production capability with the Lean executable definition the theorem is stated about; or the capability itself is written in Lean and called by the production code, so the proof covers it.
+- **F5 (Protected Statements, Delegable Proofs):** TLA+ invariants and properties, Lean theorem statements, and the definitions they quantify over are oracles (`M6`): the Verifier authors them from the requirement before production, and implementation slices may not weaken them. Proof scripts, refinement steps, and model reductions are production work and may be delegated; the checker, not the author, certifies them.
+- **F6 (Graph Linkage & Retirement):** The `req:` and `[fn:ID]` citations of formal artifacts yield derived `verifies` edges (§4.4), so impact queries and §7.8 scoping reach them like tests. Retiring a registered element retires its artifact, register entry, and conformance oracle in the same commit (`M13`); an artifact or entry whose element no longer exists fails as stale (Rule 20).
+
 ---
 
 ## 4. Universal Traceability, Anti-Duplication, Flows, Project Graph & Process Evidence (Rules 1–27)
@@ -191,7 +204,7 @@ Prevents architectural blindness by giving humans and agents an instant, zero-LL
 | Layer | Contents | Storage |
 |---|---|---|
 | **Stored (non-derivable)** | Nodes for modules, external systems, contracts, and events; edges `depends_on`, `consumes_contract`, `publishes_event`, `consumes_event`, `supersedes` that no tag or code analysis can infer | `docs/project-graph.jsonl`, committed, single writer |
-| **Derived** | Nodes for every `[req:ID]`, `[fn:ID]`, `[fl:ID]`, and ADR; edges `implements` (from tag `requirement:`), `verifies` (from test references), `calls` (from the static call graph, plus runtime edges at `L3`) | Generated by `graph-cli` into a git-ignored build view on every query and verification run; never committed |
+| **Derived** | Nodes for every `[req:ID]`, `[fn:ID]`, `[fl:ID]`, and ADR; edges `implements` (from tag `requirement:`), `verifies` (from test and Module F artifact references), `calls` (from the static call graph, plus runtime edges at `L3`) | Generated by `graph-cli` into a git-ignored build view on every query and verification run; never committed |
 
 - **Format (both layers):** One canonical JSON object per line, sorted lexicographically by `(record_type, id, rel, to)` and deduplicated:
   - Node: `{"k":"node","id":"fn:a3f9c1","uuid":"...","type":"capability","title":"...","ref":"src/rem.py"}`
@@ -225,8 +238,8 @@ Adapted from ISO/IEC/IEEE 15288. Separates **Verification** (*built per spec*) f
 |---|---|---|---|
 | **1. Concept** | 1-sentence purpose, scope, non-goals, risk register | Explicit scope sign-off | Human Owner |
 | **2. Requirements** | `[req:ID]` entries + falsifiable criteria | Zero ambiguous terms; testable | Owner / Verifier |
-| **3. Architecture** | Trust boundaries, contracts, invariants, ADRs, Graph | Every `[req:ID]` mapped; module DAG verified | Orchestrator + Reviewer |
-| **4. Oracles** | Failing acceptance tests & `evals/` golden cases | Fails for the exact expected reason | Verifier Agent / Human |
+| **3. Architecture** | Trust boundaries, contracts, invariants, ADRs, Graph, Formal Register (Module F) | Every `[req:ID]` mapped; module DAG verified; Module F triggers applied | Orchestrator + Reviewer |
+| **4. Oracles** | Failing acceptance tests, `evals/` golden cases, formal statements (Module F) | Fails for the exact expected reason | Verifier Agent / Human |
 | **5. Partitioning** | Disjoint slices (`# Target / # Change / # Acceptance`) | Zero overlapping write targets (`M9`) | Orchestrator |
 | **6. Production** | Code with `[fn:ID]` tags & `[fl:ID]` wiring | Local slice tests & clone check green | Worker Agent / Dev |
 | **7. Integration** | Merged tree in clean rootless container | Single-command `VERIFIED (Ln)` (gates active at the declared level) | Orchestrator |
@@ -240,7 +253,7 @@ Adapted from ISO/IEC/IEEE 15288. Separates **Verification** (*built per spec*) f
 ## 6. Architecture & Modular Design Principles
 
 - **Capability-Oriented Vertical Slices:** Group cohesive domain logic and contracts together rather than scattering single features across 8 horizontal boilerplate layers.
-- **Explicit Invariant Registry:** Document core domain invariants (e.g., *"ledger debits always equal credits"*) in `ARCHITECTURE.md`, linking each directly to its property-based test.
+- **Explicit Invariant Registry:** Document core domain invariants (e.g., *"ledger debits always equal credits"*) in `ARCHITECTURE.md`, linking each directly to its property-based test, or, when a Module F trigger applies, to its TLA+ invariant or Lean theorem and its conformance oracle (`F1`, `F4`).
 - **Strict Module DAG Topology:** Enforce acyclic dependency direction across the modules declared in `BASE-CONFORMANCE.md` (verified via Rule 17). Inside a module, capability-level recursion is allowed under `M4` budgets. Event-driven feedback loops must declare bounded TTL/hop budgets (`M4`).
 - **Externalized Config & State:** Zero hardcoded environment URLs, credentials, or mutable state inside source directories (`O2`, `M8`).
 
@@ -328,6 +341,7 @@ AI agents notoriously game naive test metrics—generating thousands of slow, re
 | `ARCHITECTURE.md` | Boundaries, invariants, ownership table, external contract manifest | Invariant-to-test link check |
 | `CHANGELOG.md` | Per-element current state + max 3 recent changes; tombstones at bottom | Enforced by automated policy check |
 | `docs/project-graph.jsonl` | Stored (non-derivable) layer of the interdependency graph | Union merge + canonical-form, schema, and staleness checks (Rules 16–20) |
+| `formal/` | TLA+ specifications and Lean proofs of Module F elements | Formal Register resolution, model checking, proof build, and staleness checks (`F1–F6`, `G-FORMAL`) |
 
 **External context sources** (wikis, Notion, Google Docs, tickets, chat threads) may be linked from requirements and ADRs as provenance, but never hold the only copy of a requirement, decision, invariant, or acceptance criterion: the repository remains the single verifiable source (`M12`). Content pulled from them is untrusted data until reviewed (`M7`).
 
@@ -395,7 +409,8 @@ def validate_reminder_time(ts: int, now: int) -> Result[int, str]: ...
 
 - **Repository Bootstrap (L1):** `AGENTS.md` with `Mandatory-Base`, `Level` & `SHA256` · `BASE-CONFORMANCE.md` configured · rootless offline `./scripts/verify` working with `G-SPEC`, `G-TEST`, `G-HYGIENE`.
 - **Raise to L2:** tag parser and generated catalog · `graph-cli` with stored layer `docs/project-graph.jsonl` + `.gitattributes` `merge=union` · module list declared · `evals/` folder with golden scenarios · every `AGENTS.md` instruction bound to a gate or `review-only` (Rule 25) · red-before-green commit order check (Rule 26) · impact evidence trailer per commit (Rule 27).
-- **Raise to L3:** structural/behavioral clone tooling · runtime coverage + span audit for flows · per-case footprint redundancy.
+- **Raise to L3:** structural/behavioral clone tooling · runtime coverage + span audit for flows · per-case footprint redundancy · `G-FORMAL` with pinned TLC and Lean toolchains when Module F is active.
+- **Module F (any level):** Formal Register in `BASE-CONFORMANCE.md` · triggers applied in Phase 3 · statements authored by the Verifier before production · conformance oracle per entry; below `L3` the Verifier runs the checks in review (§0.8).
 - **Pre-Implementation (Class C/A):** `[req:ID]` exists (`planned` or `active`) · catalog + available clone search run · impact query inspected (`graph-cli neighbors --dir in` at `L2+`, reference search at `L1`) and pasted into every slice brief that edits an existing capability, schema, or contract (A1) · incoming `verifies` edges read before adding test cases and the iteration tests selected (§7.8) · failing red test/oracle defined by Verifier.
 - **Pre-PR / Integration:** Rebased/merged updated `main` · zero edits to protected oracles · `./scripts/verify` returns `VERIFIED (Ln)` · active gates green (zero dead code, zero clones, `≤5` cases per requirement per layer, `CCN ≤ 3`, spans matched, stored graph synced, module DAG acyclic) · `CHANGELOG.md` updated (`≤3` bullets/element) · zero leftover temp files/scripts · zero loose files outside declared categories · comments, commits, and PR description within the brevity budget (§7.7) · every commit that edits an existing capability or contract carries its `Impact:` trailer (Rule 27) · secret scan clean.
 - **Dynamic Spec Sync Check:** Query upstream `Repo` tags · run **4-Gate Upgrade Reasoning Protocol (§16.2)** · apply in sandbox branch or log reasoned `SKIPPED`/`DEFERRED` entry.
@@ -413,11 +428,13 @@ def validate_reminder_time(ts: int, now: int) -> Result[int, str]: ...
 | **Infrastructure (IaC)** | `O` | Dry-run plan diff, double-apply idempotency, least-privilege IAM, rollback verification | Terraform/Pulumi/Helm modules, policy rules, scripts |
 | **Technical Docs / Spec** | `T` | Source verification, script-computed tables, broken-anchor check, human review sign-off | Normative sections, procedures, decision matrices |
 
+Module `F` is never a default: any profile adds it when its system has concurrent protocols or high-importance pure logic with universal properties (`F1`).
+
 ---
 
 ## 14. Problems Solved vs. Ad-Hoc AI Coding
 
-| Common AI-Agent Pathology | Engineering Mechanism in `v1.4.0` | Industry Standard Leveraged |
+| Common AI-Agent Pathology | Engineering Mechanism in `v1.5.0` | Industry Standard Leveraged |
 |---|---|---|
 | **Silent Duplication** (clones disguised under new names or different syntax) | Rule 5: `object.verb` collision + AST Type-1/2/3 & MinHash token clones + Behavioral I/O probing | AST Normalization, LSH MinHash, Behavioral Equivalence |
 | **Ghost Code & Dead Files** (tested functions with zero real callers) | Rule 13 & 15: Hybrid Static + Coverage production-caller check + runtime span flow verification | LSP/Tree-sitter Call Graphs + OpenTelemetry Spans |
@@ -426,6 +443,7 @@ def validate_reminder_time(ts: int, now: int) -> Result[int, str]: ...
 | **Skipped Process & Obsolete Instructions** (task solved while bypassing prescribed steps or scripts; instructions citing what no longer exists) | Rules 25–27: every instruction bound to a gate or declared `review-only`, red-before-green commit order; `M12` resolvable instruction references; `M13` zero loose files outside declared categories | Policy-as-Code + Git History Audit |
 | **Verbose Comments & Reports** (paragraph comments, essay commits, long PRs and agent reports) | §7.7 brevity budget per channel with debt ratchet | Commit-message conventions + documentation linters |
 | **Broken Dependents & Context Blindness** | Rules 16–20: two-layer Project Graph (stored non-derivable edges + derived view) with bounded `--dir in` impact queries; Rule 27: per-commit impact digest recomputed by verification; impact query in every slice brief (A1) | Canonical JSONL Property Graphs + Git union merge + Contract Testing |
+| **Interleaving Bugs & Untested Corner Inputs** (races, lost updates, retry storms, and arithmetic or ordering faults that no sampled test hits) | Module F: register-driven TLA+ model checking and Lean proofs with protected statements and model-to-code conformance oracles (`F1–F6`, `G-FORMAL`) | TLA+/TLC + Lean 4 theorem proving + trace validation |
 | **Abandoned Audit/Migration Clutter** | M13 & §10.3: Mandatory zero-remnant purge upon delivering dated one-off reports | Immutable Audit Logs + Ephemeral Environments |
 | **Low-Quality AI Patterns ("slop")** (swallowed errors, dead parameters, redundant comments, needless indirection) | §7.6 `G-LINT`: pinned anti-slop static rule set run offline in `verify`, with debt ratchet | Language-specific lint rule sets (e.g., Oxlint/ESLint anti-slop plugins) |
 | **Unreviewable Changes & Endless Agent Loops** | `A8` ordered back-pressure loop with round budget + §9.6 reproducible change evidence | Automated code review + CI gating + reproducible demos |
@@ -445,6 +463,7 @@ def validate_reminder_time(ts: int, now: int) -> Result[int, str]: ...
 - **Impact Evidence Proves Exposure, Not Judgment:** Rule 27 proves that the dependents list of the exact change was generated before the commit was recorded; whether the author acted on it, and dependents outside the repository, remain review findings. A query run after the edit but before the commit also yields the parent's digest.
 - **Process Evidence Proves Artifacts, Not Intent:** Rules 25–26 prove that each instruction has a gate and that a citing test preceded the code; `review-only` instructions still depend on review, and a squash merge before the check erases the commit order.
 - **Visual Evidence Is Not an Oracle:** screenshots and recordings (§9.6) help humans judge intent but are not deterministic; behavior they show must also be covered by tests or `evals/`.
+- **Formal Proofs Cover Models, Not Binaries:** TLC explores only the finite configuration bound for it, and a Lean proof covers the definition it is stated about; both reach the shipped code only through the conformance oracle (`F4`), which samples. Which elements hit a Module F trigger is a Verifier judgment recorded in the register; the gate checks the register, not the judgment.
 - **Union Merge Semantics:** `merge=union` keeps both sides of a conflicting hunk, so it can resurrect a record deleted on one branch; the post-merge schema and staleness checks (Rules 17, 20) catch such records but cannot decide which branch was right—that remains a review decision.
 
 ---
@@ -470,10 +489,11 @@ To ensure adopting projects continuously benefit from specification improvements
 ### 16.3 Semantic Versioning & Cryptographic Tag Sealing
 - **Versioning (`SemVer`):** `MAJOR` = incompatible change to core commandments `M1–M16` or tag grammar; `MINOR` = new optional rules, modules, or non-breaking capabilities; `PATCH` = clarifications, templates, and typo fixes.
 - **Immutable Release Tagging:** Every public release is sealed with an annotated Git tag carrying the exact 12-char SHA-256 of `BASE-TECHNICAL-SPECIFICATION.md`, and is listed in `releases-manifest.json` with the same digest (Rule 23):
-  `git tag -a v1.4.0 -m "v1.4.0 sha256:$(git show HEAD:BASE-TECHNICAL-SPECIFICATION.md | sha256sum | cut -c1-12)"`
+  `git tag -a v1.5.0 -m "v1.5.0 sha256:$(git show HEAD:BASE-TECHNICAL-SPECIFICATION.md | sha256sum | cut -c1-12)"`
 
 | Version | Date | Release Notes |
 |---|---|---|
+| **1.5.0** | 2026-12-08 | **Formal Verification Release.** Optional Module F (§3): TLA+ model checking for concurrent and protocol elements and Lean proofs for high-importance pure logic with universal properties, selected by triggers recorded in a Formal Register (`F1`); bounded TLC runs and `sorry`-free, axiom-checked Lean builds (`F2–F3`); model-to-code conformance oracles (`F4`); Verifier-authored protected statements with delegable proofs (`F5`); graph linkage and retirement (`F6`). New `G-FORMAL` gate from `L3` when the module is active. |
 | **1.4.0** | 2026-12-08 | **Impact Evidence Release.** `G-PROCESS` adds Rule 27 at `L2`: every commit that changes or removes an existing tagged capability or a stored contract's file carries an `Impact:` trailer whose digest verification recomputes from the parent's graph (§4.6); the impact query of Rule 18 becomes mandatory content of every slice brief that edits an existing capability, schema, or contract (A1, §11, §12). Impact-scoped iteration (§7.8): while working, agents run only the tests the graph selects for the change and read existing coverage before adding cases; the verdict always comes from the whole suite. |
 | **1.3.0** | 2026-12-08 | **Bounded Mutation Release.** Test pruning (§10.2) no longer records a whole-suite mutation score: dominance mutates only the source lines in the footprints of a disputed pair, runs only those two cases, under a mutant cap and a wall-clock budget, and can also prove a pair not redundant; whole-codebase mutation is an owner-requested audit only (§10.2.6, `M5` mechanism). |
 | **1.2.0** | 2026-12-08 | **Process & Brevity Release.** Redundant-Case Guard in `G-TEST` (structural from `L2`, footprint from `L3`) deciding pruning by mutation dominance where a mutation tool is bound, otherwise by the Verifier (§7.1, §10.2); brevity budget per channel in `G-LINT` (comments, docstrings, commits, PRs, agent reports) (§7.7); resolvable instruction references (`M12`) and zero loose files outside declared categories (`M13`) in `G-HYGIENE`; new `G-PROCESS` gate with instruction-to-gate binding (Rule 25) and red-before-green commit order (Rule 26) at `L2` (§4.6). |
@@ -496,3 +516,4 @@ To ensure adopting projects continuously benefit from specification improvements
 | **G-LINT** | `M3, §7.6, §7.7` | Pinned language anti-slop static rule set run offline, plus the brevity budget per channel; findings fail unless listed in Rule 11 debt or Verifier-justified exceptions. | L1 |
 | **G-HYGIENE** | `M8, M11, M12, M13, §10, O6` | Secret scanner, `CHANGELOG.md` `≤3`-entry linter and ID-existence check (Rule 3), expired feature-flag check (`O6`), post-audit zero-clutter check, file-category coverage of every tracked file (`M13`), and resolution of paths, commands, and IDs cited by instruction documents (`M12`). | L1 |
 | **G-PROCESS** | `M1, M6, M13, R18, R25–27` | Every `AGENTS.md` instruction bound to an existing gate or `review-only` (count printed with the verdict); red-before-green commit order on the branch since its merge-base; per-commit `Impact:` digest recomputed from the parent's graph. | L2 |
+| **G-FORMAL** | `M5, M6, M13, F1–F6` | Formal Register entries resolve to existing elements, artifacts, and conformance oracles; TLC on every bound configuration within budget; offline Lean build with zero `sorry`/`admit` and only allowed axioms; Git diff protection on formal statements. Only when Module F is active. | L3 |
