@@ -1,6 +1,6 @@
 # General Purpose Evaluation Plan — Auditing Real-World System Fulfillment
 
-> **Version 1.3.0 · Public Release · 2026-12-08.** Technology-agnostic audit protocol for verifying whether an existing codebase, AI system, data pipeline, or agent workflow actually fulfills its intended purpose—without leaving clutter behind. Subordinate to `BASE-TECHNICAL-SPECIFICATION.md` (`v1.3.0`), every audit runs strictly as a **zero-remnant one-off task** (`M13`, `§10.3`): triggered for a concrete reason, executed in disposable containers, producing a single immutable dated report, and purging 100% of temporary scripts upon closure.
+> **Version 1.4.0 · Public Release · 2026-12-08.** Technology-agnostic audit protocol for verifying whether an existing codebase, AI system, data pipeline, or agent workflow actually fulfills its intended purpose—without leaving clutter behind. Subordinate to `BASE-TECHNICAL-SPECIFICATION.md` (`v1.3.0`), every audit runs strictly as a **zero-remnant one-off task** (`M13`, `§10.3`): triggered for a concrete reason, executed in disposable containers, producing a single immutable dated report, and purging 100% of temporary scripts upon closure.
 
 ---
 
@@ -16,7 +16,7 @@
 | **PE6** | **Reproducible Metrics (`M14`).** Every reported metric (latency, token count, clone percentage, test runtime, accuracy) states exact sample size, command, and container specs; naked numbers are rejected as `unreproducible`. |
 | **PE7** | **Independent Orchestrator Reproduction (`M6`).** Worker slice reports are untrusted (`A4`): the Orchestrator independently re-executes at least 2 claims per slice and **100%** of claims supporting a `fails` or `partial` verdict, labeling them *First-Hand Verified*. |
 | **PE8** | **Four-State Dimension Verdict.** Each dimension receives `meets` · `partial` · `fails` · `unmeasurable`. Any `unmeasurable` dimension must include a concrete, low-cost deterministic Golden Eval design (`evals/`, Rule 21) to make it measurable. |
-| **PE9** | **Graph & Traceability Grounding (Rules 1–26).** Audit findings reference canonical `[req:ID]`, `[fn:ID]`, and `[fl:ID]` identifiers where the audited project has them, and query its merged graph view (`graph-cli`, Level `L2+`). Projects at `L1` or without the specification are grounded in `file:line` references and symbol searches instead—never in invented phantom component names. |
+| **PE9** | **Graph & Traceability Grounding (Rules 1–27).** Audit findings reference canonical `[req:ID]`, `[fn:ID]`, and `[fl:ID]` identifiers where the audited project has them, and query its merged graph view (`graph-cli`, Level `L2+`). Projects at `L1` or without the specification are grounded in `file:line` references and symbol searches instead—never in invented phantom component names. |
 | **PE10** | **Bounded Unattended Autonomy (`M15`, `A7`).** Read-only checks and local container probes proceed autonomously; anything requiring credentials, external network calls to paid/live APIs, or destructive actions halts for human owner execution. |
 | **PE11** | **Actionable, Prioritized Remediation Backlog.** Every gap specifies: `Severity (P0–P3) | Dimension | Evidence | Blast Radius | Concrete Fix | Target Owner`. Notes without concrete remediation steps are classified separately as `Observations`. |
 | **PE12** | **Zero-Remnant Clean Closure (`M13`, `§10.3`).** Upon delivering `docs/audits/YYYY-MM-DD-<topic>.md`, delete all temporary scripts, harnesses, containers, intermediate dumps, and scratch branches, verifying zero remnants via `git status` and symbol search. Permanent promotion of an audit check requires an ADR (`M16`) and `[fn:ID]`. |
@@ -35,7 +35,7 @@
 | **D6** | **Security & Trust Boundaries** | Are untrusted inputs schema-bounded (`M7`, `S2`), secrets absent, and builds fully rootless/hermetic (`M8`)? |
 | **D7** | **Context & Operational Cost** | What is the measured token footprint (`I3`), container startup/test time, and runtime resource efficiency? |
 | **D8** | **Code Erosion Trend** | Across a pinned series of baseline commits or release tags, do complexity per symbol, lines per symbol, clone ratio, and `G-LINT` findings stay flat or shrink as requirements are added and refined, or does quality erode with each iteration (SlopCodeBench-style measurement)? |
-| **D9** | **Process Fidelity** | Is every agent instruction bound to a live gate or declared `review-only` (Rule 25), do instruction documents cite only existing paths, commands, and IDs (`M12`), and do branches show red-before-green commit order (Rule 26)? |
+| **D9** | **Process Fidelity** | Is every agent instruction bound to a live gate or declared `review-only` (Rule 25), do instruction documents cite only existing paths, commands, and IDs (`M12`), do branches show red-before-green commit order (Rule 26), and does every commit that edits an existing capability or contract carry its impact evidence (Rule 27)? |
 
 ---
 
@@ -43,7 +43,7 @@
 
 ```markdown
 # Purpose Audit Report: <Project Name>
-- **Date:** YYYY-MM-DD · **Baseline Commit:** `<40-char-SHA>` (`<branch>`) · **Spec Version:** `v1.3.0` · **Audited Level:** `<L1 | L2 | L3 | none>`
+- **Date:** YYYY-MM-DD · **Baseline Commit:** `<40-char-SHA>` (`<branch>`) · **Spec Version:** `v1.4.0` · **Audited Level:** `<L1 | L2 | L3 | none>`
 - **Stated System Purpose:** <1 concise sentence>
 - **Execution Environment:** <rootless container image + CPU/RAM>
 

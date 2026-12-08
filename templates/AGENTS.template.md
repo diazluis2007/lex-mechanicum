@@ -1,4 +1,4 @@
-Mandatory-Base: v1.3.0 | Repo: https://github.com/diazluis2007/lex-mechanicum.git | Profile: <Service / API | Library / SDK / CLI | AI / Agentic System | ...> | Modules: <S, I, A, O, D, T> | Level: <L1 | L2 | L3> | SHA256: <12_HEX_DIGEST>
+Mandatory-Base: v1.4.0 | Repo: https://github.com/diazluis2007/lex-mechanicum.git | Profile: <Service / API | Library / SDK / CLI | AI / Agentic System | ...> | Modules: <S, I, A, O, D, T> | Level: <L1 | L2 | L3> | SHA256: <12_HEX_DIGEST>
 
 # Operational Engineering Instructions for AI Agents (`AGENTS.md`)
 
@@ -26,7 +26,7 @@ Never load the entire specification file at once unless migrating versions:
    - Before writing any new function/class/script, search existing `[fn:ID]` capabilities and run the clone detector. Identical `object.verb` keys, normalized AST/MinHash clones (`≥0.85`), or pure functions with identical behavioral I/O outputs fail verification—even under renamed identifiers.
 2. **Zero Ghost Code & Verified Span Flows (`M13`, Rules 12–15):** `gate: G-FLOW, G-GRAPH, G-HYGIENE`
    - Every tagged non-entrypoint capability must belong to `≥1` `[fl:ID]` flow, and every code unit must have `≥1` real production caller (static call graph at `L2`, static + runtime coverage union at `L3`). Tested functions with zero production callers are rejected as dead code.
-   - Before editing or retiring anything, run the impact query (`graph-cli neighbors --dir in` over the merged graph view at `L2+`) and clean up all dead callers, tests, and configs in the same commit. Only non-derivable records (`depends_on`, `consumes_contract`, events, `supersedes`) are written to `docs/project-graph.jsonl`; never hand-write `calls`, `implements`, or `verifies`.
+   - Before editing or retiring anything, run the impact query (`graph-cli neighbors --dir in` over the merged graph view at `L2+`) and clean up all dead callers, tests, and configs in the same commit. When delegating, paste that output into the slice brief of every existing capability, schema, or contract the slice edits (A1). Only non-derivable records (`depends_on`, `consumes_contract`, events, `supersedes`) are written to `docs/project-graph.jsonl`; never hand-write `calls`, `implements`, or `verifies`.
    - Dependency cycles between modules are forbidden; recursion inside one module is allowed within `M4` budgets.
    - One-off audits/migrations/benchmarks must delete 100% of temporary scripts, containers, and scratch data before closing (`§10.3`).
    - Every tracked file belongs to a file category declared in `BASE-CONFORMANCE.md`; never leave helper scripts or code outside the declared paths (`M13`).
@@ -43,6 +43,8 @@ Never load the entire specification file at once unless migrating versions:
    - Execute all builds, linters, graph generation, and tests inside the rootless, offline (`--network=none`) container via the single verification command in `BASE-CONFORMANCE.md`. Present work only when output is `VERIFIED (Ln)` at the declared level.
 6. **Follow the Prescribed Process, Leave Its Evidence (`M1`, Rules 25–26):** `gate: G-PROCESS`
    - Use the scripts and orders this file and `BASE-CONFORMANCE.md` prescribe; never replace them with ad-hoc code. Commit the test citing a requirement (`req: ID`) before the code that tags it.
+7. **Impact Evidence on Every Commit That Edits What Exists (Rules 18, 27):** `gate: G-PROCESS`
+   - Stage the change, run the impact order (with the reference toolset: `python3 tools/instrumentum.pyz graph impact`), read the dependents it lists, fix or retire the affected ones, and put its `Impact: <12_HEX>` line in the last paragraph of the commit message. A commit that changes or removes a tagged capability or a contract file without the matching trailer fails verification.
    - If an instruction here is wrong or obsolete, fix its binding or escalate; never work around it silently.
 
 ---

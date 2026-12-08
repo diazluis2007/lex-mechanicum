@@ -1,10 +1,10 @@
-Mandatory-Base: v1.3.0 | Repo: https://github.com/diazluis2007/lex-mechanicum.git | Profile: <Service / API | Library / SDK / CLI | AI / Agentic System | ...> | Modules: <S, I, A, O, D, T> | Level: <L1 | L2 | L3> | SHA256: <12_HEX_DIGEST>
+Mandatory-Base: v1.4.0 | Repo: https://github.com/diazluis2007/lex-mechanicum.git | Profile: <Service / API | Library / SDK / CLI | AI / Agentic System | ...> | Modules: <S, I, A, O, D, T> | Level: <L1 | L2 | L3> | SHA256: <12_HEX_DIGEST>
 
 # Project Conformance & Governance Manifest (`BASE-CONFORMANCE.md`)
 
 > Binds `BASE-TECHNICAL-SPECIFICATION.md` (§16) to concrete deterministic commands, vocabularies, budgets, shrinking debt ratchets, and dynamic upstream upgrade decisions for this repository. Line 1 is the same `Mandatory-Base` line as `AGENTS.md` (Rule 22, §16.2 Gate 4). The `<e.g., …>` placeholders show the reference toolset, [`instrumentum-mechanicum`](https://github.com/diazluis2007/instrumentum-mechanicum) (whose own templates are ready to copy); any tool that enforces the same gates is valid.
 
-- **Enforced Spec Version:** `v1.3.0` (`SHA256: <12_HEX>`)
+- **Enforced Spec Version:** `v1.4.0` (`SHA256: <12_HEX>`)
 - **Upstream Spec Repo:** `https://github.com/diazluis2007/lex-mechanicum.git`
 - **Profile & Active Modules:** `<Profile>` · Modules: `<S, I, A, O, D, T>`
 - **Declared Maturity Level (§0.8):** `<L1 | L2 | L3>` (only ratchets upward; lowering requires an ADR)
@@ -53,7 +53,7 @@ Mandatory-Base: v1.3.0 | Repo: https://github.com/diazluis2007/lex-mechanicum.gi
 | **G-TRACE** | `M1, M2, R1–4, R6–11` | L2 | `<e.g., python3 tools/instrumentum.pyz check (trace) + catalog>` | Pending / Active |
 | **G-GRAPH** | `M9, M13, R16–20` | L2 | `<e.g., python3 tools/instrumentum.pyz graph check>` | Pending / Active |
 | **G-EVAL** | `Phase 8, I5, R21` | L2 | `<e.g., python3 tools/instrumentum.pyz evals>` | Pending / Active |
-| **G-PROCESS** | `M1, M6, R25–26` | L2 | `<e.g., python3 tools/instrumentum.pyz check (process)>` | Pending / Active |
+| **G-PROCESS** | `M1, M6, M13, R18, R25–27` | L2 | `<e.g., python3 tools/instrumentum.pyz check (process); impact trailer from graph impact>` | Pending / Active |
 | **G-CLONE** | `M2, R5a–5c` | L2 (5a) / L3 (5b–5c) | `<e.g., python3 tools/instrumentum.pyz check (trace: 5a); 5b–5c with your own tool until instrumentum L3>` | Pending / Active |
 | **G-FLOW** | `M5, M13, R12–15` | L2 (static) / L3 (runtime) | `<e.g., python3 tools/instrumentum.pyz check (flows: static); runtime with your own tool until instrumentum L3>` | Pending / Active |
 
@@ -102,4 +102,4 @@ Mandatory-Base: v1.3.0 | Repo: https://github.com/diazluis2007/lex-mechanicum.gi
 
 | Upstream Tag | Evaluated Date | Decision (`ADOPTED` \| `DEFERRED` \| `SKIPPED`) | 4-Gate Value & Non-Regression Reasoning |
 |---|---|---|---|
-| `v1.3.0` | `<YYYY-MM-DD>` | `ADOPTED` | Initial baseline adoption at level `<Ln>`; gates of that level configured. |
+| `v1.4.0` | `<YYYY-MM-DD>` | `ADOPTED` | Initial baseline adoption at level `<Ln>`; gates of that level configured. |
