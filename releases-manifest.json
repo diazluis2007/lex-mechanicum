@@ -1,15 +1,35 @@
 {
   "schema_version": "1.0",
   "specification": "Base Technical Specification for AI-Agent Engineering",
-  "latest_version": "1.3.0",
+  "latest_version": "1.4.0",
   "releases": [
+    {
+      "version": "1.4.0",
+      "tag": "v1.4.0",
+      "released_at": "2026-12-08",
+      "breaking": false,
+      "sha256_12": "fcf09a091f7b",
+      "affected_modules": [
+        "CORE",
+        "A"
+      ],
+      "summary": "Impact evidence release: Rule 27 in G-PROCESS (L2) requires an `Impact:` trailer on every commit that changes or removes an existing tagged capability, an untagged helper it names, or a stored contract's file, with a digest verification recomputes from the parent's graph; the incoming impact query is mandatory in slice briefs (A1, §11, §12); graph-scoped iteration (§7.8): agents run only the tests the graph selects while working and read existing coverage before adding cases, and only the whole suite gives the verdict.",
+      "value_proposition": [
+        "Every edit to existing code leaves proof that its dependents list was generated for that exact change",
+        "Agents iterate on the few tests the graph selects instead of the whole suite or a hand-picked set",
+        "Existing coverage is read before a new case is written, so parallel redundant tests stop appearing"
+      ],
+      "migration_notes": "Run the 4 gates of §16.2. At L2+, bind Rule 27 (with instrumentum: v0.7.0 or later, `graph impact`) and add the two AGENTS.md instructions of the template (impact evidence, gated by G-PROCESS; scoped iteration, review-only). On a branch already open, add the `Impact:` line to each commit that edits existing code before merging. L1 projects only update the header."
+    },
     {
       "version": "1.3.0",
       "tag": "v1.3.0",
       "released_at": "2026-12-08",
       "breaking": false,
       "sha256_12": "5ea6ba01cd11",
-      "affected_modules": ["CORE"],
+      "affected_modules": [
+        "CORE"
+      ],
       "summary": "Bounded mutation release: test pruning (§10.2) no longer records a whole-suite mutation score; mutation dominance mutates only the source lines in the footprints of a disputed pair, runs only those two cases, under a mutant cap and a wall-clock budget, and can prove a pair not redundant; whole-codebase mutation is an owner-requested audit only (§10.2.6, M5 mechanism).",
       "value_proposition": [
         "Pruning a redundant pair costs a few dozen mutants and two test cases, not thousands of mutants",
@@ -24,7 +44,9 @@
       "released_at": "2026-12-08",
       "breaking": false,
       "sha256_12": "7fcdadc64e24",
-      "affected_modules": ["CORE"],
+      "affected_modules": [
+        "CORE"
+      ],
       "summary": "Process and brevity release: redundant-case guard in G-TEST (structural from L2, executed-line footprint from L3; pruning by mutation dominance where a mutation tool is bound, otherwise by the Verifier); brevity budget per channel in G-LINT (comments, docstrings, commits, PRs, agent reports); resolvable instruction references (M12) and zero loose files outside declared categories (M13) in G-HYGIENE; new G-PROCESS gate at L2 with instruction-to-gate binding (Rule 25) and red-before-green commit order (Rule 26).",
       "value_proposition": [
         "Makes skipped process visible: every agent instruction names the gate that checks it or is declared review-only",
@@ -41,7 +63,11 @@
       "released_at": "2026-12-07",
       "breaking": false,
       "sha256_12": "7db715160600",
-      "affected_modules": ["CORE", "A", "O"],
+      "affected_modules": [
+        "CORE",
+        "A",
+        "O"
+      ],
       "summary": "Feasibility and consistency release: automation maturity levels L1-L3 with level-qualified verdicts; two-layer project graph storing only non-derivable records with merge=union; module-level acyclicity; requirement status planned/active/retired; per-requirement test budget; default tag granularity; changelog no longer a capability catalog; hardened Rule 5c probe; offline verify separated from networked spec-sync that trusts only manifest-listed tags; G-LINT anti-slop static gate at L1; reproducible change evidence in PRs; ordered back-pressure loop (A8); forward-pressure intake as planned requirements (A9); optional flagged rollout with expiring flags (O6); external context sources as linked provenance only.",
       "value_proposition": [
         "Makes adoption feasible: L1 needs one small script instead of eight complex gates",
@@ -60,7 +86,15 @@
       "released_at": "2026-12-05",
       "breaking": false,
       "sha256_12": "ef438b337934",
-      "affected_modules": ["CORE", "S", "I", "A", "O", "D", "T"],
+      "affected_modules": [
+        "CORE",
+        "S",
+        "I",
+        "A",
+        "O",
+        "D",
+        "T"
+      ],
       "summary": "Initial public v1.0.0 release: M1-M16 core commandments, Class P/C/A proportional change tiers, Rules 1-24 (AST + MinHash + Behavioral I/O clone detection, hybrid static+runtime caller reachability, OTel-style [fl:ID] span auditing, canonical JSONL project graph, Phase-8 golden evals), multi-dimensional test sobriety (<=5 cases/file, CCN <= 3, PBT), and 4-Gate Dynamic Upstream Agent Reasoning Protocol.",
       "value_proposition": [
         "Eliminates disguised duplicate functions via AST Type-1/2/3, MinHash, and pure-function I/O probing",
