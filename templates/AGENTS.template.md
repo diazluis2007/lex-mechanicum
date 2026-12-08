@@ -43,9 +43,11 @@ Never load the entire specification file at once unless migrating versions:
    - Execute all builds, linters, graph generation, and tests inside the rootless, offline (`--network=none`) container via the single verification command in `BASE-CONFORMANCE.md`. Present work only when output is `VERIFIED (Ln)` at the declared level.
 6. **Follow the Prescribed Process, Leave Its Evidence (`M1`, Rules 25–26):** `gate: G-PROCESS`
    - Use the scripts and orders this file and `BASE-CONFORMANCE.md` prescribe; never replace them with ad-hoc code. Commit the test citing a requirement (`req: ID`) before the code that tags it.
+   - If an instruction here is wrong or obsolete, fix its binding or escalate; never work around it silently.
 7. **Impact Evidence on Every Commit That Edits What Exists (Rules 18, 27):** `gate: G-PROCESS`
    - Stage the change, run the impact order (with the reference toolset: `python3 tools/instrumentum.pyz graph impact`), read the dependents it lists, fix or retire the affected ones, and put its `Impact: <12_HEX>` line in the last paragraph of the commit message. A commit that changes or removes a tagged capability or a contract file without the matching trailer fails verification.
-   - If an instruction here is wrong or obsolete, fix its binding or escalate; never work around it silently.
+8. **Iterate on the Graph's Scope, Close on the Whole Suite (`§7.8`, from `L2`):** `gate: review-only`
+   - While working, run only the test files `graph-cli impact --tests` selects for the staged change (with the reference toolset: `python3 tools/instrumentum.pyz graph impact --tests`) plus the tests you add; before adding a case, read the capability's and requirement's incoming `verifies` edges and extend the existing case instead of adding a parallel one; never report a scoped run as verification: only `./scripts/verify` over the whole suite gives the verdict. At `L1`, or when no `verifies` edge reaches what you changed, run the whole suite.
 
 ---
 
