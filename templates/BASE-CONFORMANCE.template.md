@@ -30,7 +30,7 @@ Mandatory-Base: v1.5.0 | Repo: https://github.com/diazluis2007/lex-mechanicum.gi
 - **Test Sobriety Ceilings (§7):**
   Max `5` test cases per requirement per layer (fallback: `5` per file for tests without `req:` marker) · Max Cyclomatic Complexity `CCN <= 3` per test · Max `8` rows per parameterized equivalence table · Unit timeout `<= 500ms` · Integration timeout `<= 5s`.
 - **Redundant-Case Guard (§7.1):** structural similarity `0.85` (from L2) · footprint: executed lines (from L3) · Bounded mutation dominance (§10.2): `<N>` mutants and `<S>` s per disputed pair; whole-codebase mutation only on the owner's request
-- **File Categories (`M13`):** every tracked file matches one: sources `<globs>` · tests `<globs>` · docs `<globs>` · templates `<globs>` · data `<globs>` · tooling `<globs>` · exceptions `<path — Verifier reason | none>`
+- **File Categories (`M13`):** every tracked file matches one: sources `<globs>` · tests `<globs; include formal/** with Module F>` · docs `<globs>` · templates `<globs>` · data `<globs>` · tooling `<globs>` · exceptions `<path — Verifier reason | none>`
 - **Instruction Sections (Rule 25):** `<all sections of AGENTS.md | list of headings>`
 - **Brevity Ceilings (§7.7, `G-LINT`):** comment line `100` chars · comment block `3` lines · docstring `200` chars · commit subject `72` chars · commit body `400` chars · PR description `1500` chars · agent final report `800` chars · Raised ceilings: `<none | channel=N — Verifier justification>`
 - **Anti-Slop Lint Rule Set (§7.6, `G-LINT`):**
