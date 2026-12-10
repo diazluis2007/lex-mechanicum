@@ -1,8 +1,26 @@
 {
   "schema_version": "1.0",
   "specification": "Base Technical Specification for AI-Agent Engineering",
-  "latest_version": "1.4.0",
+  "latest_version": "1.5.0",
   "releases": [
+    {
+      "version": "1.5.0",
+      "tag": "v1.5.0",
+      "released_at": "2026-12-10",
+      "breaking": false,
+      "sha256_12": "05de8e60bdd7",
+      "affected_modules": [
+        "CORE",
+        "F"
+      ],
+      "summary": "Formal verification release: optional Module F (§3) selects, through triggers recorded in a Formal Register (F1), elements whose correctness depends on interleavings of concurrent actors or protocols (bounded TLA+ model checking with TLC, F2) or on universal properties over unbounded inputs (Lean proofs free of sorry/admit with checked axioms, F3); every entry names a model-to-code conformance oracle (F4); statements are Verifier-authored protected oracles while proofs may be delegated (F5); formal artifacts link into the graph and retire with their element (F6). New G-FORMAL gate at L3 when the module is active; formal/ files belong to the tests category (M13).",
+      "value_proposition": [
+        "Races, lost updates, and retry or lease protocol faults that sampled tests miss are found by exhaustive bounded model checking",
+        "High-importance pure logic (money, ordering, round-trips, access control) is proved for all inputs, not sampled",
+        "Each formal artifact is tied to the shipped code by a conformance oracle, so a proof of a stale model fails"
+      ],
+      "migration_notes": "Run the 4 gates of §16.2. Projects without concurrent protocols or high-importance pure logic with universal properties leave Module F inactive and only update the header (no new obligation). Projects that activate it add F to Modules, the Formal Register and G-FORMAL to BASE-CONFORMANCE.md, formal/** to the tests category, and the formal-verification instruction of the AGENTS.md template; instrumentum v0.7.0 does not provide G-FORMAL, so bind pinned TLC and Lean toolchains."
+    },
     {
       "version": "1.4.0",
       "tag": "v1.4.0",
