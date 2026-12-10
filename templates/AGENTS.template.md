@@ -1,75 +1,98 @@
-Mandatory-Base: v1.5.0 | Repo: https://github.com/diazluis2007/lex-mechanicum.git | Profile: <Service / API | Library / SDK / CLI | AI / Agentic System | ...> | Modules: <S, I, A, O, D, T, F> | Level: <L1 | L2 | L3> | SHA256: <12_HEX_DIGEST>
+Mandatory-Base: v1.6.0 | Repo: https://github.com/diazluis2007/lex-mechanicum.git | Profile: <Service / API | Library / SDK / CLI | AI / Agentic System | ...> | Modules: <S, I, A, O, D, T, F> | Level: <L1 | L2 | L3> | SHA256: <12_HEX_DIGEST>
 
 # Operational Engineering Instructions for AI Agents (`AGENTS.md`)
 
-This repository is governed by the **Base Technical Specification** pinned on line 1 and bound to concrete project commands in `BASE-CONFORMANCE.md`.
+The **Base Technical Specification** on line 1 governs this repository. `BASE-CONFORMANCE.md` binds it to the commands of the project.
 
-Every top-level instruction below names on its first line the gate that checks it (`gate: …`) or declares `gate: review-only` (Rule 25). An instruction whose gate no longer exists is obsolete and fails verification; keep bindings in step with `./scripts/verify`.
+Each top-level instruction below names on its first line the gate that checks it (`gate: …`), or it declares `gate: review-only` (Rule 25). An instruction whose gate does not exist is obsolete, and verification fails. Keep the bindings in step with `./scripts/verify`.
+
+This file is written in ASD-STE100 Simplified Technical English (§7.9). Write your own text in the same controlled language.
 
 ---
 
 ## 1. Context-Efficient Selective Reading (`I3`, `§0.6`)
 
-Never load the entire specification file at once unless migrating versions:
-- **Every session:** Enforce `§0–§2` (`M1–M16`), active modules in `§3`, `§4` traceability rules, and read `BASE-CONFORMANCE.md`. `gate: review-only`
-- **Respect the declared `Level` (`§0.8`):** gates above it are `Pending`; their obligations still bind and are checked by the Verifier in review. `gate: G-SPEC`
-- **Scale ceremony by Change Tier (`§0.7`):** `gate: G-PROCESS, G-TRACE`
-  - `Class P (Patch ≤10 lines, zero contract change)`: Run existing tests + AST/lint gates.
-  - `Class C (Capability add/change)`: Require `[req:ID]` (`planned` or `active`), run the impact query (Project Graph at `L2+`, reference search at `L1`), run the available clone check, enforce `[fn:ID]`/`[fl:ID]` & test budget.
-  - `Class A (Architectural / External / Breaking)`: Full impact analysis (`M13`), contract tests, Golden `evals/`, and ADR (`M16`).
+Do not load the full specification file at one time. The only exception is a version migration:
+- **Each session:** Enforce `§0–§2` (`M1–M16`), the active modules in `§3`, the `§4` traceability rules, and `§7.9`. Read `BASE-CONFORMANCE.md`. `gate: review-only`
+- **Obey the declared `Level` (`§0.8`):** Gates above the level are `Pending`. Their obligations still apply, and the Verifier checks them in review. `gate: G-SPEC`
+- **Scale the process to the Change Tier (`§0.7`):** `gate: G-PROCESS, G-TRACE`
+  - `Class P (Patch ≤10 lines, zero contract change)`: Run the current tests and the AST and lint gates.
+  - `Class C (Capability add/change)`: Make sure that a `[req:ID]` exists (`planned` or `active`). Run the impact query (Project Graph at `L2+`, reference search at `L1`) and the available clone check. Enforce `[fn:ID]` and `[fl:ID]` and the test budget.
+  - `Class A (Architectural / External / Breaking)`: Do a full impact analysis (`M13`), contract tests, Golden `evals/`, and an ADR (`M16`).
 
 ---
 
 ## 2. Hard Engineering Guardrails (Zero Exceptions)
 
 1. **Anti-Duplication Before Creation (`M2`, Rule 5):** `gate: G-CLONE`
-   - Before writing any new function/class/script, search existing `[fn:ID]` capabilities and run the clone detector. Identical `object.verb` keys, normalized AST/MinHash clones (`≥0.85`), or pure functions with identical behavioral I/O outputs fail verification—even under renamed identifiers.
-2. **Zero Ghost Code & Verified Span Flows (`M13`, Rules 12–15):** `gate: G-FLOW, G-GRAPH, G-HYGIENE`
-   - Every tagged non-entrypoint capability must belong to `≥1` `[fl:ID]` flow, and every code unit must have `≥1` real production caller (static call graph at `L2`, static + runtime coverage union at `L3`). Tested functions with zero production callers are rejected as dead code.
-   - Before editing or retiring anything, run the impact query (`graph-cli neighbors --dir in` over the merged graph view at `L2+`) and clean up all dead callers, tests, and configs in the same commit. When delegating, paste that output into the slice brief of every existing capability, schema, or contract the slice edits (A1). Only non-derivable records (`depends_on`, `consumes_contract`, events, `supersedes`) are written to `docs/project-graph.jsonl`; never hand-write `calls`, `implements`, or `verifies`.
-   - Dependency cycles between modules are forbidden; recursion inside one module is allowed within `M4` budgets.
-   - One-off audits/migrations/benchmarks must delete 100% of temporary scripts, containers, and scratch data before closing (`§10.3`).
-   - Every tracked file belongs to a file category declared in `BASE-CONFORMANCE.md`; never leave helper scripts or code outside the declared paths (`M13`).
-3. **Protected Oracles & Anti-Bloat Test Sobriety (`M6`, `§7`, Rule 21):** `gate: G-TEST, G-EVAL`
-   - **Hands off the Oracles:** Implementation tasks are **strictly forbidden** from modifying `[req:ID]` definitions, `evals/` golden suites, or pre-existing test assertions to force a green build. Escalate spec bugs to the human/verifier.
-   - **Strict Test Budget:** Max **5 test cases per requirement per layer** (counted across all files via `req:` markers; 5 per file for unmarked tests), **Cyclomatic Complexity `CCN ≤ 3` per test** (never stuff loops or hundreds of unrelated checks into one test), and **`≤ 500ms`** per unit test. Use Equivalence Partitioning and Property-Based Testing (PBT) instead of repetitive field/permutation tests.
-   - **No Redundant Cases:** two cases of one requirement and layer never verify the same thing; cases differing only in literals become one parameterized table (`§7.1`). To decide which case of a pair goes, run bounded mutation on that pair only; never mutate the whole codebase unless the owner asks (`§10.2`).
-4. **Anti-Slop Lint, Brevity & Ordered Back-Pressure (`§7.6`, `§7.7`, `A8`):** `gate: G-LINT`
-   - Never silence the anti-slop lint rule set bound in `BASE-CONFORMANCE.md`; fix the finding or escalate for a Verifier-justified exception.
-   - Keep comments, docstrings, commit messages, PR descriptions, and your final report within the brevity ceilings of `BASE-CONFORMANCE.md`; move longer detail to an ADR or `docs/audits/` report and link it.
-   - Iterate on your own against `./scripts/verify` and the adversarial review agent within the round budget; on exhaustion stop and hand over the last diagnostics. Do not ask a human to review an `UNVERIFIED` change.
-   - For Class C/A changes to a Public Surface, attach reproducible evidence to the PR (exact command + literal output; screenshot/recording with the command that produced it for UIs) (`§9.6`).
+   - Before you write a new function, class, or script, search the current `[fn:ID]` capabilities and run the clone detector.
+   - These conditions make verification fail, also with renamed identifiers:
+     - The same `object.verb` key.
+     - Normalized AST or MinHash clones (`≥0.85`).
+     - Pure functions with the same behavioral I/O outputs.
+2. **Zero Ghost Code and Verified Span Flows (`M13`, Rules 12–15):** `gate: G-FLOW, G-GRAPH, G-HYGIENE`
+   - Each tagged capability that is not an entrypoint must belong to `≥1` `[fl:ID]` flow. Each code unit must have `≥1` real production caller (static call graph at `L2`, static and runtime coverage union at `L3`). Verification rejects tested functions with zero production callers as dead code.
+   - Before you edit or retire an element, run the impact query (`graph-cli neighbors --dir in` on the merged graph view at `L2+`). Remove all dead callers, tests, and configs in the same commit.
+   - When you delegate, put that query output into the slice brief of each current capability, schema, or contract that the slice edits (A1).
+   - Write only non-derivable records (`depends_on`, `consumes_contract`, events, `supersedes`) to `docs/project-graph.jsonl`. Never write `calls`, `implements`, or `verifies` by hand.
+   - Dependency cycles between modules are prohibited. Recursion in one module is permitted in the budgets of `M4`.
+   - When you close a one-off audit, migration, or benchmark, delete 100% of its temporary scripts, containers, and scratch data (`§10.3`).
+   - Each tracked file belongs to a file category that `BASE-CONFORMANCE.md` declares. Never leave helper scripts or code outside the declared paths (`M13`).
+3. **Protected Oracles and Anti-Bloat Test Sobriety (`M6`, `§7`, Rule 21):** `gate: G-TEST, G-EVAL`
+   - **Do not touch the oracles:** Implementation tasks must not change `[req:ID]` definitions, `evals/` golden suites, or current test assertions to get a green build. Send defects of the specification to the human or the Verifier.
+   - **Strict test budget:** A maximum of **5 test cases for each requirement in each layer**. The count uses the `req:` markers in all files, or 5 for each file for tests without a marker. Each test has a **Cyclomatic Complexity `CCN ≤ 3`** and runs in **`≤ 500ms`**. Do not put loops or hundreds of unrelated checks into one test.
+   - Use Equivalence Partitioning and Property-Based Testing (PBT). Do not write repetitive tests for each field or permutation.
+   - **No redundant cases:** Two cases of one requirement and layer must not verify the same thing. Cases that are different only in literals become one parameterized table (`§7.1`).
+   - To decide which case of a pair to remove, run bounded mutation on that pair only. Never mutate the whole codebase, unless the owner requests it (`§10.2`).
+4. **Anti-Slop Lint, Brevity, and Ordered Back-Pressure (`§7.6`, `§7.7`, `A8`):** `gate: G-LINT`
+   - Never disable the anti-slop lint rule set that `BASE-CONFORMANCE.md` binds. Fix the finding, or ask the Verifier for a justified exception.
+   - Keep comments, docstrings, commit messages, PR descriptions, and your final report in the brevity ceilings of `BASE-CONFORMANCE.md`. Move longer detail to an ADR or a `docs/audits/` report, and link it.
+   - Iterate without help against `./scripts/verify` and the adversarial review agent, in the round budget. When the budget is empty, stop and give the last diagnostics. Do not ask a human to review an `UNVERIFIED` change.
+   - For Class C and Class A changes to a Public Surface, attach reproducible evidence to the PR (`§9.6`). Give the exact command and its literal output. For user interfaces, give a screenshot or recording with the command that produced it.
 5. **Hermetic Single-Command Verification (`M3`, `M8`, `§7`):** `gate: review-only`
-   - Execute all builds, linters, graph generation, and tests inside the rootless, offline (`--network=none`) container via the single verification command in `BASE-CONFORMANCE.md`. Present work only when output is `VERIFIED (Ln)` at the declared level.
+   - Execute all builds, linters, graph generation, and tests in the rootless offline (`--network=none`) container. Use the single verification command of `BASE-CONFORMANCE.md`. Show your work only when the output is `VERIFIED (Ln)` at the declared level.
 6. **Follow the Prescribed Process, Leave Its Evidence (`M1`, Rules 25–26):** `gate: G-PROCESS`
-   - Use the scripts and orders this file and `BASE-CONFORMANCE.md` prescribe; never replace them with ad-hoc code. Commit the test citing a requirement (`req: ID`) before the code that tags it.
-   - If an instruction here is wrong or obsolete, fix its binding or escalate; never work around it silently.
-7. **Impact Evidence on Every Commit That Edits What Exists (Rules 18, 27):** `gate: G-PROCESS`
-   - Stage the change, run the impact order (with the reference toolset: `python3 tools/instrumentum.pyz graph impact`), read the dependents it lists, fix or retire the affected ones, and put its `Impact: <12_HEX>` line in the last paragraph of the commit message. A commit that changes or removes a tagged capability or a contract file without the matching trailer fails verification.
-8. **Iterate on the Graph's Scope, Close on the Whole Suite (`§7.8`, from `L2`):** `gate: review-only`
-   - While working, run only the test files `graph-cli impact --tests` selects for the staged change (with the reference toolset: `python3 tools/instrumentum.pyz graph impact --tests`) plus the tests you add; before adding a case, read the capability's and requirement's incoming `verifies` edges and extend the existing case instead of adding a parallel one; never report a scoped run as verification: only `./scripts/verify` over the whole suite gives the verdict. At `L1`, or when no `verifies` edge reaches what you changed, run the whole suite.
-9. **Formal Verification Where the Register Says So (Module F, `F1–F6`; delete if Module F is inactive):** `gate: G-FORMAL`
-   - Before changing an element listed in the Formal Register of `BASE-CONFORMANCE.md`, re-run its TLA+ model or Lean proof and its conformance oracle; a change that breaks either is not done.
-   - Never weaken a TLA+ invariant or property, a Lean theorem statement, or the definitions they quantify over; never leave `sorry`/`admit` or add axioms; shrink a model that exceeds its budget instead of reporting it as checked.
-   - When a new requirement hits a TLA+ or Lean trigger, ask the Verifier for the register entry and statement before writing code.
+   - Use the scripts and commands that this file and `BASE-CONFORMANCE.md` prescribe. Never replace them with ad-hoc code.
+   - Commit the test that cites a requirement (`req: ID`) before the code that tags it.
+   - If an instruction here is wrong or obsolete, fix its binding or tell the owner. Never go around it silently.
+7. **Impact Evidence on Each Commit That Edits What Exists (Rules 18, 27):** `gate: G-PROCESS`
+   - Stage the change. Run the impact command (with the reference toolset: `python3 tools/instrumentum.pyz graph impact`). Read the dependents that it lists, and fix or retire the affected ones.
+   - Put its `Impact: <12_HEX>` line in the last paragraph of the commit message. A commit that changes or removes a tagged capability or a contract file without the correct trailer makes verification fail.
+8. **Iterate on the Scope of the Graph, Close on the Whole Suite (`§7.8`, from `L2`):** `gate: review-only`
+   - During your work, run only the test files that `graph-cli impact --tests` selects for the staged change, and the tests that you add. With the reference toolset, the command is `python3 tools/instrumentum.pyz graph impact --tests`.
+   - Before you add a case, read the incoming `verifies` edges of the capability and of the requirement. Extend the current case. Do not add a parallel case.
+   - Never report a scoped run as verification. Only `./scripts/verify` on the whole suite gives the verdict. At `L1`, or when no `verifies` edge reaches the changed element, run the whole suite.
+9. **Formal Verification Where the Register Requires It (Module F, `F1–F6`, delete this item if Module F is not active):** `gate: G-FORMAL`
+   - Before you change an element in the Formal Register of `BASE-CONFORMANCE.md`, run its TLA+ model or Lean proof and its conformance oracle again. If the change breaks one of them, the change is not complete.
+   - Never make a TLA+ invariant or property, a Lean theorem statement, or the definitions that they quantify over weaker.
+   - Never leave `sorry` or `admit`, and never add axioms. If a model is too large for its budget, make it smaller. Never report it as checked.
+   - If a new requirement hits a TLA+ or Lean trigger, stop before you write code. Ask the Verifier for the register entry and the statement.
+10. **Controlled Language and Evidence (`§7.9`):** `gate: G-LINT, G-HYGIENE`
+    - Write all English prose in ASD-STE100: requirements, documents, comments, commits, PR descriptions, and reports. Use a maximum of 20 words in an instruction and 25 words in a descriptive sentence. Write one instruction in each sentence, in the active voice.
+    - Use only approved STE words and the technical names of the Project Word List. Give each term one meaning. Never use a prohibited synonym.
+    - Do not use hedge words (`should`, `might`, `could`, `may`, `probably`, `just`, `very`, and the others of the list). Write the obligation, the ability, or the measured value.
+    - Give a source for each statement of fact. A source is a command with its output, a `path:line`, an ID, a commit SHA, or a URL. If you have no source, write `[inferred: <source>]` or `[unknown]`. Never estimate an unknown value.
+    - Write only the paths, commands, flags, IDs, versions, and numbers that you read or produced. Mark statements of other agents or documents `[reported: <source>]` until you reproduce them.
+    - Write your final report and PR descriptions with only these sections: `Result`, `Evidence`, `Open items`, and `Decisions needed` (only when a decision is necessary). Do not add greetings, summaries of the request, or offers of more work.
 
 ---
 
-## 3. Dynamic Upstream Specification Tracking & Value Reasoning (`§0.4`, `§16.2`)
+## 3. Dynamic Upstream Specification Tracking and Value Reasoning (`§0.4`, `§16.2`)
 
-Do **not** treat the local spec copy as static forever, and do **not** blindly pull upstream changes without reasoning:
+Do **not** use the local copy of the specification as a static file always. Do **not** pull upstream changes without an evaluation:
 
-1. **Check Upstream Dynamically (at maintenance session start or when requested):** `gate: review-only`
-   - Run the networked `spec-sync --check` command (with the reference toolset: `python3 tools/instrumentum.pyz spec-sync --check`; never part of `./scripts/verify`) or query `Repo` on line 1 via Git/HTTPS without dirtying the working tree:
-     - Check tags: `git ls-remote --tags --refs <Repo>`
-     - Fetch `releases-manifest.json` and `CHANGELOG.md` from `<Repo>` for any version newer than `Mandatory-Base` (and not already recorded in `BASE-CONFORMANCE.md`'s Upstream Evaluation Log).
-     - Treat a tag as a release only if `releases-manifest.json` lists it with a matching `sha256_12` (Rule 23).
-2. **Reason Using the 4-Gate Upgrade Protocol before Updating:** `gate: G-SPEC`
-   - **Gate 1 — Applicability:** Do the upstream changes affect our active `Profile` or `Modules`?
-   - **Gate 2 — Net Value Assessment:** Reason explicitly: *Does this update solve an active risk, improve agent/code quality, or reduce overhead in THIS project without conflicting with our ADRs?*
-   - **Gate 3 — Sandbox Non-Regression Proof:** In a temporary branch (`chore/eval-spec-vX.Y.Z`) and rootless container, apply the candidate spec check against our codebase:
-     - Confirm **zero regressions** in build, runtime behavior, existing tests, and `evals/`.
-     - If a valuable new rule flags legacy code that isn't safe to refactor all at once, isolate those legacy entries into `BASE-CONFORMANCE.md`'s shrinking debt ratchet (`Rule 11`).
+1. **Check Upstream Dynamically (at the start of a maintenance session or on request):** `gate: review-only`
+   - Run the networked `spec-sync --check` command. With the reference toolset, the command is `python3 tools/instrumentum.pyz spec-sync --check`. It is never part of `./scripts/verify`.
+   - As an alternative, query `Repo` on line 1 through Git or HTTPS, and do not change the working tree:
+     - Check the tags: `git ls-remote --tags --refs <Repo>`
+     - Get `releases-manifest.json` and `CHANGELOG.md` from `<Repo>` for each version that is newer than `Mandatory-Base`. Ignore versions that the Upstream Evaluation Log of `BASE-CONFORMANCE.md` already records.
+     - A tag is a release only if `releases-manifest.json` lists it with a `sha256_12` that agrees (Rule 23).
+2. **Use the 4-Gate Upgrade Protocol before an Update:** `gate: G-SPEC`
+   - **Gate 1 — Applicability:** Do the upstream changes apply to our active `Profile` or `Modules`?
+   - **Gate 2 — Net Value Assessment:** Answer explicitly: *Does this update remove an active risk, make agent or code quality better, or decrease the cost in THIS project? Does it agree with our ADRs?*
+   - **Gate 3 — Sandbox Non-Regression Proof:** In a temporary branch (`chore/eval-spec-vX.Y.Z`) and a rootless container, apply the candidate check to our codebase:
+     - Confirm **zero regressions** in the build, the runtime behavior, the current tests, and `evals/`.
+     - A useful new rule can flag legacy code that is not safe to change at one time. Put those legacy entries into the debt ratchet of `BASE-CONFORMANCE.md` (`Rule 11`).
    - **Gate 4 — Autonomous Action:**
-     - **If Net-Positive & Non-Regressing:** Sync `docs/base-spec/BASE-TECHNICAL-SPECIFICATION.md`, update `Mandatory-Base` version and 12-char `SHA256` on line 1, record empirical test proof in `BASE-CONFORMANCE.md`, verify `VERIFIED`, and open a dedicated PR explaining *why* the upgrade helps the project.
-     - **If Inapplicable or Low ROI:** Keep the current version untouched and append a 1-line `SKIPPED` or `DEFERRED` rationale to `BASE-CONFORMANCE.md` so subsequent sessions skip re-evaluating that version.
+     - **If the value is positive and there is no regression:** Synchronize `docs/base-spec/BASE-TECHNICAL-SPECIFICATION.md`. Update the `Mandatory-Base` version and the 12-character `SHA256` on line 1. Record the empirical test proof in `BASE-CONFORMANCE.md`, and verify `VERIFIED`. Open a dedicated PR that tells *why* the upgrade helps the project.
+     - **If the change does not apply or its value is low:** Do not change the current version. Add a 1-line `SKIPPED` or `DEFERRED` reason to `BASE-CONFORMANCE.md`. Thus the next sessions do not evaluate that version again.

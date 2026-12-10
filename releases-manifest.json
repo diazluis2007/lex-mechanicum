@@ -1,8 +1,28 @@
 {
   "schema_version": "1.0",
   "specification": "Base Technical Specification for AI-Agent Engineering",
-  "latest_version": "1.5.0",
+  "latest_version": "1.6.0",
   "releases": [
+    {
+      "version": "1.6.0",
+      "tag": "v1.6.0",
+      "released_at": "2026-12-10",
+      "breaking": false,
+      "sha256_12": "58a7e6c1083e",
+      "affected_modules": [
+        "CORE",
+        "A",
+        "T"
+      ],
+      "summary": "Controlled language release: new §7.9 makes ASD-STE100 Simplified Technical English the language of all English prose of agents. Writing rules STE1-STE11 limit sentence length (20 words for instructions, 25 for descriptions), paragraphs, voice, verb forms, noun clusters, and vocabulary. They give one meaning to each term and prohibit hedge words. Evidence rules EV1-EV4 require a source or an Evidence Label for each fact, prohibit invented references, and fix the report structure. G-LINT and G-HYGIENE check the structure from L1, and the vocabulary against a Project Word List from L2. Appendix B lists the technical names, and all English documents are rewritten in STE.",
+      "value_proposition": [
+        "Agents write short, direct sentences with one meaning for each word, so a reviewer can read and check them",
+        "Each statement of fact in a report or PR shows its source, or it is labeled as inferred, reported, or unknown",
+        "Agents cannot cite paths or IDs that do not exist, because verification resolves them",
+        "Agent reports have a fixed structure, without greetings, summaries of the request, or offers of more work"
+      ],
+      "migration_notes": "Run the 4 gates of §16.2. In BASE-CONFORMANCE.md, declare the ASD-STE100 issue, the Project Word List, and the hedge list. Add the controlled-language instruction of the AGENTS.md template. Before you enable the check, run it on the current documents, and add the true technical names to the Project Word List. Put the findings that exist into the §7.9 debt list (Rule 11). The vocabulary check (STE7) starts at L2 and needs a licensed STE dictionary, and instrumentum v0.7.0 does not give the §7.9 checks."
+    },
     {
       "version": "1.5.0",
       "tag": "v1.5.0",
@@ -13,13 +33,13 @@
         "CORE",
         "F"
       ],
-      "summary": "Formal verification release: optional Module F (§3) selects, through triggers recorded in a Formal Register (F1), elements whose correctness depends on interleavings of concurrent actors or protocols (bounded TLA+ model checking with TLC, F2) or on universal properties over unbounded inputs (Lean proofs free of sorry/admit with checked axioms, F3); every entry names a model-to-code conformance oracle (F4); statements are Verifier-authored protected oracles while proofs may be delegated (F5); formal artifacts link into the graph and retire with their element (F6). New G-FORMAL gate at L3 when the module is active; formal/ files belong to the tests category (M13).",
+      "summary": "Formal verification release: optional Module F (§3) uses triggers that a Formal Register records (F1). The triggers select elements whose correctness depends on interleavings of concurrent actors or on protocols (bounded TLA+ model checks with TLC, F2). They also select elements with universal properties over inputs without limit (Lean proofs without sorry or admit, with checked axioms, F3). Each entry names a model-to-code conformance oracle (F4), and the Verifier writes the statements as protected oracles (F5). The proofs can be delegated (F5), and formal artifacts link into the graph and retire with their element (F6). The new G-FORMAL gate applies at L3 when the module is active, and formal/ files are tests (M13).",
       "value_proposition": [
-        "Races, lost updates, and retry or lease protocol faults that sampled tests miss are found by exhaustive bounded model checking",
-        "High-importance pure logic (money, ordering, round-trips, access control) is proved for all inputs, not sampled",
-        "Each formal artifact is tied to the shipped code by a conformance oracle, so a proof of a stale model fails"
+        "Exhaustive bounded model checks find races, lost updates, and retry or lease protocol faults that sampled tests miss",
+        "Proofs cover high-importance pure logic (money, order, round-trips, access control) for all inputs, not for samples",
+        "A conformance oracle connects each formal artifact to the shipped code, so the proof of a stale model fails"
       ],
-      "migration_notes": "Run the 4 gates of §16.2. Projects without concurrent protocols or high-importance pure logic with universal properties leave Module F inactive and only update the header (no new obligation). Projects that activate it add F to Modules, the Formal Register and G-FORMAL to BASE-CONFORMANCE.md, formal/** to the tests category, and the formal-verification instruction of the AGENTS.md template; instrumentum v0.7.0 does not provide G-FORMAL, so bind pinned TLC and Lean toolchains."
+      "migration_notes": "Run the 4 gates of §16.2. Projects without concurrent protocols, or without high-importance pure logic with universal properties, keep Module F inactive and only update the header. Projects that enable it add F to Modules, and the Formal Register and G-FORMAL to BASE-CONFORMANCE.md. They also add formal/** to the tests category. They add the formal-verification instruction of the AGENTS.md template. instrumentum v0.7.0 does not give G-FORMAL, so bind pinned TLC and Lean toolchains."
     },
     {
       "version": "1.4.0",
@@ -31,13 +51,13 @@
         "CORE",
         "A"
       ],
-      "summary": "Impact evidence release: Rule 27 in G-PROCESS (L2) requires an `Impact:` trailer on every commit that changes or removes an existing tagged capability, an untagged helper it names, or a stored contract's file, with a digest verification recomputes from the parent's graph; the incoming impact query is mandatory in slice briefs (A1, §11, §12); graph-scoped iteration (§7.8): agents run only the tests the graph selects while working and read existing coverage before adding cases, and only the whole suite gives the verdict.",
+      "summary": "Impact evidence release: Rule 27 in G-PROCESS (L2) requires an `Impact:` trailer on some commits. These commits change or remove a current tagged capability, a helper without a tag that it names, or the file of a stored contract. Verification calculates the digest again from the graph of the parent. The incoming impact query is mandatory in slice briefs (A1, §11, §12). With graph-scoped iteration (§7.8), agents run only the selected tests and read the current coverage first, and only the whole suite gives the verdict.",
       "value_proposition": [
-        "Every edit to existing code leaves proof that its dependents list was generated for that exact change",
-        "Agents iterate on the few tests the graph selects instead of the whole suite or a hand-picked set",
-        "Existing coverage is read before a new case is written, so parallel redundant tests stop appearing"
+        "Each edit to current code leaves proof that the dependents list of that exact change was generated",
+        "Agents iterate on the few tests that the graph selects, not on the whole suite or a set that they select by hand",
+        "Agents read the current coverage before they write a new case, so parallel redundant tests stop"
       ],
-      "migration_notes": "Run the 4 gates of §16.2. At L2+, bind Rule 27 (with instrumentum: v0.7.0 or later, `graph impact`) and add the two AGENTS.md instructions of the template (impact evidence, gated by G-PROCESS; scoped iteration, review-only). On a branch already open, add the `Impact:` line to each commit that edits existing code before merging. L1 projects only update the header."
+      "migration_notes": "Run the 4 gates of §16.2. At L2+, bind Rule 27 (with instrumentum v0.7.0 or later, `graph impact`). Add the two AGENTS.md instructions of the template: impact evidence (gate G-PROCESS) and scoped iteration (review-only). On a branch that is already open, add the `Impact:` line to each commit that edits current code before the merge. L1 projects only update the header."
     },
     {
       "version": "1.3.0",
@@ -48,13 +68,13 @@
       "affected_modules": [
         "CORE"
       ],
-      "summary": "Bounded mutation release: test pruning (§10.2) no longer records a whole-suite mutation score; mutation dominance mutates only the source lines in the footprints of a disputed pair, runs only those two cases, under a mutant cap and a wall-clock budget, and can prove a pair not redundant; whole-codebase mutation is an owner-requested audit only (§10.2.6, M5 mechanism).",
+      "summary": "Bounded mutation release. Test pruning (§10.2) does not record a mutation score of the whole suite. Mutation dominance mutates only the source lines in the footprints of a disputed pair. It runs only those two cases, with a mutant cap and a wall-clock budget, and it can prove that a pair is not redundant. Mutation of the whole codebase is only an audit that the owner requests (§10.2.6, mechanism of M5).",
       "value_proposition": [
-        "Pruning a redundant pair costs a few dozen mutants and two test cases, not thousands of mutants",
-        "A flagged pair can be cleared as not redundant with evidence instead of judgment",
-        "Whole-codebase mutation never runs unless the owner asks for that audit"
+        "The pruning of a redundant pair costs a few dozen mutants and two test cases, not thousands of mutants",
+        "Evidence, not judgment, can show that a flagged pair is not redundant",
+        "Mutation of the whole codebase never runs, unless the owner requests that audit"
       ],
-      "migration_notes": "Replace the mutation-tool binding of BASE-CONFORMANCE.md with the bounded-dominance budget (mutants and seconds per disputed pair). Remove any whole-suite mutation step from pruning or verification. With instrumentum: v0.6.0 or later (`dominance`)."
+      "migration_notes": "Replace the mutation-tool binding of BASE-CONFORMANCE.md with the bounded-dominance budget (mutants and seconds for each disputed pair). Remove each whole-suite mutation step from pruning or verification. With instrumentum: v0.6.0 or later (`dominance`)."
     },
     {
       "version": "1.2.0",
@@ -65,15 +85,15 @@
       "affected_modules": [
         "CORE"
       ],
-      "summary": "Process and brevity release: redundant-case guard in G-TEST (structural from L2, executed-line footprint from L3; pruning by mutation dominance where a mutation tool is bound, otherwise by the Verifier); brevity budget per channel in G-LINT (comments, docstrings, commits, PRs, agent reports); resolvable instruction references (M12) and zero loose files outside declared categories (M13) in G-HYGIENE; new G-PROCESS gate at L2 with instruction-to-gate binding (Rule 25) and red-before-green commit order (Rule 26).",
+      "summary": "Process and brevity release: a redundant-case guard in G-TEST (structural from L2, footprint of executed lines from L3). Mutation dominance decides the pruning where a mutation tool is bound. In other cases the Verifier decides. A brevity budget for each channel in G-LINT (comments, docstrings, commits, PRs, agent reports). Instruction references that resolve (M12), and zero loose files outside the declared categories (M13), in G-HYGIENE. A new G-PROCESS gate at L2 with instruction-to-gate binding (Rule 25) and red-before-green commit order (Rule 26).",
       "value_proposition": [
-        "Makes skipped process visible: every agent instruction names the gate that checks it or is declared review-only",
-        "Proves the criterion came before the code from the branch history",
-        "Leaves no loose code outside the gated paths and no instruction citing what no longer exists",
-        "Keeps comments, commits, PRs and agent reports short enough to review",
-        "Flags redundant test cases by structure and by executed lines"
+        "Skipped process becomes visible: each agent instruction names the gate that checks it, or it is declared review-only",
+        "The branch history proves that the criterion came before the code",
+        "No loose code stays outside the gated paths, and no instruction cites what does not exist",
+        "Comments, commits, PRs, and agent reports stay short, so a reviewer can read them",
+        "The guard flags redundant test cases by structure and by executed lines"
       ],
-      "migration_notes": "Add a `gate:` binding (or `gate: review-only`) to every instruction of AGENTS.md; declare file categories, brevity ceilings, instruction sections and the allowed redundant tests in BASE-CONFORMANCE.md; ratchet pre-existing brevity, loose-file and redundant-test findings into the Rule 11 debt list. With instrumentum: v0.5.0 or later."
+      "migration_notes": "Add a `gate:` binding (or `gate: review-only`) to each instruction of AGENTS.md. Declare the file categories, brevity ceilings, instruction sections, and permitted redundant tests in BASE-CONFORMANCE.md. Put the brevity, loose-file, and redundant-test findings that exist into the Rule 11 debt list. With instrumentum: v0.5.0 or later."
     },
     {
       "version": "1.1.0",
@@ -86,17 +106,17 @@
         "A",
         "O"
       ],
-      "summary": "Feasibility and consistency release: automation maturity levels L1-L3 with level-qualified verdicts; two-layer project graph storing only non-derivable records with merge=union; module-level acyclicity; requirement status planned/active/retired; per-requirement test budget; default tag granularity; changelog no longer a capability catalog; hardened Rule 5c probe; offline verify separated from networked spec-sync that trusts only manifest-listed tags; G-LINT anti-slop static gate at L1; reproducible change evidence in PRs; ordered back-pressure loop (A8); forward-pressure intake as planned requirements (A9); optional flagged rollout with expiring flags (O6); external context sources as linked provenance only.",
+      "summary": "Feasibility and consistency release: automation maturity levels L1-L3, and a two-layer project graph that stores only non-derivable records with merge=union. Acyclicity at the module level, requirement status (planned, active, retired), a test budget for each requirement, and a default tag granularity. The changelog is not a capability catalog, the Rule 5c probe is stronger, and the offline verify is separate from spec-sync. The networked spec-sync trusts only tags in the manifest. Other additions: the G-LINT anti-slop gate at L1, change evidence in PRs, the back-pressure loop (A8), and planned-requirement intake (A9). Also optional flagged rollout with flags that expire (O6), and external context sources as linked provenance only.",
       "value_proposition": [
-        "Makes adoption feasible: L1 needs one small script instead of eight complex gates",
-        "Removes the M12 contradiction: derivable graph edges are generated, never committed",
-        "Allows legitimate recursion while still forbidding cycles between modules",
-        "Lets large features ship across several PRs via planned requirements",
-        "Closes the file-splitting loophole in the test budget",
-        "Blocks low-quality AI code patterns from L1 with a pinned anti-slop lint rule set",
-        "Spends human review only on VERIFIED, agent-reviewed changes with reproducible evidence"
+        "Adoption becomes possible: L1 needs one small script, not eight complex gates",
+        "The M12 contradiction is removed: tools generate derivable graph edges, and nobody commits them",
+        "Legitimate recursion is permitted, and cycles between modules stay prohibited",
+        "Large features can ship in more than one PR through planned requirements",
+        "More test files do not give more test budget",
+        "A pinned anti-slop lint rule set blocks low-quality AI code patterns from L1",
+        "Humans review only VERIFIED changes that an agent reviewed, with reproducible evidence"
       ],
-      "migration_notes": "Add Level to the Mandatory-Base header (absent means L3). Remove derivable edges (implements, calls, verifies) from docs/project-graph.jsonl and add 'docs/project-graph.jsonl merge=union' to .gitattributes. Declare modules and tag granularity in BASE-CONFORMANCE.md. Move test-budget accounting from files to requirements; record pre-existing violations in the Rule 11 debt lists. Bind an anti-slop lint rule set (G-LINT) and ratchet its pre-existing findings; register feature flags with expiry if Module O6 is used."
+      "migration_notes": "Add Level to the Mandatory-Base header (without it, the level is L3). Remove derivable edges (implements, calls, verifies) from docs/project-graph.jsonl, and add 'docs/project-graph.jsonl merge=union' to .gitattributes. Declare modules and tag granularity in BASE-CONFORMANCE.md, and count the test budget by requirement, not by file. Record the violations that exist in the Rule 11 debt lists. Bind an anti-slop lint rule set (G-LINT) and put its findings that exist into the debt list. If you use Module O6, register feature flags with an expiry date."
     },
     {
       "version": "1.0.0",
@@ -113,14 +133,14 @@
         "D",
         "T"
       ],
-      "summary": "Initial public v1.0.0 release: M1-M16 core commandments, Class P/C/A proportional change tiers, Rules 1-24 (AST + MinHash + Behavioral I/O clone detection, hybrid static+runtime caller reachability, OTel-style [fl:ID] span auditing, canonical JSONL project graph, Phase-8 golden evals), multi-dimensional test sobriety (<=5 cases/file, CCN <= 3, PBT), and 4-Gate Dynamic Upstream Agent Reasoning Protocol.",
+      "summary": "Initial public v1.0.0 release. M1-M16 core commandments and Class P/C/A proportional change tiers. Rules 1-24: AST, MinHash, and Behavioral I/O clone detection, static and runtime caller reachability, OTel-style [fl:ID] span audits, a canonical JSONL project graph, and Phase-8 golden evals. Multi-dimensional test sobriety (<=5 cases for each file, CCN <= 3, PBT). The 4-Gate Dynamic Upstream Agent Reasoning Protocol.",
       "value_proposition": [
-        "Eliminates disguised duplicate functions via AST Type-1/2/3, MinHash, and pure-function I/O probing",
-        "Eliminates dead/ghost functions via static + coverage production caller enforcement",
-        "Prevents runaway AI test bloat via <=5 cases/file, CCN <= 3, and Property-Based Testing",
-        "Protects test oracles and Phase-8 golden evals from producer tampering"
+        "AST Type-1/2/3, MinHash, and pure-function I/O probes remove hidden duplicate functions",
+        "Static and coverage production-caller checks remove dead and ghost functions",
+        "<=5 cases for each file, CCN <= 3, and Property-Based Testing prevent runaway AI test bloat",
+        "The producer cannot change test oracles and Phase-8 golden evals"
       ],
-      "migration_notes": "Bootstrap AGENTS.md, BASE-CONFORMANCE.md, docs/project-graph.jsonl, and evals/. Existing codebases record pre-existing gaps in BASE-CONFORMANCE.md shrinking debt lists (Rule 11)."
+      "migration_notes": "Bootstrap AGENTS.md, BASE-CONFORMANCE.md, docs/project-graph.jsonl, and evals/. In current codebases, record the gaps that exist in the debt lists of BASE-CONFORMANCE.md, which only decrease (Rule 11)."
     }
   ]
 }

@@ -1,36 +1,49 @@
-# Base Technical Specification (`v1.5.0`)
+# Base Technical Specification (`v1.6.0`)
 
 🌐 **English** · [Español](./README.es.md)
 
-**Deterministic Systems Engineering & Quality Governance for AI-Assisted Software Development.**
+**Deterministic Systems Engineering and Quality Governance for Software Development with AI Agents.**
 
-An open, technology-agnostic engineering standard designed so AI coding agents (`Claude Code`, `Codex`, `Cursor`, `Windsurf`, custom multi-agent orchestrators) and human engineers can build, evolve, and maintain production systems **without architectural decay**.
+This is an open engineering standard that does not depend on a technology. With it, AI coding agents (`Claude Code`, `Codex`, `Cursor`, `Windsurf`, custom multi-agent orchestrators) and human engineers can build, change, and maintain production systems **without architectural decay**.
+
+This repository is written in ASD-STE100 Simplified Technical English (STE), the controlled language that the specification makes mandatory for agent prose (§7.9). The Spanish README is the only exception.
 
 ---
 
 ## Why Does This Specification Exist?
 
-Left to default prompting, AI coding agents optimize for immediate local completion at the expense of global system health, reliably producing **five severe failure modes**:
+With default prompts, AI coding agents complete the local task immediately, and the global health of the system decreases. They frequently cause **six severe failure modes**:
 
-1. **Silent Semantic & Structural Duplication:** Agents write brand-new functions instead of reusing existing ones—disguising clones under renamed variables, different comments, or alternative syntax.
-2. **Purpose Drift:** Agents satisfy narrow unit mocks while breaking end-to-end business invariants or losing sight of why the project exists.
-3. **Ghost Code & Dead Artifacts:** Functions that look clean—and even have passing unit tests—but have **zero production callers**, alongside abandoned one-off migration/audit scripts cluttering the tree.
-4. **Architectural Blindness:** Agents edit shared contracts without knowing transitive callers, creating convoluted flows and silent regressions.
-5. **Runaway Test Bloat & Oracle Tampering:** Agents generate thousands of slow permutation tests (one per struct field or array item), stuff hundreds of assertions into giant loops, or edit failing tests to force a green badge.
+1. **Silent Semantic and Structural Duplication:** Agents write new functions and do not use the functions that exist. They hide the clones with renamed variables, different comments, or a different syntax.
+2. **Purpose Drift:** Agents satisfy narrow unit mocks, but they break end-to-end business invariants or forget why the project exists.
+3. **Ghost Code and Dead Artifacts:** Functions look clean, and their unit tests pass, but they have **zero production callers**. Abandoned one-off migration and audit scripts stay in the tree.
+4. **Architectural Blindness:** Agents edit shared contracts and do not know the transitive callers. This causes complex flows and silent regressions.
+5. **Runaway Test Bloat and Oracle Tampering:** Agents generate thousands of slow permutation tests (one for each struct field or array item). They put hundreds of assertions into large loops, or they edit tests that fail to get a green badge.
+6. **Rambling and Invented Prose:** Agents write long, hedged reports and documents. They cite paths, numbers, and results that they did not read or produce.
 
-### How `v1.5.0` Solves Them Using Proven Industry Standards
+### How `v1.6.0` Solves Them with Proven Industry Standards
 
-- **Adoptable in Levels (§0.8):** Start at `L1` (spec hash, test budgets, protected oracles, secrets, zero clutter) with one small script, then ratchet up to `L2` (traceability, project graph, golden evals) and `L3` (AST/behavioral clones, runtime span audit). Every verdict states its level: `VERIFIED (L1)`.
-
-- **3-Layer Anti-Duplication Gate (Rule 5):** Combines canonical `object.verb` taxonomy, **AST Type-1/2/3 + MinHash token clone detection**, and **Behavioral I/O vector probing** on pure functions.
-- **Hybrid Dead-Code & Span Flow Auditing (Rules 12–15):** Combines static call graphs (LSP/Tree-sitter) + runtime coverage to guarantee **every capability has real production callers**, and audits end-to-end `[fl:ID]` spans (OpenTelemetry model) with internal mocking banned.
-- **Anti-Slop Lint & Ordered Back-Pressure (§7.6, `A8`, §9.6):** A pinned language rule set rejecting low-evidence AI patterns runs offline in `verify` from `L1`; agents iterate against deterministic gates and an adversarial review agent within a round budget, and attach reproducible evidence (command + literal output, screenshots for UIs) before any human review.
-- **Protected Oracles & Executable Golden Evals (`M6`, Rule 21):** Strict `Producer ≠ Verifier` separation—implementation slices are blocked by Git diff guards from editing requirements, existing tests, or the Phase-8 `evals/` golden dataset.
-- **Mathematically Sober Test Budgets (§7):** Enforces **Equivalence Partitioning & Property-Based Testing (PBT)** under a hard cap of **`≤ 5` test cases per requirement per test layer** (counted across files, so splitting files buys nothing), **Cyclomatic Complexity `CCN ≤ 3`**, and **`≤ 500ms`** unit execution budgets.
-- **Zero-Token Impact Radar (Rules 16–20):** A two-layer **Project Interdependency Graph**: only non-derivable edges (contracts, external dependencies, events) are committed as canonical `.jsonl` with `merge=union`; calls, implementations, and verifications are derived from source on demand. Queried via CLI (`incoming`/`outgoing` blast radius) before touching code and pasted into every slice brief; while working, agents run only the tests the graph selects and read existing coverage before adding cases, while the verdict always comes from the whole suite (§7.8); dependency cycles are forbidden between modules.
-- **Process Evidence, Brevity & Redundant Tests (§4.6, §7.1, §7.7):** every `AGENTS.md` instruction names the gate that checks it or is declared review-only, and the test citing a requirement is committed before the code (Rules 25–26), and every commit that edits an existing capability or contract carries the digest of its dependents list (Rule 27); every tracked file belongs to a declared category and every cited path or ID exists (`M12`, `M13`); comments, commits, PRs and agent reports have length ceilings; test cases with the same structure (L2) or the same executed lines (L3) are flagged as redundant, and a disputed pair is decided by mutating only the lines its two cases ran, within a budget—never the whole codebase unless the owner asks (§10.2).
-- **Optional Formal Verification (Module F, `F1–F6`):** where sampled tests are known to miss defects—interleavings of concurrent actors and universal properties over unbounded inputs—a Formal Register selects elements for bounded TLA+ model checking or `sorry`-free Lean proofs; the Verifier writes the protected statements, proofs may be delegated, and a conformance oracle ties each model to the shipped code (`G-FORMAL`, L3).
-- **Dynamic Remote Spec Tracking & Value Reasoning (§0.4, §16.2):** Agents dynamically query this repository for new releases and run a **4-Gate Non-Regression & Value Reasoning Protocol** in a sandbox before proposing upgrades.
+- **Adoption in Levels (§0.8):** Start at `L1` (spec hash, test budgets, protected oracles, secrets, zero clutter, controlled language) with one small script. Then go up to `L2` (traceability, project graph, golden evals, STE vocabulary) and `L3` (AST and behavioral clones, runtime span audit). Each verdict states its level: `VERIFIED (L1)`.
+- **3-Layer Anti-Duplication Gate (Rule 5):** It combines the canonical `object.verb` taxonomy, **AST Type-1/2/3 and MinHash token clone detection**, and **Behavioral I/O vector probes** on pure functions.
+- **Hybrid Dead-Code and Span Flow Audit (Rules 12–15):** Static call graphs (LSP or Tree-sitter) and runtime coverage make sure that **each capability has real production callers**. The audit also examines end-to-end `[fl:ID]` spans (OpenTelemetry model), and it prohibits internal mocks.
+- **Anti-Slop Lint and Ordered Back-Pressure (§7.6, `A8`, §9.6):** A pinned rule set for each language rejects low-evidence AI patterns. It runs offline in `verify` from `L1`. Agents iterate against deterministic gates and an adversarial review agent, in a round budget. Before a human review, they attach reproducible evidence (command and literal output, screenshots for user interfaces).
+- **Protected Oracles and Executable Golden Evals (`M6`, Rule 21):** `Producer ≠ Verifier` is strict. Git diff guards prevent implementation slices from changes to requirements, current tests, or the Phase-8 `evals/` golden dataset.
+- **Mathematically Sober Test Budgets (§7):** The specification enforces **Equivalence Partitioning and Property-Based Testing (PBT)**. It has a hard limit of **`≤ 5` test cases for each requirement in each test layer**. The count includes all files, so more files give no more budget. It also enforces **Cyclomatic Complexity `CCN ≤ 3`** and **`≤ 500ms`** for each unit test.
+- **Impact Radar with Zero Tokens (Rules 16–20):** A two-layer **Project Interdependency Graph**:
+  - Only non-derivable edges (contracts, external dependencies, events) are committed, as canonical `.jsonl` with `merge=union`. Tools derive calls, implementations, and verifications from source on demand.
+  - Agents query it through a CLI (`incoming` or `outgoing` blast radius) before they touch code, and they put the result into each slice brief.
+  - During work, agents run only the tests that the graph selects, and they read the current coverage before they add cases. The verdict always comes from the whole suite (§7.8).
+  - Dependency cycles between modules are prohibited.
+- **Process Evidence, Brevity, and Redundant Tests (§4.6, §7.1, §7.7):**
+  - Each `AGENTS.md` instruction names the gate that checks it, or it is declared review-only. The test that cites a requirement is committed before the code (Rules 25–26).
+  - Each commit that edits a current capability or contract carries the digest of its dependents list (Rule 27).
+  - Each tracked file belongs to a declared category, and each cited path or ID exists (`M12`, `M13`).
+  - Comments, commits, PRs, and agent reports have length ceilings.
+  - The guard flags test cases with the same structure (L2) or the same executed lines (L3) as redundant. Mutation of only the lines that the two cases ran decides a disputed pair, in a budget. Mutation of the whole codebase occurs only when the owner requests it (§10.2).
+- **Optional Formal Verification (Module F, `F1–F6`):** Sampled tests are known to miss some defects: interleavings of concurrent actors, and universal properties over inputs without limit. For these defects, a Formal Register selects elements for bounded TLA+ model checks or Lean proofs without `sorry`. The Verifier writes the protected statements, and the proofs can be delegated. A conformance oracle connects each model to the shipped code (`G-FORMAL`, L3).
+- **Controlled Language and Evidence (§7.9):** All English prose of agents obeys ASD-STE100 Simplified Technical English. Sentences have a maximum of 20 words (instructions) or 25 words (descriptions). The verb forms and the vocabulary are limited, each term has one meaning, and hedge words are prohibited.
+  - Each statement of fact has a source or an Evidence Label (`[inferred: …]`, `[reported: …]`, `[unknown]`). Agent reports and PR descriptions have a fixed structure (`Result`, `Evidence`, `Open items`, `Decisions needed`). Scripts check the structure from `L1`, and the vocabulary against a Project Word List from `L2`.
+- **Dynamic Remote Spec Tracking and Value Reasoning (§0.4, §16.2):** Agents query this repository for new releases. Before they propose an upgrade, they run a **4-Gate Non-Regression and Value Reasoning Protocol** in a sandbox.
 
 ---
 
@@ -38,47 +51,48 @@ Left to default prompting, AI coding agents optimize for immediate local complet
 
 | File | Description |
 |---|---|
-| [`BASE-TECHNICAL-SPECIFICATION.md`](./BASE-TECHNICAL-SPECIFICATION.md) | **Normative Core (`v1.5.0`):** Maturity Levels (`L1–L3`), Commandments `M1–M16`, Change Tiers (`Class P/C/A`), Modules (`S, I, A, O, D, T, F`), Rules `1–27`, V-Lifecycle, Test Budgets, and Dynamic Sync Protocol. |
-| [`PURPOSE-EVALUATION-PLAN.md`](./PURPOSE-EVALUATION-PLAN.md) | **Zero-Clutter Audit Standard (`v1.5.0`):** Rules `PE1–PE12` to evaluate whether any project fulfills its real purpose and clean up temporary audit scaffolding afterward. |
-| [`releases-manifest.json`](./releases-manifest.json) | Machine-readable release feed consumed dynamically by AI agents (`Rule 23`) to inspect version hashes, impacted modules, and upgrade value without cloning full history. |
-| [`templates/AGENTS.template.md`](./templates/AGENTS.template.md) | Drop-in root instruction file (`AGENTS.md`) configuring selective context loading, hard guardrails, and autonomous remote spec evaluation. |
-| [`templates/BASE-CONFORMANCE.template.md`](./templates/BASE-CONFORMANCE.template.md) | Per-project conformance manifest (§16) binding stack commands, closed vocabularies, shrinking debt ratchets, and the Upstream Spec Evaluation Log. |
-| [`README.es.md`](./README.es.md) | Spanish version of this README. |
-| [`LICENSE`](./LICENSE) | MIT license text. |
-| [`docs/ENGINEERING-AUDIT.md`](./docs/ENGINEERING-AUDIT.md) | Design rationale: flaws found in the draft and the industry standards applied in `v1.0.0`. |
-| [`CHANGELOG.md`](./CHANGELOG.md) | Verified current state + rolling 3-change window per repository element (`M11`). |
+| [`BASE-TECHNICAL-SPECIFICATION.md`](./BASE-TECHNICAL-SPECIFICATION.md) | **Normative Core (`v1.6.0`):** Maturity Levels (`L1–L3`), Commandments `M1–M16`, Change Tiers (`Class P/C/A`), Modules (`S, I, A, O, D, T, F`), Rules `1–27`, Controlled Language `STE1–STE11` and `EV1–EV4`, V-Lifecycle, Test Budgets, and Dynamic Sync Protocol. |
+| [`PURPOSE-EVALUATION-PLAN.md`](./PURPOSE-EVALUATION-PLAN.md) | **Zero-Clutter Audit Standard (`v1.6.0`):** Rules `PE1–PE12`. They evaluate if a project does its real purpose, and they remove the temporary audit scaffolding after the audit. |
+| [`releases-manifest.json`](./releases-manifest.json) | A machine-readable release feed. AI agents read it (`Rule 23`) to examine version hashes, affected modules, and the value of an upgrade without a clone of the full history. |
+| [`templates/AGENTS.template.md`](./templates/AGENTS.template.md) | A root instruction file (`AGENTS.md`) that is ready to copy. It configures selective context load, hard guardrails, the controlled language, and the autonomous evaluation of the remote specification. |
+| [`templates/BASE-CONFORMANCE.template.md`](./templates/BASE-CONFORMANCE.template.md) | The conformance manifest of each project (§16). It binds stack commands, closed vocabularies, the Project Word List, debt ratchets that only decrease, and the Upstream Spec Evaluation Log. |
+| [`README.es.md`](./README.es.md) | The Spanish version of this README. |
+| [`LICENSE`](./LICENSE) | The MIT license text. |
+| [`docs/ENGINEERING-AUDIT.md`](./docs/ENGINEERING-AUDIT.md) | Design rationale: the defects found in the draft, and the industry standards that `v1.0.0` applied. |
+| [`CHANGELOG.md`](./CHANGELOG.md) | The verified current state and a window of the 3 most recent changes of each repository element (`M11`). |
 
-The executable gates live in a companion repository, [`instrumentum-mechanicum`](https://github.com/diazluis2007/instrumentum-mechanicum): see the next section.
+The executable gates are in a companion repository, [`instrumentum-mechanicum`](https://github.com/diazluis2007/instrumentum-mechanicum). See the next section.
 
 ---
 
 ## Reference Toolset: `instrumentum-mechanicum`
 
-This repository is the standard; [`instrumentum-mechanicum`](https://github.com/diazluis2007/instrumentum-mechanicum) is its reference implementation. One pinned file (`tools/instrumentum.pyz`, Python ≥ 3.11, standard library only), one `instrumentum.json` and its templates give a project the gates of `L1` and `L2` without writing governance code, and `scripts/verify` runs them offline in rootless containers until `VERIFIED (Ln)` or `UNVERIFIED (Ln)`.
+This repository is the standard. [`instrumentum-mechanicum`](https://github.com/diazluis2007/instrumentum-mechanicum) is its reference implementation. It is one pinned file (`tools/instrumentum.pyz`, Python ≥ 3.11, standard library only), one `instrumentum.json`, and templates. They give a project the gates of `L1` and `L2` without governance code. `scripts/verify` runs them offline in rootless containers and gives `VERIFIED (Ln)` or `UNVERIFIED (Ln)`.
 
 | Appendix A gate | instrumentum | Level |
 |---|---|---|
-| `G-SPEC` (§0, §16, R22) | `check` → `spec`; `spec-sync --check` with network (R23) | L1 |
-| `G-TEST` (M5, M6, §7) | `check` → `testing` (budgets per layer; redundant cases by structure from L2), `oracles`; `runtime` (redundant cases by executed lines, L3); `dominance` (bounded mutation of a disputed pair, on demand); `run-tests` (built-in runner or JUnit XML, skips with their blast radius) | L1 |
-| `G-LINT` (M3, §7.6, §7.7) | `lint` over pinned ruff and shellcheck output; `check` → `brevity`; `brevity --channel pr\|report` for PRs and agent reports | L1 |
-| `G-HYGIENE` (M8, M11, M12, M13, §10, O6) | `check` → `hygiene` (loose files, instruction references); `secrets` over the gitleaks report; `templates/hooks/pre-commit` on staged changes (§8) | L1 |
-| `G-TRACE`, `G-CLONE` 5a (M1, M2, R1–11) | `check` → `trace`; `catalog` | L2 |
+| `G-SPEC` (§0, §16, R22) | `check` → `spec`. `spec-sync --check` with network (R23) | L1 |
+| `G-TEST` (M5, M6, §7) | `check` → `testing` (budgets for each layer, redundant cases by structure from L2), `oracles`. `runtime` (redundant cases by executed lines, L3). `dominance` (bounded mutation of a disputed pair, on demand). `run-tests` (built-in runner or JUnit XML, skips with their blast radius) | L1 |
+| `G-LINT` (M3, §7.6, §7.7) | `lint` on the pinned ruff and shellcheck output. `check` → `brevity`. `brevity --channel pr\|report` for PRs and agent reports | L1 |
+| `G-LINT`, `G-HYGIENE` controlled language (§7.9) | Not in instrumentum v0.7.0. Projects bind their own STE check in `BASE-CONFORMANCE.md` | L1 / L2 |
+| `G-HYGIENE` (M8, M11, M12, M13, §10, O6) | `check` → `hygiene` (loose files, references in instructions). `secrets` on the gitleaks report. `templates/hooks/pre-commit` on staged changes (§8) | L1 |
+| `G-TRACE`, `G-CLONE` 5a (M1, M2, R1–11) | `check` → `trace`. `catalog` | L2 |
 | `G-FLOW` static (M5, M13, R12–15) | `check` → `flows` | L2 |
-| `G-GRAPH` (M9, M13, R16–20) | `graph check`, `graph neighbors`; `graph impact --tests` (tests to iterate on, §7.8) | L2 |
+| `G-GRAPH` (M9, M13, R16–20) | `graph check`, `graph neighbors`. `graph impact --tests` (tests for iteration, §7.8) | L2 |
 | `G-EVAL` (Phase 8, R21) | `evals` | L2 |
-| `G-PROCESS` (M1, M6, R18, R25–27) | `check` → `process`; `graph impact` (dependents and `Impact:` digest of the staged change) | L2 |
-| `G-CLONE` 5b–5c (M2, R5) | `clones`: structural clones (Python, shell) and behavioural clones of pure annotated Python functions | L3 |
-| `G-FLOW` runtime (M5, M13, R13–15) | `trace` (calls per test case during a second test run) and `runtime`: observed callers, boundary-only mocks, span audit (Python) | L3 |
-| `G-FORMAL` (M5, M6, M13, F1–F6) | not provided by instrumentum v0.7.0: projects with Module F bind TLC and `lake build` with the `sorry`/axiom check in `BASE-CONFORMANCE.md` | L3 |
+| `G-PROCESS` (M1, M6, R18, R25–27) | `check` → `process`. `graph impact` (dependents and `Impact:` digest of the staged change) | L2 |
+| `G-CLONE` 5b–5c (M2, R5) | `clones`: structural clones (Python, shell) and behavioral clones of pure annotated Python functions | L3 |
+| `G-FLOW` runtime (M5, M13, R13–15) | `trace` (calls of each test case in a second test run) and `runtime`: observed callers, boundary-only mocks, span audit (Python) | L3 |
+| `G-FORMAL` (M5, M6, M13, F1–F6) | Not in instrumentum v0.7.0. Projects with Module F bind TLC and `lake build` with the `sorry` and axiom check in `BASE-CONFORMANCE.md` | L3 |
 
-With these, instrumentum covers every gate of Appendix A except `G-FORMAL` for Python projects, up to `L3` (its own repository and the example `minimal-l3` end in `VERIFIED (L3)`). For other languages the `L3` runtime audit and behavioural clones are still project steps; the verdict never certifies `L3` without the `clones` and `runtime` summaries. Any other tooling that enforces the same gates is equally valid: the specification never depends on a particular tool.
+For Python projects, instrumentum covers each gate of Appendix A up to `L3`, except `G-FORMAL` and the controlled-language checks of §7.9. Its own repository and the example `minimal-l3` give `VERIFIED (L3)`. For other languages, the `L3` runtime audit and behavioral clones are still steps of the project. The verdict never certifies `L3` without the `clones` and `runtime` summaries. Other tools that enforce the same gates are equally valid. The specification never depends on one tool.
 
 ---
 
-## Quick Start: Adopting `v1.5.0` in Any Project
+## Quick Start: Adoption of `v1.6.0` in a Project
 
-### Recommended: adopt with instrumentum
-These commands give a project the pinned artifact, the specification copy and every template; then follow the [adoption guide](https://github.com/diazluis2007/instrumentum-mechanicum/blob/v0.7.0/templates/README.md) (fill line 1 of `AGENTS.md` and `BASE-CONFORMANCE.md`, write `instrumentum.json`, requirements, tests and `evals/`) and run `scripts/verify --prepare` once, then `scripts/verify`. A complete adopting project: [`evals/examples/minimal-l2`](https://github.com/diazluis2007/instrumentum-mechanicum/tree/v0.7.0/evals/examples/minimal-l2).
+### Recommended: adoption with instrumentum
+These commands give a project the pinned artifact, the copy of the specification, and all templates. Then follow the [adoption guide](https://github.com/diazluis2007/instrumentum-mechanicum/blob/v0.7.0/templates/README.md). Fill line 1 of `AGENTS.md` and `BASE-CONFORMANCE.md`, and write `instrumentum.json`, requirements, tests, and `evals/`. Run `scripts/verify --prepare` one time, then `scripts/verify`. A complete adopting project: [`evals/examples/minimal-l2`](https://github.com/diazluis2007/instrumentum-mechanicum/tree/v0.7.0/evals/examples/minimal-l2).
 
 ```bash
 git init -b main                                  # if it is not a git repository yet (the oracle gate compares with main)
@@ -86,7 +100,7 @@ mkdir -p tools scripts docs/base-spec
 I=https://raw.githubusercontent.com/diazluis2007/instrumentum-mechanicum/v0.7.0
 curl -fsSL "$I/instrumentum.pyz" -o tools/instrumentum.pyz
 sha256sum tools/instrumentum.pyz | cut -c1-12     # must print cad558207982 (v0.7.0 in its releases-manifest.json)
-curl -fsSL https://raw.githubusercontent.com/diazluis2007/lex-mechanicum/v1.5.0/BASE-TECHNICAL-SPECIFICATION.md -o docs/base-spec/BASE-TECHNICAL-SPECIFICATION.md
+curl -fsSL https://raw.githubusercontent.com/diazluis2007/lex-mechanicum/v1.6.0/BASE-TECHNICAL-SPECIFICATION.md -o docs/base-spec/BASE-TECHNICAL-SPECIFICATION.md
 curl -fsSL "$I/templates/AGENTS.md" -o AGENTS.md
 curl -fsSL "$I/templates/BASE-CONFORMANCE.md" -o BASE-CONFORMANCE.md
 curl -fsSL "$I/templates/instrumentum.json" -o instrumentum.json
@@ -94,52 +108,52 @@ curl -fsSL "$I/templates/scripts/verify" -o scripts/verify && chmod +x scripts/v
 curl -fsSL "$I/templates/Containerfile.verify" -o tools/Containerfile.verify
 ```
 
-Steps 1–2 below describe the same adoption with your own tooling.
+Steps 1–2 below do the same adoption with your own tools.
 
-### 1. Bootstrap your project's agent & conformance files
-Copy the two templates into the root of your project (you can optionally vendor or submodule `BASE-TECHNICAL-SPECIFICATION.md` under `docs/base-spec/`, or let your tooling fetch pinned tags on demand):
+### 1. Bootstrap the agent and conformance files of your project
+Copy the two templates into the root of your project. As an option, keep a copy of `BASE-TECHNICAL-SPECIFICATION.md` (vendored or as a submodule) in `docs/base-spec/`, or let your tools get pinned tags on demand:
 
 ```bash
 mkdir -p docs/base-spec
-curl -fsSL https://raw.githubusercontent.com/diazluis2007/lex-mechanicum/v1.5.0/BASE-TECHNICAL-SPECIFICATION.md -o docs/base-spec/BASE-TECHNICAL-SPECIFICATION.md
-curl -fsSL https://raw.githubusercontent.com/diazluis2007/lex-mechanicum/v1.5.0/templates/AGENTS.template.md -o AGENTS.md
-curl -fsSL https://raw.githubusercontent.com/diazluis2007/lex-mechanicum/v1.5.0/templates/BASE-CONFORMANCE.template.md -o BASE-CONFORMANCE.md
+curl -fsSL https://raw.githubusercontent.com/diazluis2007/lex-mechanicum/v1.6.0/BASE-TECHNICAL-SPECIFICATION.md -o docs/base-spec/BASE-TECHNICAL-SPECIFICATION.md
+curl -fsSL https://raw.githubusercontent.com/diazluis2007/lex-mechanicum/v1.6.0/templates/AGENTS.template.md -o AGENTS.md
+curl -fsSL https://raw.githubusercontent.com/diazluis2007/lex-mechanicum/v1.6.0/templates/BASE-CONFORMANCE.template.md -o BASE-CONFORMANCE.md
 ```
 
-### 2. Compute & pin the 12-char cryptographic `SHA256`
+### 2. Calculate and pin the 12-character cryptographic `SHA256`
 ```bash
 SPEC_HASH=$(sha256sum docs/base-spec/BASE-TECHNICAL-SPECIFICATION.md | cut -c1-12)
-echo "Pinned v1.5.0 SHA256: ${SPEC_HASH}"
+echo "Pinned v1.6.0 SHA256: ${SPEC_HASH}"
 ```
 
-Set line 1 of your `AGENTS.md` and of your `BASE-CONFORMANCE.md` to the same line:
+Put the same line 1 in your `AGENTS.md` and in your `BASE-CONFORMANCE.md`:
 ```text
-Mandatory-Base: v1.5.0 | Repo: https://github.com/diazluis2007/lex-mechanicum.git | Profile: Service / API | Modules: S, O, A | Level: L1 | SHA256: <12_HEX>
+Mandatory-Base: v1.6.0 | Repo: https://github.com/diazluis2007/lex-mechanicum.git | Profile: Service / API | Modules: S, O, A | Level: L1 | SHA256: <12_HEX>
 ```
 
-Start at `L1` unless your gates for a higher level already run; raise the level as each gate becomes active (§0.8).
+Start at `L1`, unless the gates of a higher level already run. Increase the level when each gate becomes active (§0.8).
 
-### 3. How Your AI Agent Dynamically Tracks Future Spec Releases
-Your agent doesn't just read a static local file forever:
-1. During maintenance sessions (or via the separate networked `spec-sync --check` command—`python3 tools/instrumentum.pyz spec-sync --check` with instrumentum; `./scripts/verify` itself stays offline), the agent queries `Repo`'s `releases-manifest.json` and Git tags (`git ls-remote --tags`). Only tags listed in the manifest with a matching `sha256_12` count as releases.
-2. When `v1.6.0` or `v1.5.1` is published upstream, the agent **reasons before acting** using the **4-Gate Upgrade Protocol (§16.2)**:
-   - Checks if the update applies to your active `Profile` and `Modules`.
-   - Evaluates whether the new rule delivers net engineering value to your codebase.
-   - Tests the upgrade inside an ephemeral sandbox container/branch (`chore/spec-upgrade-vX.Y.Z`) to prove **zero regressions** on your code and `evals/`.
-   - Either opens a clean `VERIFIED` upgrade PR (ratcheting any legacy violations safely into `BASE-CONFORMANCE.md`) **or** logs a 1-line `SKIPPED` / `DEFERRED` rationale so future sessions never repeat wasted work.
+### 3. How Your AI Agent Tracks Future Releases of the Specification
+Your agent does not read a static local file always:
+1. During maintenance sessions, the agent queries the `releases-manifest.json` and the Git tags (`git ls-remote --tags`) of `Repo`. It can also use the separate networked command `spec-sync --check` (with instrumentum: `python3 tools/instrumentum.pyz spec-sync --check`). `./scripts/verify` itself stays offline. Only tags that the manifest lists with a `sha256_12` that agrees are releases.
+2. When `v1.7.0` or `v1.6.1` is published upstream, the agent **thinks before it acts**, with the **4-Gate Upgrade Protocol (§16.2)**:
+   - It checks if the update applies to your active `Profile` and `Modules`.
+   - It evaluates if the new rule gives net engineering value to your codebase.
+   - It tests the upgrade in an ephemeral sandbox container and branch (`chore/spec-upgrade-vX.Y.Z`). This proves **zero regressions** on your code and `evals/`.
+   - Then it opens a clean `VERIFIED` upgrade PR, and it puts legacy violations safely into `BASE-CONFORMANCE.md`. **Or** it records a 1-line `SKIPPED` or `DEFERRED` reason, so future sessions do not do the same work again.
 
 ---
 
-## Publishing & Sealing Releases (Maintainers)
+## Publication and Sealing of Releases (Maintainers)
 
-Every release in this repository updates `BASE-TECHNICAL-SPECIFICATION.md`, `releases-manifest.json`, and `CHANGELOG.md` in the same PR, then seals `main` with an immutable annotated tag:
+Each release of this repository updates `BASE-TECHNICAL-SPECIFICATION.md`, `releases-manifest.json`, and `CHANGELOG.md` in the same PR. Then an immutable annotated tag seals `main`:
 
 ```bash
 HASH=$(git show HEAD:BASE-TECHNICAL-SPECIFICATION.md | sha256sum | cut -c1-12)
-git tag -a v1.5.0 -m "v1.5.0 sha256:${HASH}"
-git push origin main v1.5.0
+git tag -a v1.6.0 -m "v1.6.0 sha256:${HASH}"
+git push origin main v1.6.0
 ```
 
 ## License
 
-MIT License — see [`LICENSE`](./LICENSE). Free for commercial and open-source adoption.
+MIT License. See [`LICENSE`](./LICENSE). Free for commercial and open-source adoption.
