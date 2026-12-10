@@ -23,7 +23,7 @@ State verified on 2026-12-10.
 - Appendix A: The gates. Appendix B: The technical names of the specification.
 
 **Latest changes:**
-- **v1.6.0** (2026-12-10) · added: §7.9 controlled language (ASD-STE100 rules `STE1–STE11`) and evidence rules (`EV1–EV4`) in `G-LINT` and `G-HYGIENE`. Structure checks start at L1, and vocabulary checks at L2. Added §1 terms, Appendix B, and checklist, pathology, and boundary entries. Changed: the full text is rewritten in STE.
+- **v1.6.0** (2026-12-10) · added: §7.9 controlled language (ASD-STE100 rules `STE1–STE11`) and evidence rules (`EV1–EV4`) in `G-LINT` and `G-HYGIENE`. Structure checks start at L1, and prohibited-synonym checks at L2. Review checks the vocabulary. Added §1 terms, Appendix B, and checklist, pathology, and boundary entries. Changed: the full text is rewritten in STE.
 - **v1.5.0** (2026-12-10) · added: optional Module F (§3). TLA+ model checks and Lean proofs that triggers in a Formal Register select (`F1`). Bounded TLC runs, and Lean builds without `sorry` and with checked axioms (`F2–F3`). Model-to-code conformance oracles (`F4`), protected statements with delegable proofs (`F5`), graph links and retirement (`F6`). `G-FORMAL` gate at L3. `formal/` files are tests (`M13`).
 - **v1.4.0** (2026-12-08) · added: Rule 27 in `G-PROCESS` (L2). An `Impact:` trailer on each commit that edits a current capability, a helper that it names, or a contract file. Verification calculates it again from the graph of the parent. An incoming impact query in each slice brief (A1, §11, §12). §7.8 graph-scoped iteration with a whole-suite verdict.
 

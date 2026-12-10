@@ -42,12 +42,12 @@ Mandatory-Base: v1.6.0 | Repo: https://github.com/diazluis2007/lex-mechanicum.gi
   - PR description `1500` chars · agent final report `800` chars.
   - Increased ceilings: `<none | channel=N — Verifier justification>`
 - **Controlled Language and Evidence (§7.9, `G-LINT`, `G-HYGIENE`):**
-  - ASD-STE100 issue: `<issue number of your licensed copy>`. Languages of prose in the project: `<English | English, other>`.
-  - Project Word List: `<path, e.g., docs/word-list.txt>`. It contains the approved STE words of the project and the technical names of Appendix B. It also contains the technical names and verbs of the project, and the prohibited synonyms. Words added after calibration: `<none | word — Verifier reason>`.
+  - Languages of prose in the project: `<English | English, other>`.
+  - Project Word List: `<path, e.g., docs/word-list.txt>`. It contains the technical names of Appendix B, the technical names and verbs of the project, and the prohibited synonyms. Words added after calibration: `<none | word — Verifier reason>`.
   - Hedge list: the default list of §7.9 STE9. Translations: `<none | language: words>`.
   - Fixed limits (STE1, STE2): 20 words for an instruction, 25 words for a descriptive sentence, 6 sentences in a paragraph.
   - Report sections (EV4): `Result`, `Evidence`, `Open items`, `Decisions needed`.
-  - Checks: `<e.g., the controlled-language command of your toolset for L1 structure and L2 vocabulary>`
+  - Checks: `<e.g., the controlled-language command of your toolset for L1 structure and L2 prohibited synonyms>`
 - **Anti-Slop Lint Rule Set (§7.6, `G-LINT`):**
   `<name@version per language; e.g., for TS/JS evaluate dmmulroy/anti-slop (Oxlint), Factory-AI/eslint-plugin, or antfu/eslint-plugin-slop>` · Disabled rules: `<none | rule — Verifier justification>`
 - **Back-Pressure Round Budget (`A8`):** `<default: 3 rounds of verify + agent review before human handover>`
@@ -68,7 +68,7 @@ Mandatory-Base: v1.6.0 | Repo: https://github.com/diazluis2007/lex-mechanicum.gi
 |---|---|---|---|---|
 | **G-SPEC** | `§0, §16, R22` | L1 | `<e.g., python3 tools/instrumentum.pyz check (summary spec)>` | Pending / Active |
 | **G-TEST** | `M5, M6, §7, §10.2` | L1 / L2 (structural redundancy) / L3 (footprint) | `<e.g., python3 tools/instrumentum.pyz check (testing, oracles) + run-tests>` | Pending / Active |
-| **G-LINT** | `M3, §7.6, §7.7, §7.9` | L1 / L2 (STE vocabulary) | `<e.g., pinned ruff/shellcheck output piped to python3 tools/instrumentum.pyz lint; oxlint -c .oxlintrc.json for TS/JS; brevity by instrumentum check and brevity; controlled language by your STE check>` | Pending / Active |
+| **G-LINT** | `M3, §7.6, §7.7, §7.9` | L1 / L2 (prohibited synonyms) | `<e.g., pinned ruff/shellcheck output piped to python3 tools/instrumentum.pyz lint; oxlint -c .oxlintrc.json for TS/JS; brevity by instrumentum check and brevity; controlled language by your STE check>` | Pending / Active |
 | **G-HYGIENE** | `M8, M11, M12, M13, §7.9, §10, O6` | L1 | `<e.g., python3 tools/instrumentum.pyz check (hygiene) + gitleaks report piped to instrumentum secrets; EV2 reference resolution>` | Pending / Active |
 | **G-TRACE** | `M1, M2, R1–4, R6–11` | L2 | `<e.g., python3 tools/instrumentum.pyz check (trace) + catalog>` | Pending / Active |
 | **G-GRAPH** | `M9, M13, R16–20` | L2 | `<e.g., python3 tools/instrumentum.pyz graph check>` | Pending / Active |

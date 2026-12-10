@@ -35,7 +35,7 @@
    | Level | Gates that must be active and green (Appendix A) | Typical cost to reach |
    |---|---|---|
    | **L1 — Foundation** | `G-SPEC` (offline hash check). `G-TEST` (budgets, zero skips, protected oracles). `G-LINT` (pinned anti-slop rule set, brevity budget, and STE structure and evidence rules, §7.6, §7.7, §7.9). `G-HYGIENE` (secrets, changelog, zero clutter, zero loose files, references in instructions that resolve, expired flags). | One small script, the test runner, and the linter that the project has |
-   | **L2 — Traceability** | L1. `G-TRACE` (Rules 1–4, 6–11). `G-GRAPH` (Rules 16–20). `G-EVAL` (Rule 21). `G-PROCESS` (Rules 25–27). Rule 5a (intent collision). Structural redundant-case guard (§7.1). STE vocabulary against the Project Word List (§7.9). Rules 12–13 with **static** caller analysis only. | Tag parser, graph CLI, golden scenarios, Git history reader, Project Word List |
+   | **L2 — Traceability** | L1. `G-TRACE` (Rules 1–4, 6–11). `G-GRAPH` (Rules 16–20). `G-EVAL` (Rule 21). `G-PROCESS` (Rules 25–27). Rule 5a (intent collision). Structural redundant-case guard (§7.1). Prohibited synonyms against the Project Word List (§7.9). Rules 12–13 with **static** caller analysis only. | Tag parser, graph CLI, golden scenarios, Git history reader, Project Word List |
    | **L3 — Full** | L2. `G-CLONE` 5b–5c (structural and behavioral clones). `G-FLOW` with static and runtime reachability and span audit (Rules 13–15). Footprint redundant-case guard (§7.1). `G-FORMAL` when Module F is active (§3). | AST, coverage, and trace tools for the language. Pinned TLC and Lean toolchains for Module F |
 
    - The verdict always states its level: `VERIFIED (L1)`, `VERIFIED (L2)`, `VERIFIED (L3)`.
@@ -65,7 +65,7 @@ Systems engineering governs the **interfaces, contracts, and state transitions**
 | **Tombstone** | A short `CHANGELOG.md` record for a retired element: its ID, the date, the reason for the removal, and the replacement (if one exists). |
 | **Verdict** | The binary result of verification: `VERIFIED` or `UNVERIFIED`. It always states the declared level (§0.8, §7). A partial pass or a silent test skip gives `UNVERIFIED`. |
 | **Controlled Language** | ASD-STE100 Simplified Technical English (STE) for English prose, and its language-independent subset for prose in other languages (§7.9). |
-| **Project Word List** | The file that `BASE-CONFORMANCE.md` binds. It contains the approved STE words of the project, its technical names and technical verbs, and the prohibited synonyms of its terms (§7.9, Appendix B). |
+| **Project Word List** | The file that `BASE-CONFORMANCE.md` binds. It contains the technical names and technical verbs of the project, and the prohibited synonyms of its terms (§7.9, Appendix B). |
 | **Evidence Label** | The label of a statement that has no source in the same sentence: `[inferred: <source>]`, `[reported: <source>]`, or `[unknown]` (§7.9). |
 
 ---
@@ -406,7 +406,7 @@ AI agents are known to game simple test metrics. They generate thousands of slow
      - Commit messages, PR descriptions, and agent reports.
 
      The rules do not apply to code, literal command output, quoted external text with its source, and legal text. They also do not apply to machine-readable lines: the `Mandatory-Base` header, the fixed fields of tags, and commit trailers.
-   - **Pinned issue and word list:** `BASE-CONFORMANCE.md` declares the ASD-STE100 issue of the project and the path of the Project Word List. The STE dictionary is a document of ASD. This specification does not copy it. The project gets its copy from ASD and keeps it as the ASD license permits.
+   - **Word list:** `BASE-CONFORMANCE.md` declares the path of the Project Word List. This specification does not copy the STE dictionary of ASD.
    - **Languages:** English prose obeys all rules in the table. Prose in other languages obeys the rules with "All" in the column "Languages". The project translates the hedge list (STE9) for each language that it uses.
    - **Writing rules:**
 
@@ -418,7 +418,7 @@ AI agents are known to game simple test metrics. They generate thousands of slow
      | **STE4** | **Voice.** Instructions use the active voice. Descriptive text uses the passive voice only when the agent of the action is not known or not important. | All | Script for instructions (L1). Review for descriptive text |
      | **STE5** | **Verb forms.** Use only these verb forms: infinitive, imperative, simple present, simple past, future (`will`), and past participle as an adjective. Do not use the `-ing` form as a verb, and do not use progressive or perfect tenses. Technical names in the Project Word List are exceptions. | English | Script for `-ing` forms (L1). Review for tenses |
      | **STE6** | **Noun clusters.** A noun cluster has a maximum of 3 nouns. Use a preposition to divide a longer cluster. Technical names are exceptions. | English | Review |
-     | **STE7** | **Vocabulary.** Use only words that the pinned STE dictionary approves, in their approved meaning and part of speech. Technical names and technical verbs of the Project Word List are also permitted. | English | Script against the Project Word List (L2) |
+     | **STE7** | **Vocabulary.** Use simple, common words that STE approves, each in one meaning and one part of speech. Technical names and technical verbs of the Project Word List are also permitted. The agent selects the words, and review checks them. | English | Review (`A2`). A project with a licensed STE dictionary can bind a script |
      | **STE8** | **One term, one meaning.** A term of §1, of Appendix B, or of the project glossary has one meaning. Never use a synonym for a defined term. The Project Word List contains the prohibited synonyms. | All | Script for prohibited synonyms (L2). Review |
      | **STE9** | **No hedge or filler words.** Do not use the words of the hedge list. Write the obligation (`must`, `must not`), the ability (`can`), or the measured value. The default list belongs to this specification and is not part of STE: `should`, `might`, `could`, `would`, `may`, `perhaps`, `probably`, `likely`, `possibly`, `basically`, `essentially`, `simply`, `just`, `obviously`, `clearly`, `really`, `very`, `quite`, `etc.`, `and/or`, `various`. | All (translated) | Script (L1) |
      | **STE10** | **Complete sentences and lists.** Do not remove articles or verbs to make text shorter. Use a vertical list for a sequence of more than 3 items or steps. Number the steps of a procedure. | All | Review |
@@ -558,7 +558,7 @@ def validate_reminder_time(ts: int, now: int) -> Result[int, str]: ...
 
 - **Repository Bootstrap (L1):**
   - `AGENTS.md` with `Mandatory-Base`, `Level`, and `SHA256`.
-  - `BASE-CONFORMANCE.md` configured, with the ASD-STE100 issue and the hedge list (§7.9).
+  - `BASE-CONFORMANCE.md` configured, with the hedge list (§7.9).
   - A rootless offline `./scripts/verify` that runs `G-SPEC`, `G-TEST`, `G-LINT`, and `G-HYGIENE`.
 - **Raise to L2:**
   - Tag parser and generated catalog.
@@ -566,7 +566,7 @@ def validate_reminder_time(ts: int, now: int) -> Result[int, str]: ...
   - Declared module list, and an `evals/` folder with golden scenarios.
   - Each `AGENTS.md` instruction has a binding to a gate or to `review-only` (Rule 25).
   - Check of the red-before-green commit order (Rule 26), and an impact evidence trailer on each commit (Rule 27).
-  - Project Word List calibrated on the current documents, and the STE vocabulary check enabled (§7.9).
+  - Project Word List with technical names and prohibited synonyms, calibrated on the current documents (§7.9).
 - **Raise to L3:**
   - Structural and behavioral clone tools.
   - Runtime coverage and span audit for flows.
@@ -643,7 +643,7 @@ Module `F` is never a default. Any profile adds it when its system has concurren
 - **Gates Below the Declared Level:** At `L1` and `L2`, the obligations whose gates are not automated (§0.8) depend on Verifier review. `VERIFIED (L1)` certifies only what its active gates check.
 - **Lint Rule Sets Are Language-Bound and Opinionated:** The quality of `G-LINT` depends on the bound rule set. The specification fixes the mechanism (pins, offline run, ratchet, justified exceptions). It does not fix the rules.
 - **Brevity Measures Length, Not Quality:** The brevity budget (§7.7) limits length deterministically. A short comment can still be redundant or wrong, and that stays a review finding. PR descriptions and agent reports are outside the repository. Their ceilings apply only where CI or the harness sends them to the check.
-- **Controlled Language Checks Form, Not Truth:** The STE scripts (§7.9) check sentence length, verb forms, prohibited words, Evidence Labels, and references that resolve. A sentence that obeys STE can still be false. Review and the oracles find that. The vocabulary check is only as good as the Project Word List. The STE dictionary is a licensed document of ASD, so each project gets its own copy.
+- **Controlled Language Checks Form, Not Truth:** The STE scripts (§7.9) check sentence length, verb forms, prohibited words, Evidence Labels, and references that resolve. A sentence that obeys STE can still be false. Review and the oracles find that. No script checks the vocabulary, so review decides if a word obeys STE.
 - **Bounded Mutation Can Be Undecided:** Dominance mutates only the disputed lines in a budget. If all mutants of a pair survive, or if the budget is empty, the pair goes back to the Verifier. Nobody calculates mutation scores for the whole codebase unless the owner requests that audit.
 - **Impact Evidence Proves Exposure, Not Judgment:** Rule 27 proves that the dependents list of the exact change existed before the commit. Review still decides if the author acted on it, and it examines dependents outside the repository. A query after the edit and before the commit also gives the digest of the parent.
 - **Process Evidence Proves Artifacts, Not Intent:** Rules 25–26 prove that each instruction has a gate and that a test that cites the requirement came before the code. `review-only` instructions still depend on review. A squash merge before the check removes the commit order.
@@ -659,7 +659,7 @@ Module `F` is never a default. Any profile adds it when its system has concurren
 Each adopting repository keeps a `BASE-CONFORMANCE.md`. It maps these items:
 - `M1–M16`, the active modules, the closed vocabularies, and the granularity.
 - The file categories (`M13`), the brevity ceilings (§7.7), and the instruction sections (Rule 25).
-- The ASD-STE100 issue, the Project Word List, and the hedge list (§7.9).
+- The Project Word List and the hedge list (§7.9).
 - The permitted redundant test pairs (§7.1) and the container flags.
 - The **legacy debt lists that only decrease** (Rule 11), and the **Upstream Spec Evaluation Log**.
 
@@ -690,7 +690,7 @@ With this protocol, adopting projects get the improvements of the specification.
 
 | Version | Date | Release Notes |
 |---|---|---|
-| **1.6.0** | 2026-12-10 | **Controlled Language Release.** New §7.9: ASD-STE100 Simplified Technical English for all English prose that agents read or write. Writing rules STE1–STE11 (sentence length, paragraphs, instructions, voice, verb forms, noun clusters, vocabulary, one term with one meaning, no hedge words, complete sentences, warnings). The language-independent rules also apply to prose in other languages. Evidence rules EV1–EV4: a source or an Evidence Label for each fact, no invented references, labels for second-hand statements, and a fixed report structure. `G-LINT` and `G-HYGIENE` check the structure from `L1`, and the vocabulary against a Project Word List from `L2`. New terms in §1 and Appendix B (technical names of this specification). The specification and its English documents are rewritten in STE. |
+| **1.6.0** | 2026-12-10 | **Controlled Language Release.** New §7.9: ASD-STE100 Simplified Technical English for all English prose that agents read or write. Writing rules STE1–STE11 (sentence length, paragraphs, instructions, voice, verb forms, noun clusters, vocabulary, one term with one meaning, no hedge words, complete sentences, warnings). The language-independent rules also apply to prose in other languages. Evidence rules EV1–EV4: a source or an Evidence Label for each fact, no invented references, labels for second-hand statements, and a fixed report structure. `G-LINT` and `G-HYGIENE` check the structure from `L1`, and prohibited synonyms against a Project Word List from `L2`. Review checks the vocabulary. New terms in §1 and Appendix B (technical names of this specification). The specification and its English documents are rewritten in STE. |
 | **1.5.0** | 2026-12-10 | **Formal Verification Release.** Optional Module F (§3). It adds TLA+ model checks for concurrent and protocol elements, and Lean proofs for high-importance pure logic with universal properties. Triggers select the elements, and a Formal Register records them (`F1`). Bounded TLC runs, and Lean builds without `sorry` and with checked axioms (`F2–F3`). Model-to-code conformance oracles (`F4`). Protected statements that the Verifier writes, and proofs that the Orchestrator can delegate (`F5`). Graph links and retirement (`F6`). New `G-FORMAL` gate from `L3` when the module is active. |
 | **1.4.0** | 2026-12-08 | **Impact Evidence Release.** `G-PROCESS` adds Rule 27 at `L2`. Each commit that changes or removes a current tagged capability, or the file of a stored contract, carries an `Impact:` trailer. Verification calculates its digest again from the graph of the parent (§4.6). The impact query of Rule 18 is mandatory in each slice brief that edits a current capability, schema, or contract (A1, §11, §12). Impact-scoped iteration (§7.8): during work, agents run only the tests that the graph selects. They read the current coverage before they add cases. The verdict always comes from the whole suite. |
 | **1.3.0** | 2026-12-08 | **Bounded Mutation Release.** Test pruning (§10.2) does not record a mutation score of the whole suite. Dominance mutates only the source lines in the footprints of a disputed pair. It runs only those two cases, with a mutant cap and a wall-clock budget. It can also prove that a pair is not redundant. Mutation of the whole codebase is only an audit that the owner requests (§10.2.6, mechanism of `M5`). |
@@ -711,7 +711,7 @@ With this protocol, adopting projects get the improvements of the specification.
 | **G-GRAPH** | `M9, M13, R16–20` | Canonical form of the stored layer, edge vocabulary of each layer, no stored derivable edges, staleness, zero secrets, and no cycles in the module DAG. | L2 |
 | **G-TEST** | `M5, M6, §7, §10.2` | L1: `≤5` cases for each requirement in each layer (fallback for each file), and `CCN ≤ 3` for each test. Runtime cap, `>0` assertions, zero skips, and Git diff protection on oracles and `evals/`. L2: structural redundant cases. L3: footprint redundant cases. Outside `verify`: bounded mutation dominance of disputed pairs on demand (§10.2), and graph-scoped test selection for iteration (§7.8, L2). | L1 / L2 / L3 |
 | **G-EVAL** | `Phase 8, I5, R21` | Executes the deterministic Golden Validation Suite (`evals/`) and the metamorphic invariants in a rootless `--network=none` container. | L2 |
-| **G-LINT** | `M3, §7.6, §7.7, §7.9` | A pinned anti-slop static rule set for the language that runs offline. The brevity budget for each channel. STE structure rules, the hedge list, Evidence Labels, and the report structure (STE1, STE2, STE4, STE5, STE9, EV1, EV4) from L1. STE vocabulary and prohibited synonyms against the Project Word List (STE7, STE8) from L2. Findings fail, unless the Rule 11 debt or a justified Verifier exception lists them. | L1 / L2 |
+| **G-LINT** | `M3, §7.6, §7.7, §7.9` | A pinned anti-slop static rule set for the language that runs offline. The brevity budget for each channel. STE structure rules, the hedge list, Evidence Labels, and the report structure (STE1, STE2, STE4, STE5, STE9, EV1, EV4) from L1. Prohibited synonyms against the Project Word List (STE8) from L2. Findings fail, unless the Rule 11 debt or a justified Verifier exception lists them. | L1 / L2 |
 | **G-HYGIENE** | `M8, M11, M12, M13, §7.9, §10, O6` | Secret scanner. `CHANGELOG.md` linter for `≤3` entries and the ID check (Rule 3). Check of expired feature flags (`O6`). Zero-clutter check after audits. File-category coverage of each tracked file (`M13`). Resolution of the paths, commands, and IDs that instruction documents cite (`M12`). Resolution of the paths and IDs that PR descriptions and agent reports cite (EV2). | L1 |
 | **G-PROCESS** | `M1, M6, M13, R18, R25–27` | Each `AGENTS.md` instruction has a binding to a gate that exists or to `review-only` (the verdict prints the count). Red-before-green commit order on the branch since its merge-base. The `Impact:` digest of each commit, calculated again from the graph of the parent. | L2 |
 | **G-FORMAL** | `M5, M6, M13, F1–F6` | Formal Register entries resolve to elements, artifacts, and conformance oracles that exist. TLC runs on each bound configuration in its budget. The offline Lean build has zero `sorry` or `admit` and only permitted axioms. Git diff protection on formal statements. Only when Module F is active. | L3 |

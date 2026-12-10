@@ -69,7 +69,7 @@ Do not load the full specification file at one time. The only exception is a ver
    - If a new requirement hits a TLA+ or Lean trigger, stop before you write code. Ask the Verifier for the register entry and the statement.
 10. **Controlled Language and Evidence (`§7.9`):** `gate: G-LINT, G-HYGIENE`
     - Write all English prose in ASD-STE100: requirements, documents, comments, commits, PR descriptions, and reports. Use a maximum of 20 words in an instruction and 25 words in a descriptive sentence. Write one instruction in each sentence, in the active voice.
-    - Use only approved STE words and the technical names of the Project Word List. Give each term one meaning. Never use a prohibited synonym.
+    - Use simple words that STE approves, and the technical names of the Project Word List. Give each term one meaning. Never use a prohibited synonym.
     - Do not use hedge words (`should`, `might`, `could`, `may`, `probably`, `just`, `very`, and the others of the list). Write the obligation, the ability, or the measured value.
     - Give a source for each statement of fact. A source is a command with its output, a `path:line`, an ID, a commit SHA, or a URL. If you have no source, write `[inferred: <source>]` or `[unknown]`. Never estimate an unknown value.
     - Write only the paths, commands, flags, IDs, versions, and numbers that you read or produced. Mark statements of other agents or documents `[reported: <source>]` until you reproduce them.

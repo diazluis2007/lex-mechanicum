@@ -8,20 +8,20 @@
       "tag": "v1.6.0",
       "released_at": "2026-12-10",
       "breaking": false,
-      "sha256_12": "58a7e6c1083e",
+      "sha256_12": "bf16e930ae83",
       "affected_modules": [
         "CORE",
         "A",
         "T"
       ],
-      "summary": "Controlled language release: new §7.9 makes ASD-STE100 Simplified Technical English the language of all English prose of agents. Writing rules STE1-STE11 limit sentence length (20 words for instructions, 25 for descriptions), paragraphs, voice, verb forms, noun clusters, and vocabulary. They give one meaning to each term and prohibit hedge words. Evidence rules EV1-EV4 require a source or an Evidence Label for each fact, prohibit invented references, and fix the report structure. G-LINT and G-HYGIENE check the structure from L1, and the vocabulary against a Project Word List from L2. Appendix B lists the technical names, and all English documents are rewritten in STE.",
+      "summary": "Controlled language release: new §7.9 makes ASD-STE100 Simplified Technical English the language of all English prose of agents. Writing rules STE1-STE11 limit sentence length (20 words for instructions, 25 for descriptions), paragraphs, voice, verb forms, noun clusters, and vocabulary. They give one meaning to each term and prohibit hedge words. Evidence rules EV1-EV4 require a source or an Evidence Label for each fact, prohibit invented references, and fix the report structure. G-LINT and G-HYGIENE check the structure from L1 and prohibited synonyms from L2, and review checks the vocabulary. Appendix B lists the technical names, and all English documents are rewritten in STE.",
       "value_proposition": [
         "Agents write short, direct sentences with one meaning for each word, so a reviewer can read and check them",
         "Each statement of fact in a report or PR shows its source, or it is labeled as inferred, reported, or unknown",
         "Agents cannot cite paths or IDs that do not exist, because verification resolves them",
         "Agent reports have a fixed structure, without greetings, summaries of the request, or offers of more work"
       ],
-      "migration_notes": "Run the 4 gates of §16.2. In BASE-CONFORMANCE.md, declare the ASD-STE100 issue, the Project Word List, and the hedge list. Add the controlled-language instruction of the AGENTS.md template. Before you enable the check, run it on the current documents, and add the true technical names to the Project Word List. Put the findings that exist into the §7.9 debt list (Rule 11). The vocabulary check (STE7) starts at L2 and needs a licensed STE dictionary, and instrumentum v0.7.0 does not give the §7.9 checks."
+      "migration_notes": "Run the 4 gates of §16.2. In BASE-CONFORMANCE.md, declare the Project Word List and the hedge list. Add the controlled-language instruction of the AGENTS.md template. Before you enable the check, run it on the current documents, and add the true technical names to the Project Word List. Put the findings that exist into the §7.9 debt list (Rule 11). Review checks the vocabulary (STE7), and instrumentum v0.7.0 does not give the §7.9 checks."
     },
     {
       "version": "1.5.0",
